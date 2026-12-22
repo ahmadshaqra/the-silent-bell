@@ -23,3 +23,68 @@ export const PLAYER = {
   /** Presses this recent still count, so an early tap is never lost. */
   inputBuffer: 8,
 } as const;
+
+export const SWORD = {
+  damage: 1,
+  /** Swing phases: a short wind-up, the frames that can hit, then recovery. */
+  windup: 2,
+  active: 7,
+  recover: 4,
+  /** Blade sweep relative to the facing direction, in radians. */
+  arcFrom: -1.75,
+  arcTo: 0.8,
+  reach: 21,
+  moveFactor: 0.4,
+  knockSpeed: 3.6,
+  knockFrames: 9,
+} as const;
+
+export const FEEL = {
+  hitFreeze: 3,
+  killFreeze: 5,
+  hurtFreeze: 7,
+  shakeLight: 5,
+  shakeHeavy: 14,
+  shakeSize: 2,
+  /** Enemies hold still this long after the player enters a room. */
+  roomGrace: 35,
+} as const;
+
+/** Body size, health and touch damage for each enemy. */
+export const ENEMY_STATS = {
+  wanderer: { w: 12, h: 11, hp: 2, touch: 1 },
+  charger: { w: 13, h: 11, hp: 3, touch: 2 },
+  shooter: { w: 11, h: 11, hp: 2, touch: 1 },
+} as const;
+
+export const WANDERER = { speed: 0.55, walkFrames: [30, 80], restFrames: [15, 45] } as const;
+
+export const CHARGER = {
+  speed: 0.45,
+  walkFrames: [30, 70],
+  restFrames: [20, 40],
+  /** How closely the player must line up, and how far it can see. */
+  lane: 9,
+  sight: 120,
+  windup: 26,
+  rushSpeed: 2.9,
+  rushFrames: 55,
+  dazed: 50,
+} as const;
+
+export const SHOOTER = {
+  speed: 0.6,
+  tooClose: 58,
+  tooFar: 100,
+  reload: [70, 120],
+  windup: 30,
+  shotSpeed: 1.7,
+  shotDamage: 1,
+} as const;
+
+export const PICKUP = { heartHeals: 2, coinValue: 1, life: 480, blink: 120, settle: 12 } as const;
+
+/** Chance of each drop; whatever is left over drops nothing. */
+export const DROPS = {
+  enemy: { heart: 0.3, coin: 0.4 },
+} as const;

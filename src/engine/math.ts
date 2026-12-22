@@ -6,6 +6,9 @@ export interface Vec {
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+export const randomBetween = ([lo, hi]: readonly [number, number]) => lo + Math.random() * (hi - lo);
+export const pick = <T>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
+
 export function normalize(x: number, y: number): Vec {
   const len = Math.hypot(x, y);
   return len === 0 ? { x: 0, y: 0 } : { x: x / len, y: y / len };

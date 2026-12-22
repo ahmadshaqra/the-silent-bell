@@ -1,12 +1,14 @@
-import { cornerNudge, eject, moveBox } from '../engine/collision';
-import type { Input } from '../engine/input';
+import { centerX, centerY, cornerNudge, eject, moveBox, type Rect } from '../engine/collision';
 import { clamp, normalize, type Vec } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
-import { PLAYER as T } from '../data/tuning';
+import { FEEL, PLAYER as T, SWORD } from '../data/tuning';
 import { sprite } from './assets';
+import { knockback, takeHit, tickInvuln } from './combat';
+import { burst } from './particles';
 import type { Room } from './room';
-import { DIRS, type Action, type Dir, type Player } from './types';
+import { drawSword, SWING_FRAMES, updateSwing } from './sword';
+import { DIRS, type Dir, type Player, type PlayerState, type World } from './types';
 
 export function createPlayer(tx: number, ty: number): Player {
   return {
@@ -18,23 +20,78 @@ export function createPlayer(tx: number, ty: number): Player {
     timer: 0,
     facing: 'down',
     walkFrame: 0,
+    hp: T.health,
+    maxHp: T.health,
+    invuln: 0,
+    knock: { x: 0, y: 0 },
+    struck: new Set(),
   };
 }
 
-export function updatePlayer(p: Player, room: Room, input: Input<Action>): void {
-  eject(p, room.solid);
-  p.timer++;
-  walk(p, room, input, T.speed);
+function setState(p: Player, state: PlayerState): void {
+  p.state = state;
+  p.timer = 0;
 }
 
-function walk(p: Player, room: Room, input: Input<Action>, speed: number): void {
+export function updatePlayer(w: World): void {
+  const p = w.player;
+  eject(p, w.room.solid);
+  tickInvuln(p);
+  p.timer++;
+  STATES[p.state](w, p);
+}
+
+const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
+  walk(w, p) {
+    if (w.input.consume('sword', T.inputBuffer)) return startSwing(w, p);
+    walk(w, p, T.speed, true);
+  },
+  swing(w, p) {
+    walk(w, p, T.speed * SWORD.moveFactor, false);
+    updateSwing(w);
+    if (p.timer >= SWING_FRAMES) setState(p, 'walk');
+  },
+  hurt(w, p) {
+    moveBox(p, p.knock.x, p.knock.y, w.room.solid);
+    p.knock.x *= 0.85;
+    p.knock.y *= 0.85;
+    if (p.timer >= T.hurtFrames) setState(p, 'walk');
+  },
+  dead() {},
+};
+
+function startSwing(w: World, p: Player): void {
+  // Turn before swinging, so a direction and attack pressed together go the way you meant.
+  const dx = w.input.axis('left', 'right');
+  const dy = w.input.axis('up', 'down');
+  if (dx !== 0 || dy !== 0) face(p, dx, dy);
+  setState(p, 'swing');
+  p.struck.clear();
+  w.sfx('swing');
+}
+
+/** Returns true if the hit landed. */
+export function hurtPlayer(w: World, damage: number, source: Rect): boolean {
+  const p = w.player;
+  const result = takeHit(p, damage, T.invulnFrames);
+  if (result === 'ignored') return false;
+  p.knock = knockback(source, p, T.knockSpeed);
+  setState(p, result === 'killed' ? 'dead' : 'hurt');
+  burst(w, 'hurt', centerX(p), centerY(p));
+  w.freeze = FEEL.hurtFreeze;
+  w.shake = Math.max(w.shake, FEEL.shakeLight);
+  w.sfx(result === 'killed' ? 'die' : 'hurt');
+  return true;
+}
+
+function walk({ input, room }: World, p: Player, speed: number, turn: boolean): void {
   const dx = input.axis('left', 'right');
   const dy = input.axis('up', 'down');
   if (dx === 0 && dy === 0) {
     p.walkFrame = 0;
     return;
   }
-  face(p, dx, dy);
+  if (turn) face(p, dx, dy);
   if (dx !== 0 && dy !== 0) alignDiagonal(p, dx * dy, room);
   const step = normalize(dx, dy);
   const { hitX, hitY } = moveBox(p, step.x * speed, step.y * speed, room.solid);
@@ -68,8 +125,17 @@ const WALK_CYCLE = [1, 0, 2, 0];
 const FACING_ART: Record<Dir, string> = { up: 'heroUp', down: 'heroDown', left: 'heroRight', right: 'heroRight' };
 
 export function drawPlayer(ctx: Ctx, p: Player): void {
-  const step = p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
+  if (p.invuln > 0 && p.state !== 'dead' && (p.invuln >> 2) & 1) return;
+  const swinging = p.state === 'swing';
+  const step = swinging ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
   const bob = step === 0 ? 0 : 1;
+  const lunge = swinging ? 2 : 0;
+  const { x, y } = DIRS[p.facing];
   const img = sprite(FACING_ART[p.facing] + step);
-  drawSprite(ctx, img, p.x + p.w / 2 - img.w / 2, p.y + p.h - img.h + 1 - bob, { flip: p.facing === 'left' });
+  if (swinging && p.facing === 'up') drawSword(ctx, p);
+  drawSprite(ctx, img, centerX(p) - img.w / 2 + x * lunge, p.y + p.h - img.h + 1 - bob + y * lunge, {
+    flip: p.facing === 'left',
+    flash: p.state === 'hurt' && p.timer < 4,
+  });
+  if (swinging && p.facing !== 'up') drawSword(ctx, p);
 }

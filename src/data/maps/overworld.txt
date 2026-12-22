@@ -6,11 +6,11 @@ map
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
 TT.:..AA......TT
-TT....AA..o...TT
-T.............TT
+TT....AA..o.r.TT
+T..w.......w..TT
 T.....,,,,,,,,,,
 T..@..,,,,,,,,,,
-T.:...,,......TT
+T.:...,,..c...TT
 TT....,,..~~~~TT
 TT.o..,,..~~~~TT
 TT....,,:.~~~~TT

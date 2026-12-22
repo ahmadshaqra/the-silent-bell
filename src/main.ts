@@ -1,3 +1,4 @@
+import { Synth } from './engine/audio';
 import { Input } from './engine/input';
 import { startLoop } from './engine/loop';
 import { setupScreen } from './engine/renderer';
@@ -19,10 +20,14 @@ const KEYS: Record<string, Action> = {
 
 const ctx = setupScreen(document.querySelector<HTMLCanvasElement>('#screen')!, ROOM_W, ROOM_H + HUD_H);
 const input = new Input<Action>(KEYS);
-const scene = createPlay(input);
+const synth = new Synth();
+// Browsers only allow sound after the player has pressed something.
+addEventListener('keydown', () => synth.unlock());
+const scene = createPlay(input, synth);
 
 startLoop(
   () => {
+    if (input.pressed('mute')) synth.toggleMute();
     scene.update();
     input.endFrame();
   },

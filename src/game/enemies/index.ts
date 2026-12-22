@@ -1,0 +1,99 @@
+import { centerX, centerY, moveBox, overlaps } from '../../engine/collision';
+import type { Ctx } from '../../engine/renderer';
+import { drawSprite, type Sprite } from '../../engine/sprites';
+import { ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
+import { sprite } from '../assets';
+import { knockback } from '../combat';
+import { burst } from '../particles';
+import { dropLoot } from '../pickups';
+import { hurtPlayer } from '../player';
+import type { Enemy, EnemyKind, World } from '../types';
+import { updateCharger } from './charger';
+import { setState } from './common';
+import { updateShooter } from './shooter';
+import { updateWanderer } from './wanderer';
+
+const BRAINS: Record<EnemyKind, (w: World, e: Enemy) => void> = {
+  wanderer: updateWanderer,
+  charger: updateCharger,
+  shooter: updateShooter,
+};
+
+export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
+  const { w, h, hp } = ENEMY_STATS[kind];
+  return {
+    kind,
+    x: tx * 16 + 8 - w / 2,
+    y: ty * 16 + 8 - h / 2,
+    w,
+    h,
+    hp,
+    state: 'rest',
+    timer: 20 + Math.random() * 60,
+    dir: { x: 1, y: 0 },
+    facing: 'down',
+    flash: 0,
+    stun: 0,
+    knock: { x: 0, y: 0 },
+    knockTime: 0,
+  };
+}
+
+export function updateEnemies(w: World): void {
+  for (const e of w.enemies) {
+    if (e.flash > 0) e.flash--;
+    if (e.knockTime > 0) {
+      e.knockTime--;
+      moveBox(e, e.knock.x, e.knock.y, w.room.enemySolid);
+      e.knock.x *= 0.85;
+      e.knock.y *= 0.85;
+      continue;
+    }
+    if (e.stun > 0) {
+      e.stun--;
+      continue;
+    }
+    e.timer--;
+    if (w.time > FEEL.roomGrace) BRAINS[e.kind](w, e);
+    if (e.state !== 'dazed' && overlaps(e, w.player)) hurtPlayer(w, ENEMY_STATS[e.kind].touch, e);
+  }
+  w.enemies = w.enemies.filter((e) => e.hp > 0);
+}
+
+export function hurtEnemy(w: World, e: Enemy, damage: number): void {
+  e.hp -= damage;
+  e.flash = 5;
+  burst(w, 'spark', centerX(e), centerY(e));
+  if (e.hp > 0) {
+    e.knock = knockback(w.player, e, SWORD.knockSpeed);
+    e.knockTime = SWORD.knockFrames;
+    // Getting hit breaks whatever it was doing, including a wind-up.
+    setState(e, 'rest', 20);
+    w.freeze = FEEL.hitFreeze;
+    w.sfx('hit');
+    return;
+  }
+  burst(w, 'puff', centerX(e), centerY(e));
+  dropLoot(w, 'enemy', centerX(e), centerY(e));
+  w.freeze = FEEL.killFreeze;
+  w.shake = Math.max(w.shake, FEEL.shakeLight);
+  w.sfx('kill');
+}
+
+function enemySprite(e: Enemy, time: number): Sprite {
+  const step = (time >> (e.state === 'rush' ? 2 : 3)) & 1;
+  if (e.kind === 'charger') {
+    const side = e.facing === 'left' || e.facing === 'right';
+    return sprite(`charger${side ? 'Right' : e.facing === 'up' ? 'Up' : 'Down'}${step}`);
+  }
+  if (e.kind === 'shooter' && e.state === 'windup') return sprite('shooterLit');
+  return sprite(e.kind + (e.kind === 'shooter' || e.state === 'walk' ? step : 0));
+}
+
+export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
+  const img = enemySprite(e, time);
+  const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
+  const float = e.kind === 'shooter' ? 3 + Math.round(Math.sin(time / 14) * 1.5) : 0;
+  const x = centerX(e) - img.w / 2 + shiver;
+  drawSprite(ctx, img, x, e.y + e.h - img.h + 1 - float, { flip: e.facing === 'left', flash: e.flash > 0 });
+}

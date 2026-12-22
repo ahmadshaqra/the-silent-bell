@@ -1,23 +1,28 @@
+import type { Synth } from '../../engine/audio';
 import type { Input } from '../../engine/input';
 import type { Ctx } from '../../engine/renderer';
-import { findRoom } from '../maps';
-import { createPlayer, drawPlayer, updatePlayer } from '../player';
-import { Room } from '../room';
+import { SOUNDS } from '../../data/sounds';
+import { drawHud } from '../hud';
 import { HUD_H, type Action } from '../types';
+import { createWorld, drawWorld, updateWorld } from '../world';
 
-export function createPlay(input: Input<Action>) {
-  const def = findRoom('meadow');
-  const room = new Room(def);
-  const player = createPlayer(def.spawn?.x ?? 0, def.spawn?.y ?? 0);
-  return {
-    player,
-    update: () => updatePlayer(player, room, input),
+const DEATH_FRAMES = 90;
+
+export function createPlay(input: Input<Action>, synth: Synth) {
+  const start = () => createWorld('meadow', { keys: 0, coins: 0 }, input, (name) => synth.play(SOUNDS[name]));
+  const scene = {
+    world: start(),
+    update() {
+      updateWorld(scene.world);
+      if (scene.world.player.state === 'dead' && scene.world.player.timer > DEATH_FRAMES) scene.world = start();
+    },
     draw(ctx: Ctx) {
       ctx.save();
       ctx.translate(0, HUD_H);
-      ctx.drawImage(room.background, 0, 0);
-      drawPlayer(ctx, player);
+      drawWorld(ctx, scene.world);
       ctx.restore();
+      drawHud(ctx, scene.world);
     },
   };
+  return scene;
 }
