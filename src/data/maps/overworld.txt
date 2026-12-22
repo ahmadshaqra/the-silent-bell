@@ -1,0 +1,18 @@
+room meadow
+  area overworld 0 0
+  theme field
+  title Thistle Meadow
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT.:..AA......TT
+TT....AA..o...TT
+T.............TT
+T.....,,,,,,,,,,
+T..@..,,,,,,,,,,
+T.:...,,......TT
+TT....,,..~~~~TT
+TT.o..,,..~~~~TT
+TT....,,:.~~~~TT
+TTTT..,,..TTTTTT
+TTTT..,,..TTTTTT
