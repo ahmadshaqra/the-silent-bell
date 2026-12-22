@@ -16,6 +16,8 @@ function artFor(t: Thing, time: number): string {
       return t.on ? 'chimeLit' : 'chime';
     case 'torch':
       return t.on ? `torchLit${(time >> 3) & 1}` : 'torch';
+    case 'sign':
+      return t.art ?? 'sign';
     case 'ware':
       return 'counter';
     case 'portal':

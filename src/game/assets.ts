@@ -2,12 +2,16 @@ import { bakeSprite, recoloured, type Pixels, type Sprite } from '../engine/spri
 import { Font } from '../engine/text';
 import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
-import { BOSS_ART } from '../data/sprites/boss';
+import { HUSH_ART } from '../data/sprites/hush';
 import { ENEMY_ART } from '../data/sprites/enemies';
+import { GULP_ART } from '../data/sprites/gulp';
 import { HERO_ART } from '../data/sprites/hero';
 import { ITEM_ART } from '../data/sprites/items';
+import { MARO_ART } from '../data/sprites/maro';
 import { MECHANISM_ART } from '../data/sprites/mechanisms';
 import { OBSTACLE_ART } from '../data/sprites/obstacles';
+import { PEOPLE_ART } from '../data/sprites/people';
+import { RIME_ART } from '../data/sprites/rime';
 import { TERRAIN_ART } from '../data/sprites/terrain';
 import { THING_ART } from '../data/sprites/things';
 import { THEMES } from '../data/themes';
@@ -21,7 +25,11 @@ const ALL_ART: Record<string, Pixels> = {
   ...THING_ART,
   ...MECHANISM_ART,
   ...OBSTACLE_ART,
-  ...BOSS_ART,
+  ...PEOPLE_ART,
+  ...HUSH_ART,
+  ...GULP_ART,
+  ...RIME_ART,
+  ...MARO_ART,
 };
 
 const baked = new Map<string, Sprite>();

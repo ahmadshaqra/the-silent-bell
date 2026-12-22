@@ -21,9 +21,9 @@ export type ThemeName =
   | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'steeple' | 'house';
 
 /** Bosses in the order they are met. Each guards one note; the last one guards the ending. */
-export const BOSSES = ['hush'] as const;
+export const BOSSES = ['hush', 'gulp', 'rime', 'maro'] as const;
 export type BossKind = (typeof BOSSES)[number];
-export type EnemyKind = 'wanderer' | 'charger' | 'shooter' | BossKind;
+export type EnemyKind = 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk' | BossKind;
 
 export const isBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
 

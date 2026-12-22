@@ -1,11 +1,16 @@
 import { ITEMS } from '../data/items';
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
+import cistern from '../data/maps/cistern.txt?raw';
+import interiors from '../data/maps/interiors.txt?raw';
 import overworld from '../data/maps/overworld.txt?raw';
+import rimehold from '../data/maps/rimehold.txt?raw';
+import steeple from '../data/maps/steeple.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
 import { THEMES } from '../data/themes';
 import { COLS, DIRS, ROWS, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
+const SPECIAL_FLOORS = ',_%i=';
 type Fail = (why: string) => never;
 
 /** Parses a map file. The format is described in the README. */
@@ -43,17 +48,22 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
   const things: ThingDef[] = [];
   const enemies: RoomDef['enemies'][number][] = [];
   let spawn: RoomDef['spawn'];
-  const terrain = grid.map((row, ty) =>
-    [...row].map((ch, tx) => {
-      if (TERRAIN[ch]) return ch;
+  const terrain = grid.map((row, ty) => {
+    let floor = '.';
+    return [...row].map((ch, tx) => {
+      // Objects stand on the same floor as the tile to their left, if it is a special one.
+      if (TERRAIN[ch]) return (floor = ch);
+      const under = SPECIAL_FLOORS.includes(floor) ? floor : '.';
       if (THINGS[ch]) things.push({ kind: THINGS[ch], tx, ty });
-      else if (ENEMIES[ch]) enemies.push({ kind: ENEMIES[ch], tx, ty });
-      else if (ch === SPAWN) spawn = { x: tx, y: ty };
+      else if (ENEMIES[ch]) {
+        enemies.push({ kind: ENEMIES[ch], tx, ty });
+        if (ENEMIES[ch] === 'lurker') return '~';
+      } else if (ch === SPAWN) spawn = { x: tx, y: ty };
       else if (/\d/.test(ch)) things.push({ ...parseParams(field(ch), fail), tx, ty });
       else fail(`unknown map character "${ch}"`);
-      return '.';
-    }).join(''),
-  );
+      return under;
+    }).join('');
+  });
   return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), rules, terrain, things, enemies, spawn };
 }
 
@@ -76,7 +86,7 @@ function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
   return { item: item as LootKind, amount };
 }
 
-export const ROOMS: readonly RoomDef[] = [overworld, undercroft].flatMap(parseMaps);
+export const ROOMS: readonly RoomDef[] = [overworld, interiors, undercroft, cistern, rimehold, steeple].flatMap(parseMaps);
 
 export function findRoom(id: string): RoomDef {
   const room = ROOMS.find((r) => r.id === id);

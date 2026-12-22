@@ -1,19 +1,24 @@
-; The overworld: 2x2 screens. See the README for the format and src/data/legend.ts for the characters.
+; The overworld: 4x4 screens. See the README for the format and src/data/legend.ts for the characters.
+;
+;   frostgate  pass      cairn   steeple
+;   village    meadow    forest  deepwood
+;   coast      lakeside  ruins   marsh
+;   cove       rest      fen     mire
 
 room meadow
   area overworld 0 0
   theme field
   title Thistle Meadow
   1 npc odda
-  2 sign East: Mumblewood.|South: Glasswater Lake.
+  2 sign East: Mumblewood.|South: Glasswater Lake.|West: Bellwick.|North: Whitestep Pass.
 map
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
+TTTTTTTT..TTTTTT
+TTTTTTTT..TTTTTT
 TT.:..AA..""""TT
 TT....AA...:""TT
 T".....1....."TT
-T""...,,,,,,,,,,
-T"..@.,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,@,,,,,,,,,,,
 TT.:..,,.2....TT
 TT....,,....w.TT
 TT.""",,..:...TT
@@ -33,8 +38,8 @@ TTTTTTTTTTTTTTTT
 TT.."TT""..""1TT
 TT..:TT"....".TT
 T"....2.......TT
-,,,,,,,,..c...TT
-,,,,,,,,,,,...TT
+,,,,,,,,..c...,,
+,,,,,,,,,,,,,,,,
 TT....,,,,,,."TT
 TT.."TT..,,,..TT
 TT"w.TT..,,,.:TT
@@ -57,10 +62,10 @@ T~~~~~==~~~~~.TT
 TT~~~~==~~~~..,,
 TT~~~~==~~~..,,,
 TT""..,,.r..,,TT
-TT"...,,,,,,,,TT
-TT..w.,,,,,,,:TT
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
+,,,,,,,,,,,,,,TT
+,,,,,w,,,,,,,:TT
+TTTT..,,..TTTTTT
+TTTT..,,..TTTTTT
 
 room ruins
   area overworld 1 1
@@ -75,10 +80,270 @@ TT....:...,,..TT
 TT#######.,,."TT
 TT#######.,,..TT
 TT###1###2,,o.TT
-,,..___...,,..TT
-,,,,,,,,,,,,..TT
+,,..___...,,,,,,
+,,,,,,,,,,,,,,,,
 TTo...___...o.TT
 TT.w.o...o.r""TT
 TT""......:.""TT
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
+
+room village
+  area overworld -1 0
+  theme village
+  title Bellwick
+  1 portal shop
+  2 portal smithy
+  3 portal cottage
+  4 sign Bellwick. Mind the bell.|From the left: Pim's General Goods, Hilde's Smithy, and home.
+  5 npc nettie
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+T.HHH.HHH..HHH.T
+T:HHH.HHH:.HHH"T
+T.H1H.H2H..H3H"T
+T,,,,,,,,,,,,,,,
+T,,,,,,,,,@,,,,,
+T..4...,,..5..:T
+TFFFFF.,,.FFFFFT
+T:"".:.,,.:."""T
+T""":..,,..:.""T
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+
+room coast
+  area overworld -1 1
+  theme field
+  title Heron Coast
+  1 npc corrin
+  2 sign South: the cove. Pedlars land there when the tide is right.
+  3 chest coins 10
+map
+~~TTTT.,,.TTTTTT
+~~TTTT.,,.TTTTTT
+~~~..:.,,...""TT
+~~~~...,,..w."TT
+~~~~~..,,,...:TT
+~~~~~~..,,,...TT
+~~=1====,,,..TTT
+~~~~~~..,,,..TTT
+~~3~~..:.w,,..TT
+~~..""..2..,,,,,
+~~..""...,,,,,,,
+~~.,,.TTTTTTTTTT
+~~.,,.TTTTTTTTTT
+
+room cove
+  area overworld -1 2
+  theme field
+  title Pedlar's Cove
+  1 npc tansy
+  2 ware boots 1 for 50
+  3 ware caps 10 for 25
+  4 ware tonic 1 for 12
+  5 portal grotto
+map
+~~.,,.TTTTTTTTTT
+~~.,,.TTTTTTTTTT
+~~..,,..^^^5^^^T
+~~~..,,.^^^X^^^T
+~~~...,,......:T
+~~~~...,,,,,,,,,
+~~~~..,,,,,,,,,,
+~~~..1.2.3.4...T
+~~..%%%%%%%%%..T
+~~.""...w....""T
+~~~..:....".:""T
+~~~~~~~~~TTTTTTT
+~~~~~~~~~TTTTTTT
+
+room rest
+  area overworld 0 2
+  theme field
+  title Linn's Rest
+  1 grave Linn, daughter of Maro.|She went out to meet the first snow.
+map
+TTTT..,,..TTTTTT
+TTTT..,,..TTTTTT
+TT....,,.....:TT
+TT.:..,,......TT
+T"....,,....."TT
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+TT...........".T
+TT:.FFF..FFF..TT
+TT..F::::::F.:TT
+TT."F::1:::F..TT
+TT..FFFFFFFF.:TT
+TTTTTTTTTTTTTTTT
+
+room fen
+  area overworld 1 2
+  theme marsh
+  title The Soft Fen
+  1 chest whistle
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT~~~..""..~~~TT
+T~~~~~.""~~~l~~T
+T.~~l~~.~~~~~~.T
+,,,,,...,,,,,,,,
+,,,,,,,,,,..,,,,
+T."..~~~~....".T
+T"..~~~~~~~..w.T
+T...~l~~~~~~.."T
+TT.."~~~1"~~.."T
+TT."""""""~""TTT
+TTTTTTTTTTTTTTTT
+
+room marsh
+  area overworld 2 1
+  theme marsh
+  title Sighing Marsh
+  1 sign South: the Drowned Cistern.|Closed since the water rose. The far chime opens the gate, if you can reach it.
+  2 chest coins 15
+map
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+TT~~...,,.."..TT
+T~~l~~.,,...."TT
+T~~~~~.,,.~~~..T
+TT~~..,,,~~~l~.T
+,,,,,,,,.~~~~~.T
+,,,,,,,,..~~~..T
+TT2."1.,,....w.T
+TT~~~..,,.~~~~~T
+T~~~~l.,,.~~~l~T
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+
+room mire
+  area overworld 2 2
+  theme marsh
+  title The Mire
+  1 portal stairwell
+map
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+T~~~~..,,..####T
+T~*~~..,,..#1##T
+T~~~~..,,..#G##T
+,,,,,,,,,,,,,..T
+,,,,,,,,,,,,,..T
+T."...@....""..T
+T.~~~...~~~~...T
+T~~l~~~~~~~l~~~T
+T~~~~~~~~~~~~~~T
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room deepwood
+  area overworld 2 0
+  theme wood
+  title Deepwood
+  1 portal hollow
+  2 chest coins 15
+  3 sign The path to Steeple Hill is choked with bramble.|Nothing short of fire will shift it.
+map
+TTTTTT.,,.TTTTTT
+TTTTTTbbbbTTTTTT
+TT.."..,,..^^^^T
+TT."TT.,,..^^1^T
+T..."TT,,3.^^X^T
+,,,,..TT,,.....T
+,,,,,,..,,,,..cT
+TT"..,,,,TT,,..T
+TT.:.TT,,TT.,,.T
+TTw..TT,,...."2T
+TT.""..,,..c."TT
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+
+room pass
+  area overworld 0 -1
+  theme snow
+  title Whitestep Pass
+  1 sign The bridge went in the spring floods.|Only the mooring posts are left.
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+T..:....""....TT
+T......w.....".T
+,,,,P,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+TT......,,....TT
+TT..1.:.,,P..:TT
+TTTTTTTT,,TTTTTT
+TTTTTTTT,,TTTTTT
+
+room frostgate
+  area overworld -1 -1
+  theme snow
+  title Frostgate
+  1 portal porch
+  2 sign Rimehold.|Built by the first ringers, to keep the winter in.
+  3 chest coins 15
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^^^^^1^^^^^^^^^
+^^^.:.,.2...^^^^
+^^....,,,,,,,,,,
+^^..@.,,,,,,,,,,
+^^..........."TT
+^^iiiiii..f..:TT
+^^iiiiiiii...."T
+^^3iiiiiii.f..TT
+^^^iiiii...":.TT
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room cairn
+  area overworld 1 -1
+  theme snow
+  title Cairn Hill
+  1 portal barrow
+  2 sign Here lie the ringers of Bellwick.|They kept the hours so nobody else had to.
+  3 grave Old Tam. Rang through two wars and a flood.
+  4 grave Sister Wren. Never once late.
+  5 grave This stone is blank. Someone has scratched out the name.
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+T.^^^^^.......TT
+T.^^1^^..3.4.5.T
+,,^^X^^,........
+,,,,,,,,,,,,,,,,
+T..2....,,,,,,,,
+T...f.......:..T
+T.""...iiii...TT
+T"":..iiiiiii.fT
+TT....iiiiii.."T
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room steeple
+  area overworld 2 -1
+  theme snow
+  title Steeple Hill
+  1 portal foot
+  2 sign The ringers' steeple.|It has been dark since Maro climbed it.
+map
+###############T
+###############T
+###############T
+#######1#######T
+.######N######.T
+,,,,,__.__....:T
+,,,,,,,,,......T
+T....,,,,..u..TT
+T.o..,,,,..o...T
+T....,,,,.....:T
+T.o...,,,..o.."T
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT

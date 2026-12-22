@@ -1,9 +1,9 @@
-import { centerX, centerY } from '../engine/collision';
+import { centerX, centerY, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { LIGHT as T } from '../data/tuning';
 import type { World } from './state';
-import { ROOM_H, ROOM_W } from './types';
+import { isBoss, ROOM_H, ROOM_W } from './types';
 
 interface Light {
   x: number;
@@ -12,10 +12,12 @@ interface Light {
 }
 
 function lights(w: World): Light[] {
-  const at = (r: Parameters<typeof centerX>[0], radius: number): Light => ({ x: centerX(r), y: centerY(r), r: radius });
+  const at = (r: Rect, radius: number): Light => ({ x: centerX(r), y: centerY(r), r: radius });
   return [
     at(w.player, w.progress.owned.has('lantern') ? T.lantern : T.player),
-    ...w.room.things.filter((t) => t.kind === 'torch' && t.on).map((t) => at(t, T.torch)),
+    // Things that matter glimmer faintly, so there is always somewhere to head for.
+    ...w.room.things.filter((t) => t.kind === 'chime' || t.kind === 'torch').map((t) => at(t, t.kind === 'torch' && t.on ? T.torch : T.glimmer)),
+    ...w.enemies.filter((e) => isBoss(e.kind)).map((e) => at(e, T.boss)),
     ...w.shots.map((s) => at(s, s.art === 'flame' ? T.flame : 10)),
   ];
 }

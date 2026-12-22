@@ -61,12 +61,15 @@ export function createThing(room: RoomDef, def: ThingDef, flags: ReadonlySet<str
   const id = `${room.id}:${def.kind}:${def.tx},${def.ty}`;
   // Shutters start open and only close behind the player.
   const on = def.kind === 'shutter' || flags.has(id);
-  const art = def.kind === 'portal' ? portalArt(room, def) : undefined;
+  const art = localArt(room, def);
   return { ...tileRect(def.tx, def.ty), kind: def.kind, def, id, art, theme: room.theme, tx: def.tx, ty: def.ty, on };
 }
 
-function portalArt(room: RoomDef, def: ThingDef): string {
+/** The look of things that take after their surroundings. */
+function localArt(room: RoomDef, def: ThingDef): string | undefined {
   const beside = terrainAt(room, def.tx - 1, def.ty)?.art;
+  if (def.kind === 'sign' && beside === 'shelf') return 'shelf'; // a book to read
+  if (def.kind !== 'portal') return undefined;
   if (beside === 'house') return ''; // the door is part of the house
   if (THEMES[room.theme].floor === 'boards') return 'doormat';
   if (beside === 'cliff') return 'caveMouth';

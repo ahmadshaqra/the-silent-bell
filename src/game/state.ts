@@ -30,7 +30,7 @@ export interface Player extends Rect, Vitals {
 }
 
 export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed' | BossOnlyState;
-type BossOnlyState = 'shriek' | 'hover' | 'gaze' | 'dying';
+type BossOnlyState = 'shriek' | 'hover' | 'gaze' | 'cast' | 'vanish' | 'dying';
 
 export interface Enemy extends Rect {
   kind: EnemyKind;
@@ -49,6 +49,10 @@ export interface Enemy extends Rect {
   phase: number;
   combo: number;
   streak: number;
+  /** Height off the ground, for the ones that jump. */
+  z: number;
+  /** Hits left on whatever is protecting it. */
+  shell: number;
 }
 
 export interface Shot extends Rect {
@@ -61,7 +65,15 @@ export interface Shot extends Rect {
   life: number;
 }
 
-export type ShotArt = 'shot' | 'wail' | 'flame';
+export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll';
+
+/** Something about to land on a spot, marked by a growing shadow. */
+export interface Hazard {
+  art: 'icicle' | 'stone';
+  x: number;
+  y: number;
+  timer: number;
+}
 
 export interface Pickup extends Rect {
   kind: 'heart' | 'coin' | 'silver' | 'key' | 'note';
@@ -153,9 +165,12 @@ export interface World extends Pick<Game, 'input' | 'sfx' | 'settings'> {
   boomerang: Boomerang | null;
   hook: Hook | null;
   caps: Cap[];
+  hazards: Hazard[];
   particles: Particle[];
   /** The world stands still while this is open. */
   dialogue: Dialogue | null;
+  /** Only what stands near a light can be seen. */
+  dark: boolean;
   /** Frames since the player entered this room. */
   time: number;
   /** Frames of hit-pause left. */

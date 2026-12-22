@@ -26,12 +26,6 @@ export function shriek(w: World, e: Enemy): void {
   w.sfx('roar');
 }
 
-/** For a blow that does nothing. */
-export function clink(w: World, e: Enemy): void {
-  burst(w, 'spark', (centerX(e) + centerX(w.player)) / 2, (centerY(e) + centerY(w.player)) / 2);
-  w.sfx('clink');
-}
-
 /** Takes health off a boss. `phases` lists the health at which each new phase starts. */
 export function hurtBoss(w: World, e: Enemy, damage: number, phases: readonly number[]): void {
   e.hp -= damage;

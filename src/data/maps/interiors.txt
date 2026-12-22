@@ -1,0 +1,136 @@
+; Houses and caves. Each is an area of its own, so its map on the pause screen is a single room.
+
+room shop
+  area shop 0 0
+  theme house
+  title Pim's General Goods
+  1 portal village
+  2 npc pim
+  3 ware caps 5 for 15
+  4 ware tonic 1 for 15
+  5 ware vessel 1 for 70
+map
+################
+################
+###WWWWWWWWWW###
+###..........###
+###----2-----###
+###..........###
+###..3..4..5.###
+###..........###
+###...%%%%...###
+###p..%%%%..p###
+###...%%%%...###
+#######1########
+################
+
+room smithy
+  area smithy 0 0
+  theme house
+  title Hilde's Smithy
+  1 portal village
+  2 npc hilde
+  3 ware edge 1 for 60
+map
+################
+################
+###tWWW--WWWt###
+###..........###
+###...2..3...###
+###..........###
+###.---..---.###
+###..........###
+###...%%%%...###
+###...%%%%...###
+###p..%%%%..p###
+#######1########
+################
+
+room cottage
+  area cottage 0 0
+  theme house
+  title Home
+  1 portal village
+  2 chest coins 10
+  3 sign From Odda's bell book.|A bell has three notes. The low one wakes the ground, the middle one the water, and the high one the sky.|Lose one, and the others forget the tune.
+map
+################
+################
+###WW3WW--WWW###
+###..........###
+###.2.....p..###
+###..........###
+###..%%%%%%..###
+###..%%%%%%..###
+###..%%%%%%..###
+###.p......p.###
+###..........###
+#######1########
+################
+
+room grotto
+  area grotto 0 0
+  theme cave
+  title Smuggler's Grotto
+  1 portal cove
+  2 chest vessel
+  3 chest coins 20
+map
+################
+################
+####~~~~~~~~####
+###~~~.23.~~~###
+###~~......~~###
+###~~......~~###
+###~~~~==~~~~###
+###~~~~==~~~~###
+###..p....p..###
+###..........###
+####........####
+#######1########
+################
+
+room hollow
+  area hollow 0 0
+  theme cave
+  title The Hollow
+  1 portal deepwood
+  2 chest coins 30
+  3 chest tonic
+map
+################
+################
+####p2....3p####
+###..........###
+###..o....o..###
+###.c......c.###
+###..........###
+###..o....o..###
+###..........###
+###p........p###
+####........####
+#######1########
+################
+
+room barrow
+  area barrow 0 0
+  theme cave
+  title The Ringers' Barrow
+  1 portal cairn
+  2 chest coins 30
+  3 chest caps 5
+  4 grave Maro, ringer of Bellwick.|The stone is ready. The date is not.
+map
+################
+################
+####p2.4..3p####
+###..........###
+###.o......o.###
+###..........###
+###.u......u.###
+###.o......o.###
+###..........###
+###p........p###
+####........####
+#######1########
+################

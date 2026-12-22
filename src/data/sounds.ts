@@ -85,6 +85,25 @@ export const SOUNDS = {
     { wave: 'sawtooth', from: 300, to: 40, len: 0.9, vol: 0.14 },
     { wave: 'noise', from: 2000, to: 80, len: 1.1, vol: 0.3 },
   ],
+  bubble: [
+    { wave: 'sine', from: 260, to: 520, len: 0.07, vol: 0.09 },
+    { wave: 'sine', from: 340, to: 640, at: 0.09, len: 0.07, vol: 0.08 },
+  ],
+  flutter: [{ wave: 'noise', from: 1400, to: 2600, len: 0.07, vol: 0.07 }, { wave: 'noise', from: 1400, to: 2600, at: 0.09, len: 0.07, vol: 0.06 }],
+  crash: [
+    { wave: 'noise', from: 3400, to: 500, len: 0.2, vol: 0.16 },
+    { wave: 'triangle', from: 170, to: 60, len: 0.14, vol: 0.18 },
+  ],
+  inhale: [
+    { wave: 'noise', from: 300, to: 1500, len: 1.6, vol: 0.16 },
+    { wave: 'sawtooth', from: 60, to: 95, len: 1.4, vol: 0.06 },
+  ],
+  vanish: [{ wave: 'sine', from: 900, to: 180, len: 0.3, vol: 0.12 }],
+  toll: [
+    { wave: 'sine', from: 196, len: 1.3, vol: 0.2 },
+    { wave: 'sine', from: 277, len: 0.9, vol: 0.1 },
+    { wave: 'triangle', from: 98, len: 0.9, vol: 0.14 },
+  ],
   blast: [
     { wave: 'triangle', from: 150, to: 30, len: 0.45, vol: 0.36 },
     { wave: 'noise', from: 1600, to: 90, len: 0.5, vol: 0.4 },

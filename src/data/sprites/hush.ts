@@ -1,7 +1,7 @@
 import { mirrored, type Pixels } from '../../engine/sprites';
 
 /** The Hush: a great moth with a bone mask. Built from parts so it can pose without many frames. */
-export const BOSS_ART: Record<string, Pixels> = {
+export const HUSH_ART: Record<string, Pixels> = {
   hushWing: [
     '...........00000........',
     '........000ttttt0000....',

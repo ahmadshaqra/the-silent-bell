@@ -1,0 +1,123 @@
+; The Steeple. Order of play: foot > ropes > choir (key) > ropes (lock, by grapple) > bells (chimes
+; and torches, in the dark) > loft > belfry.
+
+room foot
+  area steeple 0 3
+  theme steeple
+  title The Steeple
+  1 portal steeple
+  2 sign Scratched into the wall:|One toll for morning. One for noon. One for coming home.
+map
+#######..#######
+#p............p#
+#..o........o..#
+#..............#
+#..o..%%%%..o..#
+#.....%%%%.....#
+#..o..%%%%..o..#
+#.2...%%%%.....#
+#..o..%%%%..o..#
+#.....%%%%.....#
+#.....%@%%.....#
+#p............p#
+#######1########
+
+room ropes
+  area steeple 0 2
+  theme steeple
+  title The Steeple
+map
+#######D########
+#p...P........p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#...............
+#.........P.....
+#..f........f..#
+#...o......o...#
+#..............#
+#p............p#
+#######..#######
+
+room choir
+  area steeple 1 2
+  theme steeple
+  title The Steeple
+  rules clear
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#..............#
+#..o........o..#
+.......u.......#
+...........r...#
+#..o........o..#
+#......u.......#
+#..f........f..#
+#p............p#
+################
+
+room bells
+  area steeple 0 1
+  theme steeple
+  title The Steeple
+  rules dark
+map
+################
+#t............t#
+#...~~~~~~~~...#
+#...~~~*~~~~...#
+#...~~~~~~~~...#
+#..............#
+#...........u..G
+#..............#
+#~~~~......~~~~#
+#~*~~......~~*~#
+#~~~~......~~~~#
+#p............p#
+#######.########
+
+room loft
+  area steeple 1 1
+  theme steeple
+  title The Steeple
+  1 sign A page, folded small.|I slept through the storm. The bell never rang, and she followed the silence out into the snow.
+  2 sign Another page.|If it cannot call her home, let it call nobody.
+map
+#######.########
+#p............p#
+#..............#
+#...1......2...#
+#..............#
+#.....%%%%.....#
+......%%%%.....#
+#.....%%%%.....#
+#..............#
+#......@.......#
+#..............#
+#pppp......pppp#
+################
+
+room belfry
+  area steeple 1 0
+  theme steeple
+  title The Belfry
+map
+################
+#..............#
+#.*..........*.#
+#..............#
+#..............#
+#......M.......#
+#..............#
+#..............#
+#..............#
+#..............#
+#.*..........*.#
+#..............#
+#######S########

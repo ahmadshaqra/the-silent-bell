@@ -8,8 +8,8 @@ import { sprite } from '../assets';
 import { burst } from '../particles';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
-import { clink, die, hurtBoss, playerInside, wake } from './boss';
-import { moveEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { die, hurtBoss, playerInside, wake } from './boss';
+import { blockBlow, moveEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
  * The Hush hovers behind its wings, then either swoops or opens its eye. It can only be hurt while
@@ -114,7 +114,7 @@ function react(w: World, e: Enemy, { weapon, damage }: Hit): boolean {
       w.sfx('stun');
     } else if (e.state !== 'dazed') w.sfx('clink');
   } else if (isExposed(e)) hurtBoss(w, e, damage, T.phases);
-  else clink(w, e);
+  else blockBlow(w, e);
   return true;
 }
 

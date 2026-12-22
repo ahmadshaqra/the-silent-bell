@@ -73,7 +73,13 @@ export const ENEMY_STATS = {
   wanderer: { w: 12, h: 11, hp: 2, touch: 1 },
   charger: { w: 13, h: 11, hp: 3, touch: 2 },
   shooter: { w: 11, h: 11, hp: 2, touch: 1 },
+  lurker: { w: 12, h: 10, hp: 2, touch: 1 },
+  flitter: { w: 10, h: 8, hp: 1, touch: 1 },
+  husk: { w: 12, h: 13, hp: 4, touch: 1 },
   hush: { w: 28, h: 24, hp: 18, touch: 1 },
+  gulp: { w: 32, h: 20, hp: 22, touch: 1 },
+  rime: { w: 26, h: 22, hp: 24, touch: 1 },
+  maro: { w: 14, h: 16, hp: 39, touch: 1 },
 } as const;
 
 /** Pause after being hit or stunned before an enemy acts again. */
@@ -105,6 +111,45 @@ export const SHOOTER = {
   shotSpeed: 1.7,
   shotDamage: 1,
 } as const;
+
+export const LURKER = {
+  /** Time under water, the bubbles that give it away, then time on show. It spits with `spitAt` left. */
+  sunk: [50, 100],
+  bubbles: 38,
+  up: 95,
+  spitAt: 70,
+  shotSpeed: 1.5,
+  shotDamage: 1,
+  /** How far it swims between appearances, and how near the player it dares to surface. */
+  roam: 64,
+  tooClose: 17,
+} as const;
+
+export const FLITTER = {
+  sight: 92,
+  speed: 1.05,
+  flyFrames: [100, 170],
+  restFrames: [35, 70],
+  /** How far off course it swings, in radians, and how quickly. */
+  swerve: 1.25,
+  swerveFrames: 13,
+} as const;
+
+export const HUSK = {
+  speed: 0.55,
+  stride: [26, 40],
+  /** How close, and how closely lined up, the player must be for a lunge. */
+  reach: 46,
+  lane: 10,
+  windup: 24,
+  lungeSpeed: 2.5,
+  lungeFrames: 16,
+  lungeDamage: 2,
+  recover: 48,
+} as const;
+
+/** Icicles and falling stones: how long the shadow warns, and how much of that is the drop itself. */
+export const HAZARD = { warning: 52, fall: 13, size: 15, damage: 1 } as const;
 
 /** Shared by every boss. */
 export const BOSS = {
@@ -142,6 +187,89 @@ export const HUSH = {
   ringShots: 12,
   shotSpeed: 1.5,
   shotDamage: 1,
+} as const;
+
+export const GULP = {
+  phases: [11],
+  sit: [60, 42],
+  /** Leaps: how many in a row, the crouch before each, and time in the air. */
+  leaps: [2, 3],
+  windup: 34,
+  rewindup: 18,
+  airFrames: 38,
+  height: 46,
+  landDamage: 2,
+  /** The splash thrown up on landing. */
+  waveShots: 12,
+  waveSpeed: 1.8,
+  waveLife: [26, 36],
+  waveDamage: 1,
+  /** Out of breath after a string of leaps. */
+  tired: [78, 64],
+  /** Inhaling: how long, the moment before the pull starts, and how strong it is. */
+  inhale: 150,
+  gape: 24,
+  pull: [0.75, 0.95],
+  biteRange: 21,
+  biteDamage: 2,
+  capPull: 1.6,
+  capDamage: 5,
+  /** Dazed by a swallowed blastcap, a hook or a boomerang. */
+  stuffed: 120,
+} as const;
+
+export const RIME = {
+  phases: [12],
+  /** Flames needed to melt the shell, and how long the heart then lies open. */
+  shell: 3,
+  exposed: [170, 150],
+  hover: [95, 65],
+  hoverSpeed: [0.6, 0.8],
+  windup: 40,
+  aimLock: 14,
+  slideSpeed: [2.7, 3.2],
+  slideFrames: 150,
+  bounces: [2, 4],
+  slideDamage: 2,
+  castFrames: [110, 135],
+  icicleEvery: 32,
+  scatter: 34,
+  shards: 10,
+  shardSpeed: 1.6,
+  shardDamage: 1,
+} as const;
+
+/** Values in threes are for each phase. */
+export const MARO = {
+  phases: [26, 13],
+  /** Phase in which the light goes out. */
+  darkPhase: 2,
+  /** How long he stays open after a chime breaks the silence. */
+  exposed: [120, 110, 105],
+  pause: [70, 55, 48],
+  speed: 0.5,
+  vanish: 34,
+  /** How far from the player he reappears. */
+  distance: 74,
+  /** Attacks between disappearances. */
+  combo: [1, 2, 2],
+  castFrames: 90,
+  /** Rings sound when this much of the cast is left. */
+  tolls: [[48], [52, 20], [52, 20]],
+  ringShots: 22,
+  /** Shots missing either side of the gap, and how far the gap is from the player, in radians. */
+  gapShots: 2,
+  gapOffset: 0.55,
+  ringSpeed: [1.35, 1.45, 1.4],
+  ringDamage: 1,
+  dashChance: 0.4,
+  windup: 36,
+  aimLock: 12,
+  dashSpeed: 3.6,
+  dashFrames: 34,
+  dashDamage: 2,
+  /** Stones brought down with each attack. */
+  stones: [0, 3, 4],
 } as const;
 
 export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter: 120 } as const;
@@ -194,7 +322,7 @@ export const SUPPLIES = { caps: 20, tonic: 3 } as const;
 export const BLOCK = { slideSpeed: 1, iceSpeed: 2 } as const;
 
 /** Radius of each light in a dark room. */
-export const LIGHT = { player: 26, lantern: 44, torch: 46, flame: 30, flicker: 2 } as const;
+export const LIGHT = { player: 26, lantern: 44, torch: 46, flame: 30, glimmer: 13, boss: 22, flicker: 2 } as const;
 
 /** One speed for each choice in the settings. */
 export const DIALOGUE = { lettersPerFrame: [0.4, 0.8, 2] } as const;

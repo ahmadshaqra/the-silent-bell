@@ -1,6 +1,7 @@
 import { centerX, centerY, moveBox, type Rect } from '../../engine/collision';
 import { clamp, normalize, randomBetween, type Vec } from '../../engine/math';
 import type { Ctx } from '../../engine/renderer';
+import { burst } from '../particles';
 import type { Enemy, EnemyState, World } from '../state';
 import { ROOM_H, ROOM_W, type Dir, type Weapon } from '../types';
 
@@ -27,6 +28,8 @@ export interface EnemyType {
   art?(e: Enemy, step: number): string;
   /** Height above its shadow. */
   lift?(e: Enemy, time: number): number;
+  /** Whether it casts a shadow. Everything does unless it says otherwise. */
+  shadow?(e: Enemy): boolean;
   /** Takes over drawing entirely. */
   draw?(ctx: Ctx, e: Enemy, time: number): void;
 }
@@ -51,6 +54,12 @@ export function driftEnemy(e: Enemy, dir: Vec, speed: number): boolean {
   e.x = clamp(x, 16, ROOM_W - 16 - e.w);
   e.y = clamp(y, 16, ROOM_H - 16 - e.h);
   return e.x !== x || e.y !== y;
+}
+
+/** Sparks and a clang, for a blow that does nothing. */
+export function blockBlow(w: World, e: Enemy): void {
+  burst(w, 'spark', (centerX(e) + centerX(w.player)) / 2, (centerY(e) + centerY(w.player)) / 2);
+  w.sfx('clink');
 }
 
 export function dirOf({ x, y }: Vec): Dir {

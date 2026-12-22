@@ -1,0 +1,164 @@
+; The Drowned Cistern. Order of play: stairwell > hall > cellar (key) > hall (west lock) > sluice (chimes)
+; > vinery (grapple) > hall (north, by grapple) > pumps (key) > overflow (lock) > sump.
+
+room stairwell
+  area cistern 1 3
+  theme cistern
+  title The Drowned Cistern
+  1 portal mire
+  2 sign Leapers lie low in deep water.|Wait for the bubbles, then strike as it surfaces.
+map
+#######..#######
+#p............p#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#..~l~....~~~..#
+#..~~~....~~~..#
+#..............#
+#.2............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#......@.......#
+#p............p#
+#######1########
+
+room hall
+  area cistern 1 2
+  theme cistern
+  title The Drowned Cistern
+map
+#######..#######
+#p.....P......p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~l~~~~~~~~l~~#
+#~~~~~~~~~~~~~~#
+D...............
+#........P......
+#..o........o..#
+#......w.......#
+#..o........o..#
+#p............p#
+#######..#######
+
+room cellar
+  area cistern 2 2
+  theme cistern
+  title The Drowned Cistern
+  rules clear
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#..............#
+#..~~~....~~~..#
+...~l~....~~~..#
+...~~~....~~~..#
+#..............#
+#...w......w...#
+#p............p#
+################
+################
+
+room sluice
+  area cistern 0 2
+  theme cistern
+  title The Drowned Cistern
+  1 sign Two chimes, one song.
+map
+#######GG#######
+#p............p#
+#..............#
+#~~~~......~~~~#
+#~*~~......~~*~#
+#~~~~......~~~~#
+#~~~~...........
+#..............#
+#...r......r...#
+#..............#
+#..............#
+#p.....1......p#
+################
+
+room vinery
+  area cistern 0 1
+  theme cistern
+  title The Drowned Cistern
+  1 chest grapple
+  2 chest coins 15
+  3 sign It bites on wood and lets go of stone.
+map
+################
+#.2..#....#p..p#
+#..P.#.1..#.P..#
+#....#....#....#
+#~~~~#....#~~~~#
+#~~~~#....#~~~~#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..............#
+#.P..w....w..P.#
+#..............#
+#p.....3......p#
+#######..#######
+
+room pumps
+  area cistern 1 1
+  theme cistern
+  title The Drowned Cistern
+  1 chest key
+map
+################
+#1.P...~~~~~..p#
+#......~~~~~...#
+#~~~~~~~~~~~...#
+#~~~~~~~~~~~...#
+#~~l~~~~l~~~...#
+#.P....~~~~~...D
+#.....P~~~~~...#
+#~~~~~~~~~~~...#
+#~~~~~~~~~~~...#
+#......c.......#
+#pP...........p#
+#######..#######
+
+room overflow
+  area cistern 2 1
+  theme cistern
+  title The Drowned Cistern
+  1 sign The Gulp swallows whatever moves.|It keeps its mouth shut, mostly.
+map
+#######..#######
+#p...P........p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~l~~~~~~~~l~~#
+#~~~~~~~~~~~~~~#
+...............#
+#........P....1#
+#..@...........#
+#......r.......#
+#..............#
+#p............p#
+################
+
+room sump
+  area cistern 2 0
+  theme cistern
+  title The Lair of the Gulp
+map
+################
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#.......U......#
+#..............#
+#..............#
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######SS#######

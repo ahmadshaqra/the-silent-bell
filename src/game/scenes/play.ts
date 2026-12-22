@@ -1,18 +1,21 @@
 import type { Ctx } from '../../engine/renderer';
 import { PALETTE as P } from '../../data/palette';
+import { HOMECOMING_LINES, NOTES_HOME } from '../../data/script';
 import { FEEL } from '../../data/tuning';
 import { font } from '../assets';
 import { drawHud } from '../hud';
-import { findRoom } from '../maps';
+import { notesHeld } from '../items';
+import { findRoom, START_ROOM } from '../maps';
 import { updateMenu, type Menu } from '../menu';
 import { createPauseMenu, drawPause } from '../pause';
 import { writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
-import { BOSSES, HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
+import { HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
 import { createEnding } from './ending';
 import { createGameOver } from './gameOver';
+import { createHomecoming } from './homecoming';
 import { createSettings } from './settings';
 import { createTitle } from './title';
 
@@ -47,7 +50,11 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
 
   /** The last boss's note ends the story. Every other one goes home to the bell first. */
   function carryHome(boss: BossKind): void {
-    if (boss === BOSSES[BOSSES.length - 1]) game.go(createEnding(game, progress));
+    if (boss === 'maro') return game.go(createEnding(game, progress));
+    progress.checkpoint = START_ROOM;
+    writeSave(progress);
+    const notes = notesHeld(progress);
+    game.go(createHomecoming(game, [...HOMECOMING_LINES[boss], NOTES_HOME[notes]], notes, () => game.go(createPlay(game, progress))));
   }
 
   function run(): void {

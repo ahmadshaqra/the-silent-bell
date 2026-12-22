@@ -1,0 +1,163 @@
+; Rimehold. Order of play: porch > hall > store (key) > hall (west lock) > gallery > hearth (lantern)
+; > blackroom (torches) > walk (key, lock) > crown. Melting the hall's ice opens a short cut back.
+
+room porch
+  area rimehold 1 3
+  theme rimehold
+  title Rimehold
+  1 portal frostgate
+  2 sign Ice lets nobody change their mind.|Not you, and not a sliding stone.
+map
+#######..#######
+#p............p#
+#..............#
+#...iiiiiiii...#
+#..iiiiiiiiii..#
+#..iiiiooiiii..#
+#..iiiiooiiii..#
+#..iiiiiiiiii..#
+#.f.iiiiiiii.f.#
+#..............#
+#.2....@.......#
+#p............p#
+#######1########
+
+room frosthall
+  area rimehold 1 2
+  theme rimehold
+  title Rimehold
+map
+#######..#######
+#######II#######
+#p............p#
+#..o........o..#
+#..............#
+#......iii.....#
+D.....iiiii.....
+#.....iiiii.....
+#......iii.....#
+#..o.u......o..#
+#..............#
+#p............p#
+#######..#######
+
+room store
+  area rimehold 2 2
+  theme rimehold
+  title Rimehold
+  1 chest key
+  2 sign Stones wander on ice. If one strays, step out and come back in.
+map
+################
+######.1..######
+######....######
+#######GG#######
+#.....2........#
+#..iiiiiiiiii..#
+...iiisoiiii...#
+...iiiiiiiiii..#
+#..iioiiiiooi..#
+#..iiiiiiiBii..#
+#..............#
+#p............p#
+################
+
+room gallery
+  area rimehold 0 2
+  theme rimehold
+  title Rimehold
+map
+#######..#######
+#p...P........p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#...............
+#.........P....#
+#..f........f..#
+#...o......o...#
+#......u.......#
+#p............p#
+################
+
+room hearth
+  area rimehold 0 1
+  theme rimehold
+  title Rimehold
+  1 chest lantern
+  2 sign Here the first ringers kept a fire.|Carry an ember from it, and no ice can hold you.
+map
+################
+#p............p#
+#..t........t..#
+#..............#
+#......1.......#
+#....2.......###
+#............I..
+#............I..
+#............###
+#..t........t..#
+#..............#
+#p............p#
+#######..#######
+
+room blackroom
+  area rimehold 1 1
+  theme rimehold
+  title Rimehold
+  rules dark
+map
+################
+#t............t#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#......u.......#
+#...~~~~~~.....#
+....~~~~~~.....G
+....~~~~~~.....G
+#...~~~~~~..u..#
+#..............#
+#..~~~....~~~..#
+#t............t#
+#######..#######
+
+room walk
+  area rimehold 2 1
+  theme rimehold
+  title Rimehold
+  1 chest coins 20
+  2 sign The heart of winter sleeps above.|Its shell will not break. It can only melt.
+map
+#######D########
+#p.....@.....2p#
+#..............#
+#~~~~~ii~~~~~~~#
+#~~~~~ii~~~~~~~#
+#~~~~~ii~~~k~~~#
+..iiiiii~~~~~~~#
+..iiiiiiiiiii..#
+#~~~~~~~~~~ii..#
+#.....~~~~ii...#
+#.1.P.~~~~iP.f.#
+#.....~~~~ii...#
+################
+
+room crown
+  area rimehold 2 0
+  theme rimehold
+  title The Heart of Rimehold
+map
+################
+#p............p#
+#..............#
+#....iiiiii....#
+#...iiiiiiii...#
+#...iiiRiiii...#
+#...iiiiiiii...#
+#....iiiiii....#
+#..............#
+#..............#
+#..............#
+#p............p#
+#######S########

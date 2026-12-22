@@ -8,8 +8,9 @@ import { font, silhouette, sprite } from './assets';
 import { drawBoomerang, updateBoomerang } from './boomerang';
 import { drawCap, updateCaps } from './caps';
 import { drawDialogue, updateDialogue } from './dialogue';
-import { createEnemy, drawEnemy, updateEnemies } from './enemies';
+import { castsShadow, createEnemy, drawEnemy, updateEnemies } from './enemies';
 import { drawHook, updateHook } from './grapple';
+import { drawHazard, updateHazards } from './hazards';
 import { usableThing } from './interact';
 import { cycleItem } from './items';
 import { drawAir, drawDarkness } from './light';
@@ -52,6 +53,8 @@ function populate(def: RoomDef, { flags }: Progress) {
     boomerang: null,
     hook: null,
     caps: [],
+    hazards: [],
+    dark: def.rules.has('dark'),
     particles: [],
     time: 0,
   };
@@ -77,6 +80,7 @@ export function updateWorld(w: World): void {
     updateCaps(w);
     updateEnemies(w);
     updateShots(w);
+    updateHazards(w);
     updateBoomerang(w);
     updatePickups(w);
     updatePuzzles(w);
@@ -97,7 +101,7 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
     const img = silhouette(name, room.theme.shadow);
     ctx.drawImage(img, Math.round(centerX(r) - img.width / 2), Math.round(r.y + r.h - img.height / 2));
   };
-  for (const e of w.enemies) shadow(e, isBoss(e.kind) ? 'shadowLarge' : 'shadow');
+  for (const e of w.enemies) if (castsShadow(e)) shadow(e, isBoss(e.kind) ? 'shadowLarge' : 'shadow');
   if (withPlayer && player.state !== 'dead') shadow(player);
 
   // Whatever stands lower on the screen is nearer, so it is drawn later.
@@ -111,12 +115,13 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   upright.sort((a, b) => a.y - b.y);
   for (const { draw } of upright) draw();
 
+  for (const h of w.hazards) drawHazard(ctx, h);
   for (const s of w.shots) drawShot(ctx, s, w.time);
   if (w.boomerang) drawBoomerang(ctx, w.boomerang);
   drawHook(ctx, w);
   drawParticles(ctx, w);
   drawAir(ctx, w);
-  if (room.def.rules.has('dark')) drawDarkness(ctx, w);
+  if (w.dark) drawDarkness(ctx, w);
   const target = withPlayer && !w.dialogue && usableThing(w);
   if (target) drawPrompt(ctx, w, centerX(target), Math.min(target.y, player.y - 6) - 13);
   if (w.dialogue) drawDialogue(ctx, w, w.dialogue);

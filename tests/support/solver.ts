@@ -116,6 +116,18 @@ export class Solver {
     return seen;
   }
 
+  /** Screen edges the player can cross only to land inside something solid. */
+  blockedEdges(s: State): string[] {
+    return [...this.explore(s).values()].flatMap(({ room, x, y }) =>
+      STEPS.flatMap(([dir, d]) => {
+        const beyond = inside(x + d.x, y + d.y) ? undefined : neighbour(room, dir, this.rooms);
+        if (!beyond) return [];
+        const [nx, ny] = [(x + d.x + COLS) % COLS, (y + d.y + ROWS) % ROWS];
+        return this.walkable(s, beyond, nx, ny) ? [] : [`${spotKey(room, x, y)} to ${spotKey(beyond, nx, ny)}`];
+      }),
+    );
+  }
+
   /** Tiles the player can walk into but never back out of. */
   deadEnds(s: State): string[] {
     const reach = this.explore(s);

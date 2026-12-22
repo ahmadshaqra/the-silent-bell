@@ -12,11 +12,19 @@ import type { Enemy, World } from '../state';
 import type { EnemyKind } from '../types';
 import { charger } from './charger';
 import { setState, type EnemyType, type Hit } from './common';
+import { flitter } from './flitter';
+import { gulp } from './gulp';
 import { hush } from './hush';
+import { husk } from './husk';
+import { lurker } from './lurker';
+import { maro } from './maro';
+import { rime } from './rime';
 import { shooter } from './shooter';
 import { wanderer } from './wanderer';
 
-const TYPES: Record<EnemyKind, EnemyType> = { wanderer, charger, shooter, hush };
+const TYPES: Record<EnemyKind, EnemyType> = {
+  wanderer, charger, shooter, lurker, flitter, husk, hush, gulp, rime, maro,
+};
 
 export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
   const { w, h, hp } = ENEMY_STATS[kind];
@@ -38,6 +46,8 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     phase: 0,
     combo: 0,
     streak: 0,
+    z: 0,
+    shell: 0,
   };
 }
 
@@ -101,6 +111,8 @@ function hurtEnemy(w: World, e: Enemy, { damage, from }: Hit): void {
   w.shake = Math.max(w.shake, FEEL.shakeLight);
   w.sfx('kill');
 }
+
+export const castsShadow = (e: Enemy) => TYPES[e.kind].shadow?.(e) ?? true;
 
 export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
   const type = TYPES[e.kind];

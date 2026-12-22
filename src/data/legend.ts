@@ -57,7 +57,13 @@ export const ENEMIES: Readonly<Record<string, EnemyKind>> = {
   w: 'wanderer',
   c: 'charger',
   r: 'shooter',
+  l: 'lurker', // stands in water
+  f: 'flitter',
+  u: 'husk',
   Z: 'hush',
+  U: 'gulp',
+  R: 'rime',
+  M: 'maro',
 };
 
 /** Marks where the player appears when starting from this room. */

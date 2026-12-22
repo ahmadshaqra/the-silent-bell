@@ -9,7 +9,7 @@ import { burst } from './particles';
 import { hurtPlayer } from './player';
 import type { Shot, ShotArt, World } from './state';
 
-const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10 };
+const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10, splash: 6, shard: 5, toll: 6 };
 
 interface ShotOptions {
   speed: number;

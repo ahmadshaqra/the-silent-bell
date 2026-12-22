@@ -6,7 +6,7 @@ import { BOSSES, COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
 import { blockPuzzle } from './support/blocks';
 import { Solver, type State } from './support/solver';
 
-const NEEDED = ['boomerang'];
+const NEEDED = ['boomerang', 'grapple', 'lantern'];
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
 const EDGES: Record<Dir, { from: (i: number) => [number, number]; to: (i: number) => [number, number]; length: number }> = {
@@ -58,7 +58,10 @@ describe('the quest', () => {
   });
 
   it('never leaves the player somewhere they cannot leave', () => {
-    for (const { state } of states) expect(solver.deadEnds(state)).toEqual([]);
+    for (const { state } of states) {
+      expect(solver.deadEnds(state)).toEqual([]);
+      expect(solver.blockedEdges(state)).toEqual([]);
+    }
   });
 
   it('puts every room and every chest within reach, with blastcaps', () => {
