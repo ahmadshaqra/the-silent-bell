@@ -1,6 +1,23 @@
-import type { Pixels } from '../../engine/sprites';
+import { rotated, type Pixels } from '../../engine/sprites';
+
+const boomerang = [
+  '00000.....',
+  '0jji00....',
+  '0ihhhh0...',
+  '00ghhhh0..',
+  '..00ghhh0.',
+  '....0ghh0.',
+  '.....0hhh0',
+  '.....0ghi0',
+  '.....0ghj0',
+  '......0000',
+];
 
 export const ITEM_ART: Record<string, Pixels> = {
+  boomerang,
+  boomerang1: rotated(boomerang),
+  boomerang2: rotated(rotated(boomerang)),
+  boomerang3: rotated(rotated(rotated(boomerang))),
   heart2: ['.00...00.', '0mm0.0ll0', '0m5l0lll0', '0lllllll0', '.0lllll0.', '..0lkk0..', '...0k0...', '....0....'],
   heart1: ['.00...00.', '0mm0.0110', '0m5l01110', '0llll1110', '.0lll110.', '..0l110..', '...010...', '....0....'],
   heart0: ['.00...00.', '0110.0110', '011101110', '011111110', '.0111110.', '..01110..', '...010...', '....0....'],

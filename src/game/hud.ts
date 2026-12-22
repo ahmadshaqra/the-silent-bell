@@ -13,6 +13,16 @@ export function drawHud(ctx: Ctx, w: World): void {
   }
   drawCounter(ctx, 'coin0', w.progress.coins, 112);
   drawCounter(ctx, 'key', w.progress.keys, 154);
+  drawItemBox(ctx, w);
+}
+
+function drawItemBox(ctx: Ctx, w: World): void {
+  for (const [inset, colour] of [[0, P[3]], [1, P[1]]] as const) {
+    ctx.fillStyle = colour;
+    ctx.fillRect(ROOM_W - 22 + inset, 1 + inset, 16 - inset * 2, 14 - inset * 2);
+  }
+  // The slot sits empty while the boomerang is in the air.
+  if (w.progress.hasBoomerang && !w.boomerang) drawSprite(ctx, sprite('boomerang'), ROOM_W - 19, 3);
 }
 
 function drawCounter(ctx: Ctx, icon: string, count: number, x: number): void {

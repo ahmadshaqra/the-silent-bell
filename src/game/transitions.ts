@@ -1,9 +1,9 @@
-import { eject } from '../engine/collision';
+import { centerX, centerY, eject, TILE } from '../engine/collision';
 import { clamp, lerp, type Vec } from '../engine/math';
 import { createCanvas, drawIris, type Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { TRANSITION as T } from '../data/tuning';
-import { findRoom, neighbour } from './maps';
+import { findRoom, leadsDown, neighbour } from './maps';
 import { DIRS, HUD_H, ROOM_H, ROOM_W, type Dir, type RoomDef, type World } from './types';
 import { drawWorld, enterRoom } from './world';
 
@@ -25,6 +25,13 @@ export function exitDirection(w: World): Dir | null {
   else if (dy < 0 && p.y <= 0) dir = 'up';
   else if (dy > 0 && p.y + p.h >= ROOM_H) dir = 'down';
   return dir && neighbour(w.room.def, dir) ? dir : null;
+}
+
+/** The room at the other end of the stairs the player is standing on, if any. */
+export function portalUnder(w: World): string | undefined {
+  const p = w.player;
+  const thing = w.room.thingAt(Math.floor(centerX(p) / TILE), Math.floor(centerY(p) / TILE));
+  return p.state === 'walk' && thing?.kind === 'portal' ? thing.def.text : undefined;
 }
 
 /** Slides the camera to the room next door. */
@@ -75,6 +82,7 @@ export function slideTo(w: World, dir: Dir): Transition {
 /** Closes an iris on the player, takes a stairway to another area, and opens again. */
 export function takePortal(w: World, to: string): Transition {
   const from = w.room.def.id;
+  w.sfx('stairs');
   return iris(w, () => {
     const next = findRoom(to);
     enterRoom(w, next);
@@ -87,8 +95,7 @@ export function takePortal(w: World, to: string): Transition {
 export function arrival(room: RoomDef, from: string): { tx: number; ty: number; facing: Dir } {
   const portal = room.things.find((t) => t.kind === 'portal' && t.text === from);
   if (!portal) throw new Error(`Room "${room.id}" has no portal back to "${from}"`);
-  // Stairs sit in the bottom wall underground and in a north wall outside.
-  const below = portal.ty < room.terrain.length / 2;
+  const below = leadsDown(portal);
   return { tx: portal.tx, ty: portal.ty + (below ? 1 : -1), facing: below ? 'down' : 'up' };
 }
 

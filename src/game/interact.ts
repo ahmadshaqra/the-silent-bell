@@ -4,6 +4,7 @@ import { PLAYER } from '../data/tuning';
 import { say } from './dialogue';
 import { burst } from './particles';
 import { dropLoot } from './pickups';
+import { ringChime } from './puzzles';
 import { isUsable, type Thing } from './things';
 import { DIRS, type Loot, type World } from './types';
 
@@ -28,7 +29,7 @@ export function useThing(w: World, t: Thing): void {
   } else if (t.kind === 'lock' && !tryUnlock(w, t)) say(w, LOCKED_LINE);
 }
 
-function giveLoot(w: World, loot: Loot): void {
+export function giveLoot(w: World, loot: Loot): void {
   const text = loot.item === 'coins' ? LOOT_LINES.coins(loot.amount) : LOOT_LINES[loot.item];
   if (loot.item === 'key') w.progress.keys++;
   else if (loot.item === 'boomerang') w.progress.hasBoomerang = true;
@@ -60,6 +61,7 @@ export function tryUnlock(w: World, t: Thing): boolean {
 
 /** Applies a sword hit to anything breakable. */
 export function strikeThing(w: World, t: Thing): void {
+  if (t.kind === 'chime') return ringChime(w, t);
   if (t.kind !== 'grass' && t.kind !== 'pot') return;
   const grass = t.kind === 'grass';
   w.room.remove(t, grass ? 'stub' : undefined);

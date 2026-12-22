@@ -42,6 +42,26 @@ export const SOUNDS = {
     { wave: 'noise', from: 2600, to: 500, len: 0.18, vol: 0.22 },
     { wave: 'triangle', from: 300, to: 90, len: 0.1, vol: 0.12 },
   ],
+  throw: [{ wave: 'triangle', from: 380, to: 760, len: 0.12, vol: 0.12 }],
+  whirl: [{ wave: 'triangle', from: 520, to: 420, len: 0.05, vol: 0.05 }],
+  catch: [{ wave: 'triangle', from: 700, to: 460, len: 0.06, vol: 0.12 }],
+  stun: [{ wave: 'square', from: 900, to: 500, len: 0.14, vol: 0.06 }],
+  push: [{ wave: 'noise', from: 260, to: 180, len: 0.26, vol: 0.3 }],
+  plate: [{ wave: 'triangle', from: 220, to: 110, len: 0.12, vol: 0.2 }],
+  gate: [
+    { wave: 'noise', from: 900, to: 300, len: 0.3, vol: 0.2 },
+    { wave: 'square', from: 90, to: 60, at: 0.08, len: 0.22, vol: 0.08 },
+  ],
+  chime: [
+    { wave: 'sine', from: 1568, len: 0.9, vol: 0.14 },
+    { wave: 'sine', from: 2349, at: 0.03, len: 0.7, vol: 0.08 },
+    { wave: 'sine', from: 3136, at: 0.06, len: 0.4, vol: 0.05 },
+  ],
+  stairs: [
+    { wave: 'noise', from: 500, len: 0.06, vol: 0.14 },
+    { wave: 'noise', from: 420, at: 0.13, len: 0.06, vol: 0.14 },
+    { wave: 'noise', from: 340, at: 0.26, len: 0.06, vol: 0.14 },
+  ],
   blip: [{ wave: 'square', from: 520, len: 0.025, vol: 0.025 }],
   select: [{ wave: 'square', from: 660, to: 880, len: 0.07, vol: 0.05 }],
   chest: [

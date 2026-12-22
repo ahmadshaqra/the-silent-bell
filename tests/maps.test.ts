@@ -3,6 +3,7 @@ import { NPC_LINES } from '../src/data/script';
 import { TERRAIN } from '../src/data/legend';
 import { neighbour, parseMaps, ROOMS } from '../src/game/maps';
 import { COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
+import { blockPuzzle, choices, explore, stateKey, type State } from './support/solver';
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
 const EDGES: Record<Dir, { from: (i: number) => [number, number]; to: (i: number) => [number, number]; length: number }> = {
@@ -22,7 +23,9 @@ describe('map files', () => {
     for (const [dir, { from, to, length }] of Object.entries(EDGES) as [Dir, (typeof EDGES)[Dir]][]) {
       const next = neighbour(room, dir);
       for (let i = 0; i < length; i++) {
-        if (!walkable(room, ...from(i))) continue;
+        const [tx, ty] = from(i);
+        // Stairs may sit in the outer wall; they are checked with the other portals.
+        if (!walkable(room, tx, ty) || room.things.some((t) => t.kind === 'portal' && t.tx === tx && t.ty === ty)) continue;
         expect(next, `${dir} edge at ${i} is open but there is no room there`).toBeDefined();
         expect(walkable(next!, ...to(i)), `${dir} edge at ${i} is walled off in "${next!.id}"`).toBe(true);
       }
@@ -38,6 +41,51 @@ describe('map files', () => {
       expect(target!.things.some((back) => back.kind === 'portal' && back.text === room.id)).toBe(true);
     }
   });
+});
+
+describe('the dungeon', () => {
+  const start = ROOMS[0];
+  const fresh: State = { keys: 0, boomerang: false, done: new Set() };
+  const reachesLair = (s: State) => [...explore(ROOMS, start, s).values()].some(([room]) => room.id === 'lair');
+
+  /** Every situation the player can get into, however they spend their keys. */
+  const allStates = () => {
+    const seen = new Map<string, { state: State; next: string[] }>();
+    const queue = [fresh];
+    while (queue.length > 0) {
+      const state = queue.pop()!;
+      if (seen.has(stateKey(state))) continue;
+      const next = choices(ROOMS, start, state);
+      seen.set(stateKey(state), { state, next: next.map(stateKey) });
+      queue.push(...next);
+    }
+    return seen;
+  };
+
+  it('needs both keys and the boomerang to reach the boss', () => {
+    expect(reachesLair(fresh)).toBe(false);
+    const winning = [...allStates().values()].filter(({ state }) => reachesLair(state));
+    expect(winning.length).toBeGreaterThan(0);
+    expect(winning.every(({ state }) => state.boomerang)).toBe(true);
+  });
+
+  it('can be finished from every reachable state, so no key can be wasted', () => {
+    const states = allStates();
+    const canWin = new Set([...states].filter(([, { state }]) => reachesLair(state)).map(([key]) => key));
+    // Work backwards from the winning states until nothing new can reach one.
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const [key, { next }] of states) {
+        if (!canWin.has(key) && next.some((n) => canWin.has(n))) grew = !!canWin.add(key);
+      }
+    }
+    expect([...states.keys()].filter((key) => !canWin.has(key))).toEqual([]);
+  });
+
+  it.each(ROOMS.filter((r) => r.things.some((t) => t.kind === 'plate')).map((r) => [r.id, r] as const))(
+    '%s: the block can reach its plate and can never wall the player in',
+    (_, room) => expect(blockPuzzle(room)).toEqual({ solvable: true, trapped: [] }),
+  );
 });
 
 describe('parseMaps', () => {

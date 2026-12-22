@@ -1,4 +1,4 @@
-import { hash2 } from '../engine/math';
+import { clamp, hash2 } from '../engine/math';
 import { createCanvas, type Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { TERRAIN, type Terrain } from '../data/legend';
@@ -12,8 +12,12 @@ type Art = Terrain['art'];
 export function bakeRoom(def: RoomDef): HTMLCanvasElement {
   const { canvas, ctx } = createCanvas(ROOM_W, ROOM_H);
   // Past the edge, scenery is assumed to continue so borders don't show at the screen edge.
-  const at = (tx: number, ty: number): Art =>
-    TERRAIN[def.terrain[Math.min(ROWS - 1, Math.max(0, ty))][Math.min(COLS - 1, Math.max(0, tx))]].art;
+  const at = (tx: number, ty: number): Art => {
+    const [cx, cy] = [clamp(tx, 0, COLS - 1), clamp(ty, 0, ROWS - 1)];
+    // Stairs are set into walls, so the wall around them should draw as if unbroken.
+    if (def.things.some((t) => t.kind === 'portal' && t.tx === cx && t.ty === cy)) return 'wall';
+    return TERRAIN[def.terrain[cy][cx]].art;
+  };
   const crypt = def.theme === 'crypt';
 
   eachTile((tx, ty) => {

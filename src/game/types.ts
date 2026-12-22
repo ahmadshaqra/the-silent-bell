@@ -55,7 +55,7 @@ export interface RoomDef {
   spawn?: Vec;
 }
 
-export type PlayerState = 'walk' | 'swing' | 'hurt' | 'hold' | 'dead';
+export type PlayerState = 'walk' | 'swing' | 'throw' | 'hurt' | 'hold' | 'dead';
 
 export interface Player extends Rect, Vitals {
   state: PlayerState;
@@ -64,6 +64,8 @@ export interface Player extends Rect, Vitals {
   facing: Dir;
   walkFrame: number;
   knock: Vec;
+  /** Frames spent leaning on a block. */
+  pushing: number;
   /** Whatever the current swing has already hit, so one swing hits each target once. */
   struck: Set<object>;
   /** Sprite held overhead in the 'hold' state. */
@@ -94,11 +96,22 @@ export interface Shot extends Rect {
 }
 
 export interface Pickup extends Rect {
-  kind: 'heart' | 'coin';
+  kind: 'heart' | 'coin' | 'key';
+  /** Set on one-off pickups, which never expire and are remembered once taken. */
+  flag?: string;
   /** Height above the ground, for the little hop when it drops. */
   z: number;
   vz: number;
   age: number;
+}
+
+export interface Boomerang extends Rect {
+  state: 'out' | 'back';
+  dir: Vec;
+  speed: number;
+  travelled: number;
+  age: number;
+  carrying: Pickup[];
 }
 
 export interface Particle {
@@ -131,6 +144,7 @@ export interface World {
   enemies: Enemy[];
   shots: Shot[];
   pickups: Pickup[];
+  boomerang: Boomerang | null;
   particles: Particle[];
   /** The world stands still while this is open. */
   dialogue: Dialogue | null;

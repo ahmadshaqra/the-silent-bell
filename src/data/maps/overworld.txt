@@ -66,7 +66,7 @@ room ruins
   area overworld 1 1
   theme field
   title The Old Ruins
-; portal added in the next milestone
+  1 portal gatehall
   2 sign The Undercroft.|Hush now. Something is listening.
 map
 TTTT""TT..,,..TT
@@ -74,7 +74,7 @@ TTTT""TT..,,..TT
 TT....:...,,..TT
 TT#######.,,."TT
 TT#######.,,..TT
-TT#######2,,o.TT
+TT###1###2,,o.TT
 ,,..___...,,..TT
 ,,,,,,,,,,,,..TT
 TTo...___...o.TT

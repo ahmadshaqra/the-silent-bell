@@ -1,0 +1,123 @@
+; The Undercroft. Order of play: gatehall > crossing > blockroom (key) > crossing (lock)
+; > chasm (boomerang, chime opens the gate) > islet (key fetched by boomerang, lock) > lair.
+
+room gatehall
+  area undercroft 1 2
+  theme crypt
+  title The Undercroft
+  1 portal ruins
+  2 sign Stones that move, chimes that ring.|What the old bell-ringers locked, small keys will open.
+map
+#######..#######
+#p............p#
+#..............#
+#..o........o..#
+#...w......w...#
+#..............#
+#..o........o..#
+#..............#
+#..............#
+#..o...@....o..#
+#p.2..........p#
+#p............p#
+#######1########
+
+room crossing
+  area undercroft 1 1
+  theme crypt
+  title The Undercroft
+map
+################
+#p...o....o...p#
+#.~~........~~.#
+#.~~........~~.#
+#......r.......#
+#..............#
+D...............
+#..............#
+#..............#
+#.~~........~~.#
+#.~~...w....~~.#
+#p...o....o...p#
+#######..#######
+
+room blockroom
+  area undercroft 2 1
+  theme crypt
+  title The Undercroft
+  1 chest key
+  2 sign Some doors only listen to a heavy tread.
+map
+################
+######....######
+######.1..######
+#######GG#######
+#p....2.......p#
+#....o....o....#
+......B........#
+#....o....o.s..#
+#..............#
+#.w..........w.#
+#......c.......#
+#p............p#
+################
+
+room chasm
+  area undercroft 0 1
+  theme crypt
+  title The Undercroft
+  1 chest boomerang
+  2 sign Ring the chime.
+map
+#######GG#######
+#p...2........p#
+#..............#
+#..o........o..#
+#~~~~~.........#
+#~~~~~.........#
+#~~~~~....1.....
+#~*~~~.........#
+#~~~~~...c.....#
+#~~~~~.......w.#
+#~~~~~.........#
+#p............p#
+################
+
+room islet
+  area undercroft 0 0
+  theme crypt
+  title The Undercroft
+  1 sign Beyond waits the Hush. It hides behind its wings.|Strike when its eye is open, or when it has knocked itself silly.
+map
+################
+#p............p#
+#..............#
+#...~~~~~~.....#
+#...~~~~~~..r..#
+#...~~k~~~...1.#
+#...~~~~~~.....D
+#...~~~~~~.....#
+#..............#
+#..r........w..#
+#......@.......#
+#p............p#
+#######..#######
+
+room lair
+  area undercroft 1 0
+  theme crypt
+  title The Lair of the Hush
+map
+################
+#p............p#
+#..............#
+#..............#
+#..............#
+#..............#
+...............#
+#..............#
+#..............#
+#..............#
+#..............#
+#p............p#
+################

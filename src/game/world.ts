@@ -5,12 +5,14 @@ import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { FEEL } from '../data/tuning';
 import { sprite } from './assets';
+import { drawBoomerang, updateBoomerang } from './boomerang';
 import { drawDialogue, updateDialogue } from './dialogue';
 import { createEnemy, drawEnemy, updateEnemies } from './enemies';
 import { usableThing } from './interact';
 import { drawParticles, updateParticles } from './particles';
-import { drawPickup, updatePickups } from './pickups';
+import { drawPickup, placedPickups, updatePickups } from './pickups';
 import { createPlayer, drawPlayer, updatePlayer } from './player';
+import { updatePuzzles } from './puzzles';
 import { Room } from './room';
 import { drawShot, updateShots } from './shots';
 import { drawThing, isFlat } from './things';
@@ -34,7 +36,8 @@ function populate(def: RoomDef, progress: Progress) {
     room: new Room(def, progress.flags),
     enemies: def.enemies.map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
-    pickups: [],
+    pickups: placedPickups(def, progress.flags),
+    boomerang: null,
     particles: [],
     time: 0,
   };
@@ -49,8 +52,10 @@ export function updateWorld(w: World): void {
   }
   w.time++;
   updatePlayer(w);
+  updatePuzzles(w);
   updateEnemies(w);
   updateShots(w);
+  updateBoomerang(w);
   updatePickups(w);
   updateParticles(w);
 }
@@ -80,6 +85,7 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   for (const { draw } of upright) draw();
 
   for (const s of w.shots) drawShot(ctx, s, w.time);
+  if (w.boomerang) drawBoomerang(ctx, w.boomerang);
   drawParticles(ctx, w);
   const target = withPlayer && !w.dialogue && usableThing(w);
   if (target) drawSprite(ctx, sprite('prompt'), centerX(target) - 5.5, Math.min(target.y, player.y - 6) - 13);

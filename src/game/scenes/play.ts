@@ -4,7 +4,7 @@ import type { Ctx } from '../../engine/renderer';
 import { SOUNDS } from '../../data/sounds';
 import { drawHud } from '../hud';
 import { findRoom } from '../maps';
-import { exitDirection, iris, slideTo, type Transition } from '../transitions';
+import { exitDirection, iris, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import { HUD_H, type Action, type World } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
 
@@ -26,7 +26,9 @@ export function createPlay(input: Input<Action>, synth: Synth) {
       updateWorld(scene.world);
       const { player } = scene.world;
       const exit = exitDirection(scene.world);
+      const stairs = portalUnder(scene.world);
       if (exit) scene.transition = slideTo(scene.world, exit);
+      else if (stairs) scene.transition = takePortal(scene.world, stairs);
       else if (player.state === 'dead' && player.timer > DEATH_FRAMES) {
         scene.transition = iris(scene.world, () => Object.assign(scene.world, start()));
       }

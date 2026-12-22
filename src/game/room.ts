@@ -1,3 +1,4 @@
+import type { Vec } from '../engine/math';
 import { TERRAIN } from '../data/legend';
 import { sprite } from './assets';
 import { bakeRoom } from './roomArt';
@@ -12,14 +13,23 @@ export class Room {
   /** Things by tile, so collision checks don't have to search. */
   private readonly cells: (Thing | undefined)[] = [];
 
+  /** Set once the room's puzzle is solved for good. */
+  readonly solvedFlag: string;
+  /** Gates are open while this is true. */
+  powered: boolean;
+
   constructor(
     readonly def: RoomDef,
     flags: ReadonlySet<string>,
   ) {
     this.background = bakeRoom(def);
     this.water = def.theme === 'field' ? findWater(def) : [];
-    this.things = def.things.map((t) => createThing(def.id, t, flags));
+    this.solvedFlag = `${def.id}:solved`;
+    this.powered = flags.has(this.solvedFlag);
+    // Keys are pickups rather than fixtures, so the world spawns those.
+    this.things = def.things.filter((t) => t.kind !== 'key').map((t) => createThing(def.id, t, flags));
     for (const t of this.things) this.cells[index(t.tx, t.ty)] = t;
+    if (this.powered) this.restoreSolved();
   }
 
   thingAt(tx: number, ty: number): Thing | undefined {
@@ -31,6 +41,35 @@ export class Room {
     this.things = this.things.filter((other) => other !== t);
     this.cells[index(t.tx, t.ty)] = undefined;
     if (mark) this.background.getContext('2d')?.drawImage(sprite(mark).normal, t.x, t.y);
+  }
+
+  /** Starts a block moving one tile. Both tiles stay solid until it arrives. */
+  startSlide(t: Thing, dir: Vec): void {
+    t.leaving = { tx: t.tx, ty: t.ty };
+    this.moveTile(t, t.tx + dir.x, t.ty + dir.y);
+  }
+
+  endSlide(t: Thing): void {
+    if (t.leaving) this.cells[index(t.leaving.tx, t.leaving.ty)] = undefined;
+    t.leaving = undefined;
+  }
+
+  private moveTile(t: Thing, tx: number, ty: number): void {
+    t.tx = tx;
+    t.ty = ty;
+    this.cells[index(tx, ty)] = t;
+  }
+
+  /** Puts a solved puzzle back the way the player left it. */
+  private restoreSolved(): void {
+    const plate = this.things.find((t) => t.kind === 'plate');
+    const block = this.things.find((t) => t.kind === 'block');
+    if (plate && block) {
+      this.cells[index(block.tx, block.ty)] = undefined;
+      this.moveTile(block, plate.tx, plate.ty);
+      Object.assign(block, { x: plate.x, y: plate.y });
+    }
+    for (const t of this.things) if (['gate', 'chime', 'plate'].includes(t.kind)) t.on = true;
   }
 
   /** Blocks walking. Beyond the edge counts as solid; leaving a room is handled by the scene. */

@@ -1,7 +1,8 @@
-import { centerX, centerY, moveBox, overlaps } from '../../engine/collision';
+import { centerX, centerY, eject, moveBox, overlaps } from '../../engine/collision';
 import type { Ctx } from '../../engine/renderer';
 import { drawSprite, type Sprite } from '../../engine/sprites';
-import { ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
+import { PALETTE as P } from '../../data/palette';
+import { BOOMERANG, ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
 import { sprite } from '../assets';
 import { knockback } from '../combat';
 import { burst } from '../particles';
@@ -41,6 +42,7 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
 
 export function updateEnemies(w: World): void {
   for (const e of w.enemies) {
+    eject(e, w.room.enemySolid);
     if (e.flash > 0) e.flash--;
     if (e.knockTime > 0) {
       e.knockTime--;
@@ -58,6 +60,14 @@ export function updateEnemies(w: World): void {
     if (e.state !== 'dazed' && overlaps(e, w.player)) hurtPlayer(w, ENEMY_STATS[e.kind].touch, e);
   }
   w.enemies = w.enemies.filter((e) => e.hp > 0);
+}
+
+/** Freezes an enemy in place. Stunned enemies are harmless. */
+export function stunEnemy(w: World, e: Enemy): void {
+  e.stun = BOOMERANG.stunFrames;
+  setState(e, 'rest', 20);
+  burst(w, 'spark', centerX(e), centerY(e));
+  w.sfx('stun');
 }
 
 export function hurtEnemy(w: World, e: Enemy, damage: number): void {
@@ -81,6 +91,7 @@ export function hurtEnemy(w: World, e: Enemy, damage: number): void {
 }
 
 function enemySprite(e: Enemy, time: number): Sprite {
+  if (e.stun > 0) time = 0;
   const step = (time >> (e.state === 'rush' ? 2 : 3)) & 1;
   if (e.kind === 'charger') {
     const side = e.facing === 'left' || e.facing === 'right';
@@ -95,5 +106,17 @@ export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
   const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
   const float = e.kind === 'shooter' ? 3 + Math.round(Math.sin(time / 14) * 1.5) : 0;
   const x = centerX(e) - img.w / 2 + shiver;
-  drawSprite(ctx, img, x, e.y + e.h - img.h + 1 - float, { flip: e.facing === 'left', flash: e.flash > 0 });
+  const y = e.y + e.h - img.h + 1 - float;
+  drawSprite(ctx, img, x, y, { flip: e.facing === 'left', flash: e.flash > 0 });
+  if (e.stun > 0) drawDizzy(ctx, centerX(e), y, e.stun);
+}
+
+/** Stars circling overhead. They blink faster as the stun wears off. */
+export function drawDizzy(ctx: Ctx, cx: number, top: number, left: number): void {
+  if (left < 40 && (left >> 2) & 1) return;
+  for (let i = 0; i < 3; i++) {
+    const angle = left / 9 + (i * Math.PI * 2) / 3;
+    ctx.fillStyle = i ? P.o : P[5];
+    ctx.fillRect(Math.round(cx + Math.cos(angle) * 7) - 1, Math.round(top + Math.sin(angle) * 2) - 1, 2, 2);
+  }
 }

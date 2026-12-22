@@ -91,6 +91,21 @@ export const DROPS = {
   pot: { heart: 0.3, coin: 0.3 },
 } as const;
 
+export const BOOMERANG = {
+  speed: 3.8,
+  range: 92,
+  /** Slowest it gets at full stretch, as a share of its speed. */
+  hang: 0.4,
+  /** On the way back it speeds up until it is faster than you can run. */
+  returnFrom: 1.5,
+  returnAccel: 0.32,
+  returnSpeed: 5,
+  stunFrames: 150,
+  moveFactor: 0.5,
+} as const;
+
+export const BLOCK = { slideSpeed: 1 } as const;
+
 export const DIALOGUE = { lettersPerFrame: 0.8 } as const;
 
 export const TRANSITION = {

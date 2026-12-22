@@ -5,10 +5,11 @@ import { PALETTE } from '../data/palette';
 import { ENEMY_ART } from '../data/sprites/enemies';
 import { HERO_ART } from '../data/sprites/hero';
 import { ITEM_ART } from '../data/sprites/items';
+import { MECHANISM_ART } from '../data/sprites/mechanisms';
 import { TERRAIN_ART } from '../data/sprites/terrain';
 import { THING_ART } from '../data/sprites/things';
 
-const ALL_ART: Record<string, Pixels> = { ...HERO_ART, ...TERRAIN_ART, ...ENEMY_ART, ...ITEM_ART, ...THING_ART };
+const ALL_ART: Record<string, Pixels> = { ...HERO_ART, ...TERRAIN_ART, ...ENEMY_ART, ...ITEM_ART, ...THING_ART, ...MECHANISM_ART };
 
 const baked = new Map<string, Sprite>();
 for (const [name, px] of Object.entries(ALL_ART)) baked.set(name, bakeSprite(px, PALETTE, PALETTE[5]));

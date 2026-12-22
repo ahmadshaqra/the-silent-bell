@@ -2,11 +2,13 @@ import { centerX, centerY, cornerNudge, eject, moveBox, type Rect } from '../eng
 import { clamp, normalize, type Vec } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
-import { FEEL, PLAYER as T, SWORD } from '../data/tuning';
+import { BOOMERANG, FEEL, PLAYER as T, SWORD } from '../data/tuning';
 import { sprite } from './assets';
+import { throwBoomerang } from './boomerang';
 import { knockback, takeHit, tickInvuln } from './combat';
 import { usableThing, useThing } from './interact';
 import { burst } from './particles';
+import { pushThing } from './puzzles';
 import type { Room } from './room';
 import { drawSword, SWING_FRAMES, updateSwing } from './sword';
 import { DIRS, type Dir, type Player, type PlayerState, type World } from './types';
@@ -25,6 +27,7 @@ export function createPlayer(tx: number, ty: number): Player {
     maxHp: T.health,
     invuln: 0,
     knock: { x: 0, y: 0 },
+    pushing: 0,
     struck: new Set(),
     holding: '',
   };
@@ -48,7 +51,12 @@ const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
     if (w.input.consume('sword', T.inputBuffer)) return startSwing(w, p);
     const target = usableThing(w);
     if (target && w.input.consume('interact', T.inputBuffer)) return useThing(w, target);
+    if (w.input.consume('item', T.inputBuffer) && throwBoomerang(w)) return setState(p, 'throw');
     walk(w, p, T.speed, true);
+  },
+  throw(w, p) {
+    walk(w, p, T.speed * BOOMERANG.moveFactor, false);
+    if (p.timer >= T.throwFrames) setState(p, 'walk');
   },
   swing(w, p) {
     walk(w, p, T.speed * SWORD.moveFactor, false);
@@ -89,11 +97,13 @@ export function hurtPlayer(w: World, damage: number, source: Rect): boolean {
   return true;
 }
 
-function walk({ input, room }: World, p: Player, speed: number, turn: boolean): void {
+function walk(w: World, p: Player, speed: number, turn: boolean): void {
+  const { input, room } = w;
   const dx = input.axis('left', 'right');
   const dy = input.axis('up', 'down');
   if (dx === 0 && dy === 0) {
     p.walkFrame = 0;
+    p.pushing = 0;
     return;
   }
   if (turn) face(p, dx, dy);
@@ -103,6 +113,8 @@ function walk({ input, room }: World, p: Player, speed: number, turn: boolean): 
   if (dy === 0 && hitX) slide(p, 'x', dx, room);
   if (dx === 0 && hitY) slide(p, 'y', dy, room);
   p.walkFrame++;
+  const leaning = turn && ((dy === 0 && hitX) || (dx === 0 && hitY));
+  p.pushing = leaning && pushThing(w, step) ? p.pushing + 1 : 0;
 }
 
 /** Keeps the current facing while strafing diagonally, so walking past things feels steady. */
@@ -138,7 +150,7 @@ export function drawPlayer(ctx: Ctx, p: Player): void {
   }
   if (p.invuln > 0 && p.state !== 'dead' && (p.invuln >> 2) & 1) return;
   const swinging = p.state === 'swing';
-  const step = swinging ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
+  const step = swinging || p.state === 'throw' ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
   const bob = step === 0 ? 0 : 1;
   const lunge = swinging ? 2 : 0;
   const { x, y } = DIRS[p.facing];

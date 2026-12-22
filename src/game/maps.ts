@@ -1,5 +1,6 @@
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
 import overworld from '../data/maps/overworld.txt?raw';
+import undercroft from '../data/maps/undercroft.txt?raw';
 import { COLS, DIRS, ROWS, type Dir, type Loot, type RoomDef, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
@@ -66,13 +67,19 @@ function parseLoot([item, amount]: string[], fail: (why: string) => never): Loot
   return fail(`unknown chest contents "${item}"`);
 }
 
-export const ROOMS: readonly RoomDef[] = parseMaps(overworld);
+export const ROOMS: readonly RoomDef[] = [overworld, undercroft].flatMap(parseMaps);
 
 export function findRoom(id: string): RoomDef {
   const room = ROOMS.find((r) => r.id === id);
   if (!room) throw new Error(`No room called "${id}"`);
   return room;
 }
+
+/** Stairs lead down from a north wall, or up and out through a south one. */
+export const leadsDown = (portal: ThingDef) => portal.ty < ROWS / 2;
+
+/** Blocks stay clear of the outer walls, so they can't plug a doorway or get stuck in a corner. */
+export const blockAllowed = (tx: number, ty: number) => tx > 1 && ty > 1 && tx < COLS - 2 && ty < ROWS - 2;
 
 /** The room on the other side of a screen edge, if there is one. */
 export function neighbour(from: RoomDef, dir: Dir, rooms = ROOMS): RoomDef | undefined {

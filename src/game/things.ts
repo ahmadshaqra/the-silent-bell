@@ -2,6 +2,7 @@ import { tileRect, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { sprite } from './assets';
+import { leadsDown } from './maps';
 import type { ThingDef, ThingKind } from './types';
 
 /** An object in a live room. */
@@ -14,6 +15,8 @@ export interface Thing extends Rect {
   ty: number;
   /** Opened, pressed or rung, depending on the kind. */
   on: boolean;
+  /** The tile a sliding block is moving out of. */
+  leaving?: { tx: number; ty: number };
 }
 
 interface Traits {
@@ -63,6 +66,14 @@ function artFor(t: Thing, time: number): string | null {
       return t.on ? 'chestOpen' : 'chest';
     case 'plate':
       return t.on ? 'plateDown' : 'plate';
+    case 'chime':
+      return t.on ? 'chimeLit' : 'chime';
+    case 'portal':
+      return leadsDown(t.def) ? 'stairsDown' : 'stairsUp';
+    case 'lock':
+    case 'gate':
+    case 'shutter':
+      return t.on ? null : t.kind;
     default:
       return t.kind;
   }
