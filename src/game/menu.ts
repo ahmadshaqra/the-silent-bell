@@ -1,14 +1,23 @@
 import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { font } from './assets';
-import type { Game } from './types';
+import type { Game } from './state';
+
+export interface MenuItem {
+  label: string;
+  /** Shown on the right, for settings. */
+  value?: () => string;
+  choose?: () => void;
+  /** Called with -1 or 1 when the player presses left or right. */
+  adjust?: (dir: number) => void;
+}
 
 export interface Menu {
-  items: { label: string; choose: () => void }[];
+  items: MenuItem[];
   index: number;
 }
 
-export const createMenu = (...items: Menu['items']): Menu => ({ items, index: 0 });
+export const createMenu = (...items: MenuItem[]): Menu => ({ items, index: 0 });
 
 export function updateMenu(menu: Menu, { input, sfx }: Pick<Game, 'input' | 'sfx'>): void {
   const move = Number(input.consume('down')) - Number(input.consume('up'));
@@ -16,16 +25,29 @@ export function updateMenu(menu: Menu, { input, sfx }: Pick<Game, 'input' | 'sfx
     menu.index = (menu.index + move + menu.items.length) % menu.items.length;
     sfx('blip');
   }
-  if (input.consume('interact') || input.consume('sword')) {
+  const item = menu.items[menu.index];
+  const turn = Number(input.consume('right')) - Number(input.consume('left'));
+  const chosen = input.consume('interact') || input.consume('sword');
+  if (chosen && item.choose) {
     sfx('select');
-    menu.items[menu.index].choose();
+    item.choose();
+  } else if (item.adjust && (turn !== 0 || chosen)) {
+    item.adjust(turn || 1);
+    sfx('blip');
   }
 }
 
-export function drawMenu(ctx: Ctx, menu: Menu, cx: number, y: number): void {
-  menu.items.forEach(({ label }, i) => {
-    const chosen = i === menu.index;
-    font.drawOutlined(ctx, label, cx, y + i * 13, chosen ? P.o : P[4], P[0]);
-    if (chosen) font.drawOutlined(ctx, '>', cx - font.width(label) / 2 - 9, y + i * 13, P.n, P[0]);
+export const MENU_STEP = 13;
+
+export function drawMenu(ctx: Ctx, menu: Menu, cx: number, y: number, halfWidth = 0): void {
+  menu.items.forEach(({ label, value }, i) => {
+    const colour = i === menu.index ? P.o : P[4];
+    const top = y + i * MENU_STEP;
+    const width = font.width(label);
+    // Items with values are split into two columns; plain ones are centred.
+    const left = value ? cx - halfWidth : cx - width / 2;
+    font.drawOutlined(ctx, label, left + width / 2, top, colour, P[0]);
+    if (value) font.drawOutlined(ctx, value(), cx + halfWidth - font.width(value()) / 2, top, colour, P[0]);
+    if (i === menu.index) font.drawOutlined(ctx, '>', left - 9, top, P.n, P[0]);
   });
 }

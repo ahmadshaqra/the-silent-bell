@@ -25,6 +25,10 @@ export const mirrored = (half: Pixels): string[] => half.map((row) => row + [...
 export const rotated = (px: Pixels): string[] =>
   [...px[0]].map((_, x) => [...px].reverse().map((row) => row[x]).join(''));
 
+/** Swaps palette characters, to reuse a drawing in different colours. */
+export const recoloured = (px: Pixels, swap: Readonly<Record<string, string>>): string[] =>
+  px.map((row) => row.replace(/./g, (ch) => swap[ch] ?? ch));
+
 export function bakeSprite(px: Pixels, palette: Palette, flashColour: string): Sprite {
   const w = Math.max(...px.map((row) => row.length));
   const flat: Palette = Object.fromEntries(Object.keys(palette).map((key) => [key, flashColour]));

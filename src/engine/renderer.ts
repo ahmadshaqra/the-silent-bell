@@ -7,20 +7,34 @@ export function createCanvas(w: number, h: number): { canvas: HTMLCanvasElement;
   return { canvas, ctx: context2d(canvas) };
 }
 
-/** Sets a canvas to a fixed internal size and keeps it at the largest whole-number scale that fits. */
-export function setupScreen(canvas: HTMLCanvasElement, w: number, h: number): Ctx {
+export interface Screen {
+  ctx: Ctx;
+  /** Fill the window exactly, or keep every pixel the same whole-number size. */
+  setFill(fill: boolean): void;
+}
+
+/** Sets a canvas to a fixed internal size and scales it up to suit the window. */
+export function setupScreen(canvas: HTMLCanvasElement, w: number, h: number): Screen {
   canvas.width = w;
   canvas.height = h;
+  let fill = false;
   const fit = () => {
     // Work in device pixels so the scale stays a whole number on fractional-DPI displays.
     const dpr = devicePixelRatio || 1;
-    const scale = Math.max(1, Math.floor(Math.min((innerWidth * dpr) / w, (innerHeight * dpr) / h)));
+    const largest = Math.min((innerWidth * dpr) / w, (innerHeight * dpr) / h);
+    const scale = fill ? largest : Math.max(1, Math.floor(largest));
     canvas.style.width = `${(w * scale) / dpr}px`;
     canvas.style.height = `${(h * scale) / dpr}px`;
   };
   addEventListener('resize', fit);
   fit();
-  return context2d(canvas);
+  return {
+    ctx: context2d(canvas),
+    setFill(on) {
+      fill = on;
+      fit();
+    },
+  };
 }
 
 function context2d(canvas: HTMLCanvasElement): Ctx {

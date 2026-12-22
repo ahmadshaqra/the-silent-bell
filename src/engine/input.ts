@@ -3,15 +3,33 @@ export class Input<A extends string> {
   private readonly keysDown = new Set<string>();
   /** Updates since each action was last pressed. Absent means "not recently, or already used". */
   private readonly age = new Map<A, number>();
+  private custom = new Map<string, A>();
+  private capture: ((code: string) => void) | null = null;
 
-  constructor(private readonly bindings: Readonly<Record<string, A>>) {
+  /** Fixed keys always work, so a player can never remap their way out of the menus. */
+  constructor(private readonly fixed: Readonly<Record<string, A>>) {
     addEventListener('keydown', (e) => this.onKeyDown(e));
     addEventListener('keyup', (e) => this.keysDown.delete(e.code));
     addEventListener('blur', () => this.releaseAll());
   }
 
+  /** Replaces the player's own key for each action. */
+  rebind(keys: Readonly<Record<string, string>>): void {
+    this.custom = new Map(Object.entries(keys).map(([action, code]) => [code, action as A]));
+    this.releaseAll();
+  }
+
+  isFixed(code: string): boolean {
+    return code in this.fixed;
+  }
+
+  /** Hands the next key press to `use` instead of treating it as an action. */
+  captureKey(use: (code: string) => void): void {
+    this.capture = use;
+  }
+
   held(action: A): boolean {
-    for (const code of this.keysDown) if (this.bindings[code] === action) return true;
+    for (const code of this.keysDown) if (this.actionFor(code) === action) return true;
     return false;
   }
 
@@ -44,6 +62,10 @@ export class Input<A extends string> {
     this.age.clear();
   }
 
+  private actionFor(code: string): A | undefined {
+    return this.fixed[code] ?? this.custom.get(code);
+  }
+
   private releaseAll(): void {
     this.keysDown.clear();
     this.age.clear();
@@ -52,7 +74,13 @@ export class Input<A extends string> {
   private onKeyDown(e: KeyboardEvent): void {
     // macOS never sends keyup for keys released while Cmd is held, so let everything go.
     if (e.metaKey || e.ctrlKey) return this.releaseAll();
-    const action = this.bindings[e.code];
+    if (this.capture && !e.repeat) {
+      e.preventDefault();
+      const use = this.capture;
+      this.capture = null;
+      return use(e.code);
+    }
+    const action = this.actionFor(e.code);
     if (!action) return;
     e.preventDefault();
     if (e.repeat) return;

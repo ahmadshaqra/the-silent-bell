@@ -1,15 +1,21 @@
 import { centerX } from '../../engine/collision';
 import { SHOOTER as T } from '../../data/tuning';
 import { fireShot } from '../shots';
-import type { Enemy, World } from '../types';
-import { moveEnemy, setState, toPlayer } from './common';
+import type { Enemy, World } from '../state';
+import { moveEnemy, setState, toPlayer, type EnemyType } from './common';
 
 /** Hovers at arm's length, circling, and flares up before it fires. */
-export function updateShooter(w: World, e: Enemy): void {
+export const shooter: EnemyType = {
+  update,
+  art: (e, step) => (e.state === 'windup' ? 'shooterLit' : `shooter${step}`),
+  lift: (_, time) => 3 + Math.round(Math.sin(time / 14) * 1.5),
+};
+
+function update(w: World, e: Enemy): void {
   const { dir, dist } = toPlayer(w, e);
   if (e.state === 'windup') {
     if (e.timer > 0) return;
-    fireShot(w, centerX(e), e.y, dir, T.shotSpeed, T.shotDamage, 'shot');
+    fireShot(w, centerX(e), e.y, dir, { speed: T.shotSpeed, damage: T.shotDamage, art: 'shot' });
     w.sfx('shoot');
     setState(e, 'walk', T.reload);
     return;

@@ -1,0 +1,167 @@
+import type { Rect } from '../engine/collision';
+import type { Input } from '../engine/input';
+import type { Vec } from '../engine/math';
+import type { Ctx } from '../engine/renderer';
+import type { SongName } from '../data/music';
+import type { SoundName } from '../data/sounds';
+import type { Vitals } from './combat';
+import type { Dialogue } from './dialogue';
+import type { Room } from './room';
+import type { Settings } from './settings';
+import type { Action, Belonging, BossKind, Dir, EnemyKind, UsableItem } from './types';
+
+export type PlayerState = 'walk' | 'swing' | 'throw' | 'hook' | 'hurt' | 'hold' | 'dead';
+
+export interface Player extends Rect, Vitals {
+  state: PlayerState;
+  /** Frames spent in the current state. */
+  timer: number;
+  facing: Dir;
+  walkFrame: number;
+  /** Current velocity. Only ice lets it carry over from one frame to the next. */
+  vel: Vec;
+  knock: Vec;
+  /** Frames spent leaning on a block. */
+  pushing: number;
+  /** Whatever the current swing has already hit, so one swing hits each target once. */
+  struck: Set<object>;
+  /** Sprite held overhead in the 'hold' state. */
+  holding: string;
+}
+
+export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed' | BossOnlyState;
+type BossOnlyState = 'shriek' | 'hover' | 'gaze' | 'dying';
+
+export interface Enemy extends Rect {
+  kind: EnemyKind;
+  hp: number;
+  state: EnemyState;
+  /** Frames left in the current state. */
+  timer: number;
+  /** Current heading, and the direction the sprite faces. */
+  dir: Vec;
+  facing: Dir;
+  flash: number;
+  stun: number;
+  knock: Vec;
+  knockTime: number;
+  /** Bosses only: current phase from 0, attacks left in this string, and how often one has repeated. */
+  phase: number;
+  combo: number;
+  streak: number;
+}
+
+export interface Shot extends Rect {
+  vx: number;
+  vy: number;
+  damage: number;
+  art: ShotArt;
+  /** The player's own shots hurt enemies and light things. */
+  friendly: boolean;
+  life: number;
+}
+
+export type ShotArt = 'shot' | 'wail' | 'flame';
+
+export interface Pickup extends Rect {
+  kind: 'heart' | 'coin' | 'silver' | 'key' | 'note';
+  /** Set on one-off pickups, which never expire and are remembered once taken. */
+  flag?: string;
+  /** Height above the ground, for the little hop when it drops. */
+  z: number;
+  vz: number;
+  age: number;
+}
+
+export interface Boomerang extends Rect {
+  state: 'out' | 'back';
+  dir: Vec;
+  speed: number;
+  travelled: number;
+  age: number;
+  carrying: Pickup[];
+}
+
+/** The grapple's hook. In 'pull' it holds a post and reels the player to `landing`. */
+export interface Hook extends Rect {
+  state: 'out' | 'back' | 'pull';
+  dir: Vec;
+  travelled: number;
+  landing: Vec;
+  caught: Rect[];
+}
+
+/** A planted blastcap. */
+export interface Cap extends Rect {
+  fuse: number;
+}
+
+export interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  gravity: number;
+  life: number;
+  size: number;
+  colour: string;
+}
+
+/** What gets saved. */
+export interface Progress {
+  /** Room to restart from. */
+  checkpoint: string;
+  /** Small keys by area. A key only opens doors in the dungeon it came from. */
+  keys: Record<string, number>;
+  coins: number;
+  owned: Set<Belonging>;
+  caps: number;
+  tonic: number;
+  /** What the item button does. */
+  equipped: UsableItem | null;
+  maxHp: number;
+  /** Ids of everything permanently opened, unlocked, solved or seen. */
+  flags: Set<string>;
+  /** Time played. */
+  frames: number;
+}
+
+export interface Scene {
+  update(): void;
+  draw(ctx: Ctx): void;
+}
+
+/** What every scene can use. */
+export interface Game {
+  input: Input<Action>;
+  settings: Settings;
+  /** Puts changed settings into effect and remembers them. */
+  applySettings: () => void;
+  sfx: (name: SoundName) => void;
+  music: (name: SongName) => void;
+  go: (next: Scene) => void;
+}
+
+/** Everything in play. Game systems are functions that take the world and change it. */
+export interface World extends Pick<Game, 'input' | 'sfx' | 'settings'> {
+  progress: Progress;
+  room: Room;
+  player: Player;
+  enemies: Enemy[];
+  shots: Shot[];
+  pickups: Pickup[];
+  boomerang: Boomerang | null;
+  hook: Hook | null;
+  caps: Cap[];
+  particles: Particle[];
+  /** The world stands still while this is open. */
+  dialogue: Dialogue | null;
+  /** Frames since the player entered this room. */
+  time: number;
+  /** Frames of hit-pause left. */
+  freeze: number;
+  /** Frames of screen shake left. */
+  shake: number;
+  /** Set when the player takes a boss's note: time to carry it home. */
+  homeward: BossKind | null;
+}

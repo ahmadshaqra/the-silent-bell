@@ -2,27 +2,38 @@ import { centerX, type Rect } from '../engine/collision';
 import { hash2 } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
+import { PALETTE as P } from '../data/palette';
 import { FEEL } from '../data/tuning';
-import { sprite } from './assets';
+import { font, silhouette, sprite } from './assets';
 import { drawBoomerang, updateBoomerang } from './boomerang';
+import { drawCap, updateCaps } from './caps';
 import { drawDialogue, updateDialogue } from './dialogue';
 import { createEnemy, drawEnemy, updateEnemies } from './enemies';
+import { drawHook, updateHook } from './grapple';
 import { usableThing } from './interact';
+import { cycleItem } from './items';
+import { drawAir, drawDarkness } from './light';
 import { drawParticles, updateParticles } from './particles';
 import { drawPickup, placedPickups, updatePickups } from './pickups';
 import { createPlayer, drawPlayer, updatePlayer } from './player';
 import { updatePuzzles } from './puzzles';
 import { Room } from './room';
-import { BOSS_FLAG } from './save';
+import { beatenFlag } from './save';
+import { keyName } from './settings';
 import { drawShot, updateShots } from './shots';
-import { drawThing, isFlat } from './things';
-import type { Game, Progress, RoomDef, World } from './types';
+import type { Game, Progress, World } from './state';
+import { drawThing } from './thingArt';
+import { isFlat } from './things';
+import { isBoss, type RoomDef } from './types';
+
+/** Set once a room has been visited, which puts it on the map. */
+export const seenFlag = (room: string) => `seen:${room}`;
 
 /** Starts play in a room, at its spawn point. */
-export function createWorld(def: RoomDef, progress: Progress, { input, sfx }: Pick<Game, 'input' | 'sfx'>): World {
+export function createWorld(def: RoomDef, progress: Progress, { input, sfx, settings }: Pick<Game, 'input' | 'sfx' | 'settings'>): World {
   if (!def.spawn) throw new Error(`Room "${def.id}" has no spawn point`);
-  const player = createPlayer(def.spawn.x, def.spawn.y);
-  return { input, sfx, progress, player, dialogue: null, shake: 0, freeze: 0, won: false, ...populate(def, progress) };
+  const player = createPlayer(def.spawn.x, def.spawn.y, progress.maxHp);
+  return { input, sfx, settings, progress, player, dialogue: null, shake: 0, freeze: 0, homeward: null, ...populate(def, progress) };
 }
 
 /** Swaps in a new room. The caller places the player. */
@@ -31,13 +42,16 @@ export function enterRoom(w: World, def: RoomDef): void {
 }
 
 /** Fresh contents for a room. Everything here is thrown away when the player leaves. */
-function populate(def: RoomDef, progress: Progress) {
+function populate(def: RoomDef, { flags }: Progress) {
+  flags.add(seenFlag(def.id));
   return {
-    room: new Room(def, progress.flags),
-    enemies: def.enemies.filter((e) => e.kind !== 'boss' || !progress.flags.has(BOSS_FLAG)).map((e) => createEnemy(e.kind, e.tx, e.ty)),
+    room: new Room(def, flags),
+    enemies: def.enemies.filter((e) => !isBoss(e.kind) || !flags.has(beatenFlag(e.kind))).map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
-    pickups: placedPickups(def, progress.flags),
+    pickups: placedPickups(def, flags),
     boomerang: null,
+    hook: null,
+    caps: [],
     particles: [],
     time: 0,
   };
@@ -52,14 +66,20 @@ export function updateWorld(w: World): void {
   }
   w.time++;
   w.progress.frames++;
+  if (w.input.consume('swap')) {
+    cycleItem(w.progress);
+    w.sfx('blip');
+  }
   updatePlayer(w);
   // Once the player falls, the room holds its breath.
   if (w.player.state !== 'dead') {
-    updatePuzzles(w);
+    updateHook(w);
+    updateCaps(w);
     updateEnemies(w);
     updateShots(w);
     updateBoomerang(w);
     updatePickups(w);
+    updatePuzzles(w);
   }
   updateParticles(w);
 }
@@ -68,23 +88,23 @@ export function updateWorld(w: World): void {
 export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   const { room, player } = w;
   ctx.save();
-  if (w.shake > 0) ctx.translate(shakeOffset(w.shake), shakeOffset(w.shake + 2));
+  if (w.shake > 0 && w.settings.shake) ctx.translate(shakeOffset(w.shake), shakeOffset(w.shake + 2));
   ctx.drawImage(room.background, 0, 0);
   drawRipples(ctx, w);
   for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
 
-  const shade = room.def.theme === 'crypt' ? 'shadowCrypt' : 'shadowField';
-  const shadow = (r: Rect, name = shade) => {
-    const img = sprite(name);
-    drawSprite(ctx, img, centerX(r) - img.w / 2, r.y + r.h - img.h / 2);
+  const shadow = (r: Rect, name = 'shadow') => {
+    const img = silhouette(name, room.theme.shadow);
+    ctx.drawImage(img, Math.round(centerX(r) - img.width / 2), Math.round(r.y + r.h - img.height / 2));
   };
-  for (const e of w.enemies) shadow(e, e.kind === 'boss' ? 'shadowLarge' : shade);
+  for (const e of w.enemies) shadow(e, isBoss(e.kind) ? 'shadowLarge' : 'shadow');
   if (withPlayer && player.state !== 'dead') shadow(player);
 
   // Whatever stands lower on the screen is nearer, so it is drawn later.
   const upright = [
     ...room.things.filter((t) => !isFlat(t)).map((t) => ({ y: t.y + t.h - 4, draw: () => drawThing(ctx, t, w.time) })),
     ...w.pickups.map((p) => ({ y: p.y + p.h, draw: () => drawPickup(ctx, p) })),
+    ...w.caps.map((c) => ({ y: c.y + c.h, draw: () => drawCap(ctx, c) })),
     ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w.time) })),
   ];
   if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player) });
@@ -93,18 +113,28 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
 
   for (const s of w.shots) drawShot(ctx, s, w.time);
   if (w.boomerang) drawBoomerang(ctx, w.boomerang);
+  drawHook(ctx, w);
   drawParticles(ctx, w);
+  drawAir(ctx, w);
+  if (room.def.rules.has('dark')) drawDarkness(ctx, w);
   const target = withPlayer && !w.dialogue && usableThing(w);
-  if (target) drawSprite(ctx, sprite('prompt'), centerX(target) - 5.5, Math.min(target.y, player.y - 6) - 13);
+  if (target) drawPrompt(ctx, w, centerX(target), Math.min(target.y, player.y - 6) - 13);
   if (w.dialogue) drawDialogue(ctx, w, w.dialogue);
   ctx.restore();
+}
+
+/** A bubble with the interact key on it. */
+function drawPrompt(ctx: Ctx, w: World, cx: number, y: number): void {
+  const key = keyName(w.settings.keys.interact);
+  drawSprite(ctx, sprite('prompt'), cx - 6, y);
+  font.drawCentered(ctx, key.length === 1 ? key : '!', Math.round(cx), Math.round(y) + 2, P[0]);
 }
 
 function drawRipples(ctx: Ctx, { room, time }: World): void {
   for (const { x, y } of room.water) {
     // Each tile runs on its own offset so the water doesn't blink in unison.
     const phase = (time + hash2(x, y) * 400) % 200;
-    if (phase < 90) drawSprite(ctx, sprite(phase < 45 ? 'ripple0' : 'ripple1'), x + 2, y + 6);
+    if (phase < 90) ctx.drawImage(silhouette(phase < 45 ? 'ripple0' : 'ripple1', room.theme.water[2]), x + 2, y + 6);
   }
 }
 

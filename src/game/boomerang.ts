@@ -4,16 +4,17 @@ import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { BOOMERANG as T } from '../data/tuning';
 import { sprite } from './assets';
-import { stunEnemy } from './enemies';
+import { affectThing } from './effects';
+import { hitEnemy } from './enemies';
 import { burst } from './particles';
-import { ringChime } from './puzzles';
-import { DIRS, type Boomerang, type World } from './types';
+import type { Boomerang, World } from './state';
+import { DIRS } from './types';
 
 const SIZE = 10;
 
-/** Throws in the held direction, or straight ahead. Returns false if there is nothing to throw. */
+/** Throws in the held direction, or straight ahead. Returns false if it is already in the air. */
 export function throwBoomerang(w: World): boolean {
-  if (!w.progress.hasBoomerang || w.boomerang) return false;
+  if (w.boomerang) return false;
   const p = w.player;
   const held = normalize(w.input.axis('left', 'right'), w.input.axis('up', 'down'));
   const dir = held.x === 0 && held.y === 0 ? DIRS[p.facing] : held;
@@ -43,13 +44,10 @@ export function updateBoomerang(w: World): void {
 
   for (const e of w.enemies) {
     if (e.stun > 0 || !overlaps(b, e)) continue;
-    stunEnemy(w, e);
-    turnBack(b);
+    if (hitEnemy(w, e, { weapon: 'boomerang', damage: 0, from: b })) turnBack(b);
   }
   for (const t of w.room.things) {
-    if (t.kind !== 'chime' || t.on || !overlaps(b, t)) continue;
-    ringChime(w, t);
-    turnBack(b);
+    if (overlaps(b, t) && affectThing(w, t, 'boomerang')) turnBack(b);
   }
   for (const p of w.pickups) {
     if (b.carrying.includes(p) || !overlaps(b, p)) continue;

@@ -1,11 +1,20 @@
 import { centerX, centerY } from '../../engine/collision';
 import { pick, type Vec } from '../../engine/math';
 import { CHARGER as T, FEEL } from '../../data/tuning';
-import { DIRS, type Enemy, type World } from '../types';
-import { dirOf, moveEnemy, setState } from './common';
+import type { Enemy, World } from '../state';
+import { DIRS } from '../types';
+import { dirOf, moveEnemy, setState, type EnemyType } from './common';
 
 /** Patrols until the player crosses its lane, then paws the ground and rushes. */
-export function updateCharger(w: World, e: Enemy): void {
+export const charger: EnemyType = {
+  update,
+  art(e, step) {
+    const side = e.facing === 'left' || e.facing === 'right';
+    return `charger${side ? 'Right' : e.facing === 'up' ? 'Up' : 'Down'}${step}`;
+  },
+};
+
+function update(w: World, e: Enemy): void {
   switch (e.state) {
     case 'windup':
       if (e.timer <= 0) setState(e, 'rush', T.rushFrames);

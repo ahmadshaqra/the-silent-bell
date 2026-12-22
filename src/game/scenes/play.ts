@@ -1,17 +1,19 @@
-import { drawDither, type Ctx } from '../../engine/renderer';
+import type { Ctx } from '../../engine/renderer';
 import { PALETTE as P } from '../../data/palette';
 import { FEEL } from '../../data/tuning';
 import { font } from '../assets';
-import { drawPanel } from '../dialogue';
 import { drawHud } from '../hud';
 import { findRoom } from '../maps';
-import { createMenu, drawMenu, updateMenu, type Menu } from '../menu';
+import { updateMenu, type Menu } from '../menu';
+import { createPauseMenu, drawPause } from '../pause';
 import { writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
-import { HUD_H, ROOM_H, type Game, type Progress, type Scene, type World } from '../types';
+import type { Game, Progress, Scene, World } from '../state';
+import { BOSSES, HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
 import { createEnding } from './ending';
 import { createGameOver } from './gameOver';
+import { createSettings } from './settings';
 import { createTitle } from './title';
 
 /** The game proper. One of four modes: changing rooms, paused, dying or running. */
@@ -31,17 +33,21 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     writeSave(progress);
   }
 
-  function quit(): void {
-    writeSave(progress);
-    game.go(createTitle(game));
-  }
-
   function openPause(): void {
     game.sfx('select');
-    pauseMenu = createMenu(
-      { label: 'Resume', choose: () => (pauseMenu = null) },
-      { label: 'Save and quit', choose: quit },
-    );
+    pauseMenu = createPauseMenu(world, {
+      resume: () => (pauseMenu = null),
+      settings: () => game.go(createSettings(game, scene)),
+      quit: () => {
+        writeSave(progress);
+        game.go(createTitle(game));
+      },
+    });
+  }
+
+  /** The last boss's note ends the story. Every other one goes home to the bell first. */
+  function carryHome(boss: BossKind): void {
+    if (boss === BOSSES[BOSSES.length - 1]) game.go(createEnding(game, progress));
   }
 
   function run(): void {
@@ -50,19 +56,22 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     if (banner.title !== world.room.def.title) banner = { title: world.room.def.title, time: 0 };
     banner.time++;
 
+    const { homeward, player } = world;
     const exit = exitDirection(world);
-    const stairs = portalUnder(world);
-    if (exit) transition = slideTo(world, exit);
-    else if (stairs) transition = takePortal(world, stairs);
-    else if (world.won) transition = iris(world, () => game.go(createEnding(game, progress)));
-    else if (world.player.state === 'dead' && world.player.timer > FEEL.deathFrames) {
+    const door = portalUnder(world);
+    if (homeward) transition = iris(world, () => carryHome(homeward));
+    else if (exit) transition = slideTo(world, exit);
+    else if (door) transition = takePortal(world, door);
+    else if (player.state === 'dead' && player.timer > FEEL.deathFrames) {
       transition = iris(world, () => game.go(createGameOver(game, progress)));
     }
   }
 
-  return {
+  const scene = {
     world,
     update() {
+      const fighting = world.enemies.some((e) => isBoss(e.kind) && e.state !== 'rest');
+      game.music(fighting ? 'boss' : world.room.theme.music);
       if (transition) {
         if (transition.update()) transition = null;
       } else if (pauseMenu) {
@@ -81,16 +90,8 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
         font.drawOutlined(ctx, banner.title, 128, HUD_H + ROOM_H - 22, P[5], P[0]);
       }
       drawHud(ctx, world);
-      if (pauseMenu) drawPause(ctx, pauseMenu);
+      if (pauseMenu) drawPause(ctx, world, pauseMenu);
     },
   };
-}
-
-function drawPause(ctx: Ctx, menu: Menu): void {
-  drawDither(ctx, P[0], HUD_H);
-  drawPanel(ctx, 40, 50, 176, 134);
-  font.drawCentered(ctx, 'Paused', 128, 60, P.o, 2);
-  drawMenu(ctx, menu, 128, 88);
-  const controls = ['Move: Arrows / WASD', 'Sword: J / Z', 'Item: K / X', 'Use: E / Enter', 'Mute: M'];
-  controls.forEach((line, i) => font.drawCentered(ctx, line, 128, 121 + i * 11, P[4]));
+  return scene;
 }

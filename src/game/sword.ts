@@ -3,10 +3,11 @@ import { lerp } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { SWORD as T } from '../data/tuning';
-import { hurtEnemy } from './enemies';
-import { strikeThing } from './interact';
+import { affectThing } from './effects';
+import { hitEnemy } from './enemies';
 import { popShot } from './shots';
-import type { Dir, Player, World } from './types';
+import type { Player, World } from './state';
+import type { Dir } from './types';
 
 export const SWING_FRAMES = T.windup + T.active + T.recover;
 const BASE_ANGLE: Record<Dir, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
@@ -38,18 +39,19 @@ export function updateSwing(w: World): void {
   const boxes = bladeBoxes(p);
   const hits = (target: Rect) => !p.struck.has(target) && boxes.some((b) => overlaps(b, target));
 
+  const damage = w.progress.owned.has('edge') ? T.keenDamage : T.damage;
   for (const e of w.enemies) {
     if (!hits(e)) continue;
     p.struck.add(e);
-    hurtEnemy(w, e, T.damage);
+    hitEnemy(w, e, { weapon: 'sword', damage, from: p });
   }
   // Grass and pots are generous targets: clipping any part of the tile will do.
   for (const t of w.room.things.filter(hits)) {
     p.struck.add(t);
-    strikeThing(w, t);
+    affectThing(w, t, 'sword');
   }
   w.shots = w.shots.filter((s) => {
-    if (!hits(s)) return true;
+    if (s.friendly || !hits(s)) return true;
     w.sfx('clink');
     return popShot(w, s);
   });

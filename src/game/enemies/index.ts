@@ -1,26 +1,22 @@
 import { centerX, centerY, eject, moveBox, overlaps } from '../../engine/collision';
 import type { Ctx } from '../../engine/renderer';
-import { drawSprite, type Sprite } from '../../engine/sprites';
+import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
-import { BOOMERANG, ENEMY_RECOVER, ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
+import { ENEMY_RECOVER, ENEMY_STATS, FEEL, STUN, SWORD } from '../../data/tuning';
 import { sprite } from '../assets';
 import { knockback } from '../combat';
 import { burst } from '../particles';
 import { dropLoot } from '../pickups';
 import { hurtPlayer } from '../player';
-import type { Enemy, EnemyKind, World } from '../types';
-import { bossTouch, drawBoss, hurtBoss, stunBoss, updateBoss } from './boss';
-import { updateCharger } from './charger';
-import { setState } from './common';
-import { updateShooter } from './shooter';
-import { updateWanderer } from './wanderer';
+import type { Enemy, World } from '../state';
+import type { EnemyKind } from '../types';
+import { charger } from './charger';
+import { setState, type EnemyType, type Hit } from './common';
+import { hush } from './hush';
+import { shooter } from './shooter';
+import { wanderer } from './wanderer';
 
-const BRAINS: Record<EnemyKind, (w: World, e: Enemy) => void> = {
-  wanderer: updateWanderer,
-  charger: updateCharger,
-  shooter: updateShooter,
-  boss: updateBoss,
-};
+const TYPES: Record<EnemyKind, EnemyType> = { wanderer, charger, shooter, hush };
 
 export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
   const { w, h, hp } = ENEMY_STATS[kind];
@@ -40,14 +36,15 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     knock: { x: 0, y: 0 },
     knockTime: 0,
     phase: 0,
-    rushes: 0,
+    combo: 0,
     streak: 0,
   };
 }
 
 export function updateEnemies(w: World): void {
   for (const e of w.enemies) {
-    eject(e, w.room.enemySolid);
+    const type = TYPES[e.kind];
+    if (!type.free) eject(e, w.room.enemySolid);
     if (e.flash > 0) e.flash--;
     if (e.knockTime > 0) {
       e.knockTime--;
@@ -61,34 +58,36 @@ export function updateEnemies(w: World): void {
       continue;
     }
     e.timer--;
-    if (w.time > FEEL.roomGrace) BRAINS[e.kind](w, e);
-    const damage = touchDamage(e);
+    if (w.time > FEEL.roomGrace) type.update(w, e);
+    const damage = type.touch ? type.touch(e) : e.state === 'dazed' ? 0 : ENEMY_STATS[e.kind].touch;
     if (damage > 0 && overlaps(e, w.player)) hurtPlayer(w, damage, e);
   }
   w.enemies = w.enemies.filter((e) => e.hp > 0);
 }
 
-function touchDamage(e: Enemy): number {
-  if (e.kind === 'boss') return bossTouch(e);
-  return e.state === 'dazed' ? 0 : ENEMY_STATS[e.kind].touch;
+/** Returns false if the blow passed straight through. */
+export function hitEnemy(w: World, e: Enemy, hit: Hit): boolean {
+  const reaction = TYPES[e.kind].react?.(w, e, hit);
+  if (reaction !== undefined) return reaction;
+  if (hit.weapon === 'boomerang' || hit.weapon === 'hook') stunEnemy(w, e, STUN[hit.weapon]);
+  else hurtEnemy(w, e, hit);
+  return true;
 }
 
 /** Freezes an enemy in place. Stunned enemies are harmless. */
-export function stunEnemy(w: World, e: Enemy): void {
-  if (e.kind === 'boss') return stunBoss(w, e);
-  e.stun = BOOMERANG.stunFrames;
+function stunEnemy(w: World, e: Enemy, frames: number): void {
+  e.stun = frames;
   setState(e, 'rest', ENEMY_RECOVER);
   burst(w, 'spark', centerX(e), centerY(e));
   w.sfx('stun');
 }
 
-export function hurtEnemy(w: World, e: Enemy, damage: number): void {
-  if (e.kind === 'boss') return hurtBoss(w, e, damage);
+function hurtEnemy(w: World, e: Enemy, { damage, from }: Hit): void {
   e.hp -= damage;
   e.flash = FEEL.flashFrames;
   burst(w, 'spark', centerX(e), centerY(e));
   if (e.hp > 0) {
-    e.knock = knockback(w.player, e, SWORD.knockSpeed);
+    e.knock = knockback(from, e, TYPES[e.kind].free ? 0 : SWORD.knockSpeed);
     e.knockTime = SWORD.knockFrames;
     // Getting hit breaks whatever it was doing, including a wind-up.
     setState(e, 'rest', ENEMY_RECOVER);
@@ -103,30 +102,18 @@ export function hurtEnemy(w: World, e: Enemy, damage: number): void {
   w.sfx('kill');
 }
 
-function enemySprite(e: Enemy, time: number): Sprite {
-  if (e.stun > 0) time = 0;
-  const step = (time >> (e.state === 'rush' ? 2 : 3)) & 1;
-  if (e.kind === 'charger') {
-    const side = e.facing === 'left' || e.facing === 'right';
-    return sprite(`charger${side ? 'Right' : e.facing === 'up' ? 'Up' : 'Down'}${step}`);
-  }
-  if (e.kind === 'shooter' && e.state === 'windup') return sprite('shooterLit');
-  return sprite(e.kind + (e.kind === 'shooter' || e.state === 'walk' ? step : 0));
-}
-
 export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
-  if (e.kind === 'boss') {
-    drawBoss(ctx, e, time);
-    if (e.state === 'dazed') drawDizzy(ctx, centerX(e), e.y - 12, e.timer);
-    return;
+  const type = TYPES[e.kind];
+  let top = e.y - 12;
+  if (type.draw) type.draw(ctx, e, time);
+  else {
+    const step = e.stun > 0 ? 0 : (time >> (e.state === 'rush' ? 2 : 3)) & 1;
+    const img = sprite(type.art?.(e, step) ?? e.kind + (e.state === 'walk' ? step : 0));
+    const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
+    top = e.y + e.h - img.h + 1 - (type.lift?.(e, time) ?? 0);
+    drawSprite(ctx, img, centerX(e) - img.w / 2 + shiver, top, { flip: e.facing === 'left', flash: e.flash > 0 });
   }
-  const img = enemySprite(e, time);
-  const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
-  const float = e.kind === 'shooter' ? 3 + Math.round(Math.sin(time / 14) * 1.5) : 0;
-  const x = centerX(e) - img.w / 2 + shiver;
-  const y = e.y + e.h - img.h + 1 - float;
-  drawSprite(ctx, img, x, y, { flip: e.facing === 'left', flash: e.flash > 0 });
-  if (e.stun > 0) drawDizzy(ctx, centerX(e), y, e.stun);
+  if (e.stun > 0 || (type.draw && e.state === 'dazed')) drawDizzy(ctx, centerX(e), top, e.stun || e.timer);
 }
 
 /** Stars circling overhead. They blink faster as the stun wears off. */

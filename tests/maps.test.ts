@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { NPC_LINES } from '../src/data/script';
 import { TERRAIN } from '../src/data/legend';
 import { neighbour, parseMaps, ROOMS } from '../src/game/maps';
-import { COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
-import { blockPuzzle, choices, explore, stateKey, type State } from './support/solver';
+import { BOSSES, COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
+import { blockPuzzle } from './support/blocks';
+import { Solver, type State } from './support/solver';
+
+const NEEDED = ['boomerang'];
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
 const EDGES: Record<Dir, { from: (i: number) => [number, number]; to: (i: number) => [number, number]; length: number }> = {
@@ -43,47 +46,35 @@ describe('map files', () => {
   });
 });
 
-describe('the dungeon', () => {
-  const start = ROOMS[0];
-  const fresh: State = { keys: 0, boomerang: false, done: new Set() };
-  const reachesLair = (s: State) => [...explore(ROOMS, start, s).values()].some(([room]) => room.id === 'lair');
+describe('the quest', () => {
+  const solver = new Solver(ROOMS);
+  const states = solver.allStates();
+  const finale = BOSSES[BOSSES.length - 1];
+  const finishes = ({ has }: State) => has.has(finale);
 
-  /** Every situation the player can get into, however they spend their keys. */
-  const allStates = () => {
-    const seen = new Map<string, { state: State; next: string[] }>();
-    const queue = [fresh];
-    while (queue.length > 0) {
-      const state = queue.pop()!;
-      if (seen.has(stateKey(state))) continue;
-      const next = choices(ROOMS, start, state);
-      seen.set(stateKey(state), { state, next: next.map(stateKey) });
-      queue.push(...next);
-    }
-    return seen;
-  };
-
-  it('needs both keys and the boomerang to reach the boss', () => {
-    expect(reachesLair(fresh)).toBe(false);
-    const winning = [...allStates().values()].filter(({ state }) => reachesLair(state));
-    expect(winning.length).toBeGreaterThan(0);
-    expect(winning.every(({ state }) => state.boomerang)).toBe(true);
+  it('can be finished however the keys are spent', () => {
+    const stuck = states.filter(({ state, dead }) => dead && !finishes(state)).map(({ state }) => [...state.done]);
+    expect(stuck).toEqual([]);
   });
 
-  it('can be finished from every reachable state, so no key can be wasted', () => {
-    const states = allStates();
-    const canWin = new Set([...states].filter(([, { state }]) => reachesLair(state)).map(([key]) => key));
-    // Work backwards from the winning states until nothing new can reach one.
-    for (let grew = true; grew; ) {
-      grew = false;
-      for (const [key, { next }] of states) {
-        if (!canWin.has(key) && next.some((n) => canWin.has(n))) grew = !!canWin.add(key);
-      }
-    }
-    expect([...states.keys()].filter((key) => !canWin.has(key))).toEqual([]);
+  it('never leaves the player somewhere they cannot leave', () => {
+    for (const { state } of states) expect(solver.deadEnds(state)).toEqual([]);
+  });
+
+  it('puts every room and every chest within reach, with blastcaps', () => {
+    const { state } = new Solver(ROOMS, { caps: true }).allStates().find(({ dead }) => dead)!;
+    const reached = new Set([...new Solver(ROOMS, { caps: true }).explore(state).values()].map(({ room }) => room.id));
+    expect(ROOMS.map((r) => r.id).filter((id) => !reached.has(id))).toEqual([]);
+    const chests = ROOMS.flatMap((r) => r.things.filter((t) => t.kind === 'chest').map((t) => `${r.id}:${t.tx},${t.ty}`));
+    expect(chests.filter((id) => !state.done.has(id))).toEqual([]);
+  });
+
+  it.each(NEEDED)('cannot be finished without the %s', (tool) => {
+    expect(new Solver(ROOMS, { without: tool }).allStates().some(({ state }) => finishes(state))).toBe(false);
   });
 
   it.each(ROOMS.filter((r) => r.things.some((t) => t.kind === 'plate')).map((r) => [r.id, r] as const))(
-    '%s: the block can reach its plate and can never wall the player in',
+    '%s: every plate can be covered and no block can wall the player in',
     (_, room) => expect(blockPuzzle(room)).toEqual({ solvable: true, trapped: [] }),
   );
 });

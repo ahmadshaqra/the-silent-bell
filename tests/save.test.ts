@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { deserialize, newProgress, serialize } from '../src/game/save';
+import type { Progress } from '../src/game/state';
 
 const known = (room: string) => room === 'meadow' || room === 'islet';
 
 describe('saving', () => {
   it('round-trips progress', () => {
-    const progress = {
-      ...newProgress('islet'),
-      keys: 1,
+    const progress: Progress = {
+      checkpoint: 'islet',
+      keys: { undercroft: 1, cistern: 0 },
       coins: 23,
-      hasBoomerang: true,
+      owned: new Set(['boomerang', 'boots']),
+      caps: 4,
+      tonic: 1,
+      equipped: 'caps',
+      maxHp: 8,
       flags: new Set(['a:chest:1,2', 'b:solved']),
       frames: 5400,
     };
@@ -20,13 +25,28 @@ describe('saving', () => {
     expect(deserialize(null, known)).toBeNull();
   });
 
+  it('carries over a save from the first version of the game', () => {
+    const old = { version: 1, checkpoint: 'islet', keys: 1, coins: 7, hasBoomerang: true, flags: ['chasm:solved'], frames: 900 };
+    expect(deserialize(JSON.stringify(old), known)).toEqual({
+      ...newProgress('islet'),
+      keys: { undercroft: 1 },
+      coins: 7,
+      owned: new Set(['boomerang']),
+      equipped: 'boomerang',
+      flags: new Set(['chasm:solved']),
+      frames: 900,
+    });
+    const early = deserialize(JSON.stringify({ ...old, keys: 0, hasBoomerang: false }), known);
+    expect(early).toMatchObject({ owned: new Set(), equipped: null });
+  });
+
   const good = JSON.parse(serialize(newProgress('meadow')));
   it.each([
     ['broken JSON', '{"version":1,'],
     ['JSON that is not an object', 'null'],
-    ['an old version', JSON.stringify({ ...good, version: 0 })],
+    ['an unknown version', JSON.stringify({ ...good, version: 0 })],
     ['a room that no longer exists', JSON.stringify({ ...good, checkpoint: 'attic' })],
-    ['a negative key count', JSON.stringify({ ...good, keys: -1 })],
+    ['a negative key count', JSON.stringify({ ...good, keys: { undercroft: -1 } })],
     ['a missing field', JSON.stringify({ ...good, coins: undefined })],
     ['damaged flags', JSON.stringify({ ...good, flags: [1, 2] })],
   ])('rejects %s', (_, text) => {

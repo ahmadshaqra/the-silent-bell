@@ -12,8 +12,14 @@ interface Scenery {
   trees: string;
 }
 
-const NIGHT: Scenery = { sky: [P[0], P[1], P.s, P.t], hills: [P[1], P.b, P[6]], trees: P[0] };
-const DAWN: Scenery = { sky: [P.s, P.q, P.r, P.m, P.n, P.o], hills: [P.q, P[7], P[8]], trees: P[6] };
+/** From the silent night to full morning, one step for each note brought home. */
+const SCENES: readonly Scenery[] = [
+  { sky: [P[0], P[1], P.s, P.t], hills: [P[1], P.b, P[6]], trees: P[0] },
+  { sky: [P[1], P.s, P.t, P.v], hills: [P.s, P.b, P[6]], trees: P[0] },
+  { sky: [P.b, P.s, P.q, P.r, P.p], hills: [P.s, P.u, P[7]], trees: P[6] },
+  { sky: [P.s, P.q, P.r, P.m, P.n, P.o], hills: [P.q, P[7], P[8]], trees: P[6] },
+];
+const DAWN = SCENES.length - 1;
 const HORIZON = 150;
 
 /** The belfry, with its bell hanging `swing` pixels off centre. */
@@ -26,20 +32,22 @@ export function drawBelfry(ctx: Ctx, x: number, y: number, swing = 0): void {
   }
 }
 
-/** The vale seen from afar: silent and dark on the title screen, waking up in the ending. */
-export function drawVista(ctx: Ctx, time: number, awake: boolean): void {
+/** The vale seen from afar. `light` runs from 0, silent and dark, to 3, when the bell rings again. */
+export function drawVista(ctx: Ctx, time: number, light: number): void {
+  const awake = light === DAWN;
   const { width: w, height: h } = ctx.canvas;
-  const { sky, hills, trees } = awake ? DAWN : NIGHT;
+  const { sky, hills, trees } = SCENES[light];
   drawSky(ctx, sky, w);
   if (awake) disc(ctx, w / 2, HORIZON - 16 - Math.min(14, time / 30), 26, P[5]);
   else {
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 46 - light * 16; i++) {
       const twinkle = (time + i * 37) % 160 < 12;
       ctx.fillStyle = twinkle ? P.t : i % 5 ? P[4] : P[5];
       ctx.fillRect(Math.floor(hash2(i, 3) * w), Math.floor(hash2(i, 9) * 104), 1, 1);
     }
-    disc(ctx, 212, 34, 15, P[5]);
-    disc(ctx, 206, 30, 13, P[0]);
+    // The moon sinks as morning gets nearer.
+    disc(ctx, 212, 34 + light * 22, 15, P[5]);
+    disc(ctx, 206, 30 + light * 22, 13, sky[light]);
   }
   hills.forEach((colour, i) => {
     ctx.fillStyle = colour;

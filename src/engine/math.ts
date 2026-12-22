@@ -4,6 +4,7 @@ export interface Vec {
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+export const approach = (v: number, target: number, step: number) => v + clamp(target - v, -step, step);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const randomBetween = ([lo, hi]: readonly [number, number]) => lo + Math.random() * (hi - lo);

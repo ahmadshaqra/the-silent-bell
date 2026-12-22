@@ -10,13 +10,16 @@ export interface Tone {
 }
 
 export type Sound = readonly Tone[];
+export type Channel = 'sound' | 'music';
 
-/** Plays short synthesised sounds. Stays silent until `unlock` is called from a user gesture. */
+/** Plays short synthesised sounds on two channels. Silent until `unlock` is called from a user gesture. */
 export class Synth {
   muted = false;
   private ctx?: AudioContext;
-  private out?: GainNode;
   private noise?: AudioBuffer;
+  private master?: GainNode;
+  private readonly gains: Partial<Record<Channel, GainNode>> = {};
+  private readonly volumes: Record<Channel, number> = { sound: 1, music: 1 };
 
   unlock(): void {
     if (this.ctx) {
@@ -24,27 +27,46 @@ export class Synth {
       return;
     }
     const ctx = new AudioContext();
-    const out = ctx.createGain();
-    out.gain.value = this.muted ? 0 : 1;
-    out.connect(ctx.destination);
-    const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-    const data = noise.getChannelData(0);
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.gain.value = this.muted ? 0 : 1;
+    this.master.connect(ctx.destination);
+    for (const channel of ['sound', 'music'] as const) {
+      const gain = ctx.createGain();
+      gain.gain.value = this.volumes[channel];
+      gain.connect(this.master);
+      this.gains[channel] = gain;
+    }
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    Object.assign(this, { ctx, out, noise });
+  }
+
+  /** Seconds on the audio clock, or null before sound is unlocked. */
+  get now(): number | null {
+    return this.ctx?.state === 'running' ? this.ctx.currentTime : null;
+  }
+
+  setVolume(channel: Channel, volume: number): void {
+    this.volumes[channel] = volume;
+    const gain = this.gains[channel];
+    if (gain) gain.gain.value = volume;
   }
 
   toggleMute(): void {
     this.muted = !this.muted;
-    if (this.out) this.out.gain.value = this.muted ? 0 : 1;
+    if (this.master) this.master.gain.value = this.muted ? 0 : 1;
   }
 
   play(sound: Sound): void {
-    if (!this.ctx || !this.out || this.muted) return;
-    for (const tone of sound) this.playTone(this.ctx, this.out, tone);
+    if (this.ctx && !this.muted) for (const tone of sound) this.schedule(tone, this.ctx.currentTime + (tone.at ?? 0), 'sound');
   }
 
-  private playTone(ctx: AudioContext, out: GainNode, { wave, from, to = from, at = 0, len, vol = 0.1 }: Tone): void {
-    const start = ctx.currentTime + at;
+  /** Starts one tone at an exact time on the audio clock. */
+  schedule({ wave, from, to = from, len, vol = 0.1 }: Tone, start: number, channel: Channel): void {
+    const ctx = this.ctx;
+    const out = this.gains[channel];
+    if (!ctx || !out) return;
     const end = start + len;
 
     const gain = ctx.createGain();

@@ -85,6 +85,25 @@ export const SOUNDS = {
     { wave: 'sawtooth', from: 300, to: 40, len: 0.9, vol: 0.14 },
     { wave: 'noise', from: 2000, to: 80, len: 1.1, vol: 0.3 },
   ],
+  blast: [
+    { wave: 'triangle', from: 150, to: 30, len: 0.45, vol: 0.36 },
+    { wave: 'noise', from: 1600, to: 90, len: 0.5, vol: 0.4 },
+  ],
+  plant: [{ wave: 'triangle', from: 240, to: 160, len: 0.08, vol: 0.16 }],
+  burn: [
+    { wave: 'noise', from: 900, to: 2400, len: 0.22, vol: 0.14 },
+    { wave: 'sawtooth', from: 160, to: 90, len: 0.16, vol: 0.04 },
+  ],
+  melt: [{ wave: 'noise', from: 6000, to: 1800, len: 0.5, vol: 0.12 }],
+  hook: [{ wave: 'noise', from: 3200, to: 4200, len: 0.1, vol: 0.12 }, { wave: 'square', from: 300, to: 520, len: 0.1, vol: 0.04 }],
+  bite: [
+    { wave: 'triangle', from: 320, to: 140, len: 0.09, vol: 0.2 },
+    { wave: 'noise', from: 1400, to: 700, len: 0.06, vol: 0.18 },
+  ],
+  tonic: [
+    { wave: 'sine', from: 392, to: 523, len: 0.14, vol: 0.14 },
+    { wave: 'sine', from: 523, to: 784, at: 0.14, len: 0.3, vol: 0.14 },
+  ],
   bell: [
     { wave: 'sine', from: 392, len: 2.8, vol: 0.2 },
     { wave: 'sine', from: 784, len: 2, vol: 0.1 },

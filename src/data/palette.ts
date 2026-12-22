@@ -1,4 +1,4 @@
-/** The whole game uses these 30 colours. Sprites refer to them by key. */
+/** The whole game uses these 32 colours. Sprites refer to them by key. */
 export const PALETTE = {
   '0': '#1a1423', // outline
   '1': '#352a45', // deep shadow
@@ -30,4 +30,6 @@ export const PALETTE = {
   r: '#c767ae', // pink
   s: '#3b3178', // indigo
   t: '#6c61c2', // violet
+  u: '#38546a', // slate, dark
+  v: '#628aa0', // slate
 } as const;

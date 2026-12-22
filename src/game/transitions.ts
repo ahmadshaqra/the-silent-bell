@@ -3,8 +3,9 @@ import { clamp, lerp, type Vec } from '../engine/math';
 import { createCanvas, drawIris, type Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { TRANSITION as T } from '../data/tuning';
-import { findRoom, leadsDown, neighbour } from './maps';
-import { DIRS, HUD_H, ROOM_H, ROOM_W, type Dir, type RoomDef, type World } from './types';
+import { doorstep, findRoom, neighbour } from './maps';
+import type { World } from './state';
+import { DIRS, HUD_H, ROOM_H, ROOM_W, type Dir } from './types';
 import { drawWorld, enterRoom } from './world';
 
 /** A change of room in progress. `update` returns true when it is over. */
@@ -27,7 +28,7 @@ export function exitDirection(w: World): Dir | null {
   return dir && neighbour(w.room.def, dir) ? dir : null;
 }
 
-/** The room at the other end of the stairs the player is standing on, if any. */
+/** The room at the other end of the doorway the player is standing in, if any. */
 export function portalUnder(w: World): string | undefined {
   const p = w.player;
   const thing = w.room.thingAt(Math.floor(centerX(p) / TILE), Math.floor(centerY(p) / TILE));
@@ -79,24 +80,18 @@ export function slideTo(w: World, dir: Dir): Transition {
   };
 }
 
-/** Closes an iris on the player, takes a stairway to another area, and opens again. */
+/** Closes an iris on the player, goes through a door or stairway, and opens again beside its other end. */
 export function takePortal(w: World, to: string): Transition {
   const from = w.room.def.id;
   w.sfx('stairs');
   return iris(w, () => {
     const next = findRoom(to);
     enterRoom(w, next);
-    const { tx, ty, facing } = arrival(next, from);
-    Object.assign(w.player, { x: tx * 16 + 3, y: ty * 16 + 3, facing });
+    const portal = next.things.find((t) => t.kind === 'portal' && t.text === from);
+    if (!portal) throw new Error(`Room "${to}" has no portal back to "${from}"`);
+    const { tx, ty, facing } = doorstep(next, portal);
+    Object.assign(w.player, { x: tx * 16 + 3, y: ty * 16 + 3, facing, vel: { x: 0, y: 0 } });
   });
-}
-
-/** Where the player steps out: beside the portal that leads back to where they came from. */
-function arrival(room: RoomDef, from: string): { tx: number; ty: number; facing: Dir } {
-  const portal = room.things.find((t) => t.kind === 'portal' && t.text === from);
-  if (!portal) throw new Error(`Room "${room.id}" has no portal back to "${from}"`);
-  const below = leadsDown(portal);
-  return { tx: portal.tx, ty: portal.ty + (below ? 1 : -1), facing: below ? 'down' : 'up' };
 }
 
 /** Opens an iris on the player, for starting play from another scene. */

@@ -1,12 +1,14 @@
 import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
-import { LOCKED_LINE, LOOT_LINES, NPC_LINES } from '../data/script';
+import { ITEMS } from '../data/items';
+import { LOCKED_LINE, NPC_LINES, SEALED_LINE } from '../data/script';
 import { PLAYER } from '../data/tuning';
 import { say } from './dialogue';
+import { gainLoot, notesHeld } from './items';
 import { burst } from './particles';
-import { dropLoot } from './pickups';
-import { ringChime } from './puzzles';
+import { offerWare } from './shop';
+import type { World } from './state';
 import { isUsable, type Thing } from './things';
-import { DIRS, type Loot, type World } from './types';
+import { DIRS, type Loot } from './types';
 
 /** The thing the player would use by pressing interact right now. */
 export function usableThing(w: World): Thing | undefined {
@@ -19,22 +21,30 @@ export function usableThing(w: World): Thing | undefined {
 }
 
 export function useThing(w: World, t: Thing): void {
-  if (t.kind === 'sign') say(w, t.def.text ?? '');
-  else if (t.kind === 'npc') say(w, NPC_LINES[t.def.text ?? ''](w.progress));
-  else if (t.kind === 'chest' && t.def.loot) {
+  const { text = '', loot } = t.def;
+  if (t.kind === 'sign' || t.kind === 'grave') say(w, text);
+  else if (t.kind === 'npc') talk(w, text);
+  else if (t.kind === 'ware') offerWare(w, t);
+  else if (t.kind === 'chest' && loot) {
     t.on = true;
     w.progress.flags.add(t.id);
     w.sfx('chest');
-    giveLoot(w, t.def.loot);
+    giveLoot(w, loot);
   } else if (t.kind === 'lock' && !tryUnlock(w, t)) say(w, LOCKED_LINE);
+  else if (t.kind === 'seal' && !tryUnlock(w, t)) say(w, SEALED_LINE);
+}
+
+function talk(w: World, name: string): void {
+  const { text, give, flag } = NPC_LINES[name](w.progress);
+  say(w, text, () => {
+    if (flag) w.progress.flags.add(flag);
+    if (give) giveLoot(w, give);
+  });
 }
 
 export function giveLoot(w: World, loot: Loot): void {
-  const text = loot.item === 'coins' ? LOOT_LINES.coins(loot.amount) : LOOT_LINES[loot.item];
-  if (loot.item === 'key') w.progress.keys++;
-  else if (loot.item === 'boomerang') w.progress.hasBoomerang = true;
-  else w.progress.coins += loot.amount;
-  showOff(w, loot.item === 'coins' ? 'coin0' : loot.item, text);
+  gainLoot(w, loot);
+  showOff(w, loot.item, ITEMS[loot.item].found(loot.amount));
 }
 
 /** Holds an item overhead while its message is on screen. */
@@ -49,23 +59,15 @@ export function showOff(w: World, icon: string, text: string, onClose?: () => vo
   });
 }
 
+/** Opens a lock with a key from this dungeon, or the seal with all three notes. */
 export function tryUnlock(w: World, t: Thing): boolean {
-  if (w.progress.keys === 0) return false;
-  w.progress.keys--;
+  const { keys, flags } = w.progress;
+  const { area } = w.room.def;
+  if (t.kind === 'seal' ? notesHeld(w.progress) < 3 : !keys[area]) return false;
+  if (t.kind === 'lock') keys[area]--;
   t.on = true;
-  w.progress.flags.add(t.id);
+  flags.add(t.id);
   burst(w, 'puff', centerX(t), centerY(t));
-  w.sfx('unlock');
+  w.sfx(t.kind === 'seal' ? 'bell' : 'unlock');
   return true;
-}
-
-/** Applies a sword hit to anything breakable. */
-export function strikeThing(w: World, t: Thing): void {
-  if (t.kind === 'chime') return ringChime(w, t);
-  if (t.kind !== 'grass' && t.kind !== 'pot') return;
-  const grass = t.kind === 'grass';
-  w.room.remove(t, grass ? 'stub' : undefined);
-  burst(w, grass ? 'leaf' : 'shard', centerX(t), centerY(t));
-  dropLoot(w, t.kind, centerX(t), centerY(t));
-  w.sfx(grass ? 'cut' : 'smash');
 }

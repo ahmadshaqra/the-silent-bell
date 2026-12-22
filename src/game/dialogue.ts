@@ -2,7 +2,8 @@ import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { DIALOGUE as T } from '../data/tuning';
 import { font } from './assets';
-import { ROOM_H, ROOM_W, type World } from './types';
+import type { World } from './state';
+import { ROOM_H, ROOM_W } from './types';
 
 export interface Dialogue {
   /** Each page is up to three lines. */
@@ -10,6 +11,8 @@ export interface Dialogue {
   page: number;
   /** Letters revealed on this page. */
   shown: number;
+  /** Set when the last page ends in a question. */
+  question?: { yes: string; agreed: boolean };
   onClose?: () => void;
 }
 
@@ -19,25 +22,44 @@ const BOX_H = 48;
 
 /** Opens a dialogue box. The world stands still until the player closes it. */
 export function say(w: World, text: string, onClose?: () => void): void {
+  w.dialogue = { pages: paginate(text, LINES), page: 0, shown: 0, onClose };
+}
+
+/** Asks a yes or no question, leaving the last line of the box free for the answers. */
+export function ask(w: World, text: string, yes: string, onYes: () => void): void {
+  const question = { yes, agreed: true };
+  w.dialogue = { pages: paginate(text, LINES - 1), page: 0, shown: 0, question, onClose: () => question.agreed && onYes() };
+}
+
+function paginate(text: string, size: number): string[][] {
   const pages: string[][] = [];
   for (const part of text.split('|')) {
-    const lines = font.wrap(part, BOX_W - 24);
-    for (let i = 0; i < lines.length; i += LINES) pages.push(lines.slice(i, i + LINES));
+    const lines = font.wrap(part.trim(), BOX_W - 24);
+    for (let i = 0; i < lines.length; i += size) pages.push(lines.slice(i, i + size));
   }
-  w.dialogue = { pages, page: 0, shown: 0, onClose };
+  return pages;
 }
+
+const isLastPage = (d: Dialogue) => d.page === d.pages.length - 1;
 
 export function updateDialogue(w: World, d: Dialogue): void {
   const length = d.pages[d.page].join('').length;
   const advance = w.input.consume('interact') || w.input.consume('sword');
   if (d.shown < length) {
-    d.shown = advance ? length : Math.min(length, d.shown + T.lettersPerFrame);
+    d.shown = advance ? length : Math.min(length, d.shown + T.lettersPerFrame[w.settings.text]);
     if (Math.floor(d.shown) % 4 === 0) w.sfx('blip');
     return;
   }
+  if (d.question && isLastPage(d)) {
+    const turned = (['left', 'right', 'up', 'down'] as const).filter((dir) => w.input.consume(dir)).length > 0;
+    if (turned) {
+      d.question.agreed = !d.question.agreed;
+      w.sfx('blip');
+    }
+  }
   if (!advance) return;
   w.sfx('select');
-  if (d.page < d.pages.length - 1) {
+  if (!isLastPage(d)) {
     d.page++;
     d.shown = 0;
     return;
@@ -56,8 +78,12 @@ export function drawDialogue(ctx: Ctx, w: World, d: Dialogue): void {
     font.draw(ctx, line.slice(0, left), 20, y + 9 + i * 11, P[5]);
     left = Math.max(0, left - line.length);
   });
-  const done = d.shown >= d.pages[d.page].join('').length;
-  if (done && (performance.now() >> 8) & 1) {
+  if (d.shown < d.pages[d.page].join('').length) return;
+  if (d.question && isLastPage(d)) {
+    const { yes, agreed } = d.question;
+    font.draw(ctx, `${agreed ? '>' : ' '} ${yes}`, 40, y + 31, agreed ? P.o : P[4]);
+    font.draw(ctx, `${agreed ? ' ' : '>'} No thanks`, 120, y + 31, agreed ? P[4] : P.o);
+  } else if ((performance.now() >> 8) & 1) {
     ctx.fillStyle = P.n;
     for (let i = 0; i < 3; i++) ctx.fillRect(BOX_W - 8 + i, y + BOX_H - 9 + i, 5 - i * 2, 1);
   }

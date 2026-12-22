@@ -1,9 +1,12 @@
+import { ITEMS } from '../data/items';
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
 import overworld from '../data/maps/overworld.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
-import { COLS, DIRS, ROWS, type Dir, type Loot, type RoomDef, type ThingDef } from './types';
+import { THEMES } from '../data/themes';
+import { COLS, DIRS, ROWS, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
+type Fail = (why: string) => never;
 
 /** Parses a map file. The format is described in the README. */
 export function parseMaps(source: string): RoomDef[] {
@@ -20,7 +23,7 @@ export function parseMaps(source: string): RoomDef[] {
 }
 
 function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
-  const fail = (why: string): never => {
+  const fail: Fail = (why) => {
     throw new Error(`Room "${id}": ${why}`);
   };
   const fields = new Map<string, string>();
@@ -32,8 +35,10 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
   if (grid.length !== ROWS || grid.some((row) => row.length !== COLS)) fail(`map must be ${COLS}x${ROWS}`);
 
   const [area, gx, gy] = field('area').split(' ');
-  const theme = field('theme');
-  if (theme !== 'field' && theme !== 'crypt') return fail(`unknown theme "${theme}"`);
+  const theme = field('theme') as ThemeName;
+  if (!(theme in THEMES)) fail(`unknown theme "${theme}"`);
+  const rules = new Set((fields.get('rules') ?? '').split(' ').filter(Boolean) as Rule[]);
+  for (const rule of rules) if (rule !== 'dark' && rule !== 'clear') fail(`unknown rule "${rule}"`);
 
   const things: ThingDef[] = [];
   const enemies: RoomDef['enemies'][number][] = [];
@@ -49,22 +54,26 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
       return '.';
     }).join(''),
   );
-  return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), terrain, things, enemies, spawn };
+  return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), rules, terrain, things, enemies, spawn };
 }
 
-/** Parses a numbered object such as "sign Hello", "chest coins 10" or "portal ruins". */
-function parseParams(text: string, fail: (why: string) => never): Params {
+/** Parses a numbered object such as "sign Hello", "chest coins 10", "ware caps 5 for 20" or "portal ruins". */
+function parseParams(text: string, fail: Fail): Params {
   const [kind, ...rest] = text.split(' ');
-  const args = rest.join(' ');
-  if (kind === 'sign' || kind === 'npc' || kind === 'portal') return { kind, text: args };
+  if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal') return { kind, text: rest.join(' ') };
   if (kind === 'chest') return { kind, loot: parseLoot(rest, fail) };
+  if (kind === 'ware') {
+    const price = Number(rest.at(-1));
+    if (rest.at(-2) !== 'for' || !(price > 0)) fail(`"${text}" needs a price, such as "for 20"`);
+    return { kind, loot: parseLoot(rest.slice(0, -2), fail), price };
+  }
   return fail(`unknown object "${text}"`);
 }
 
-function parseLoot([item, amount]: string[], fail: (why: string) => never): Loot {
-  if (item === 'key' || item === 'boomerang') return { item };
-  if (item === 'coins' && Number(amount) > 0) return { item, amount: Number(amount) };
-  return fail(`unknown chest contents "${item}"`);
+function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
+  const amount = Number(count);
+  if (!(item in ITEMS) || !(amount > 0)) fail(`unknown item "${item} ${count}"`);
+  return { item: item as LootKind, amount };
 }
 
 export const ROOMS: readonly RoomDef[] = [overworld, undercroft].flatMap(parseMaps);
@@ -75,13 +84,18 @@ export function findRoom(id: string): RoomDef {
   return room;
 }
 
-/** Where a new game begins. */
+/** Where a new game begins, beside the bell. */
 export const START_ROOM = 'meadow';
 
 export const isCheckpoint = (id: string) => ROOMS.some((r) => r.id === id && r.spawn);
 
-/** Stairs lead down from a north wall, or up and out through a south one. */
-export const leadsDown = (portal: ThingDef) => portal.ty < ROWS / 2;
+const inside = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS;
+export const terrainAt = (room: RoomDef, tx: number, ty: number) => (inside(tx, ty) ? TERRAIN[room.terrain[ty][tx]] : undefined);
+
+/** The tile a portal is used from: below it if there is floor there, otherwise above. */
+export function doorstep(room: RoomDef, { tx, ty }: ThingDef): { tx: number; ty: number; facing: Dir } {
+  return terrainAt(room, tx, ty + 1)?.walk ? { tx, ty: ty + 1, facing: 'down' } : { tx, ty: ty - 1, facing: 'up' };
+}
 
 /** Blocks stay clear of the outer walls, so they can't plug a doorway or get stuck in a corner. */
 export const blockAllowed = (tx: number, ty: number) => tx > 1 && ty > 1 && tx < COLS - 2 && ty < ROWS - 2;

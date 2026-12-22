@@ -3,7 +3,7 @@ import { ENDING_LINES } from '../../data/script';
 import { ENDING as T } from '../../data/tuning';
 import { font } from '../assets';
 import { clearSave } from '../save';
-import type { Game, Progress, Scene } from '../types';
+import type { Game, Progress, Scene } from '../state';
 import { drawVista } from '../vista';
 import { createTitle } from './title';
 
@@ -15,13 +15,14 @@ export function createEnding(game: Game, progress: Progress): Scene {
   const lines = [...ENDING_LINES, `Coins: ${progress.coins}    Time: ${clock}`];
   return {
     update() {
+      game.music('vale');
       if (time % T.tollEvery === 30) game.sfx('bell');
       time++;
       const pressed = game.input.consume('interact') || game.input.consume('sword');
       if (pressed && time > T.skipAfter) game.go(createTitle(game));
     },
     draw(ctx) {
-      drawVista(ctx, time, true);
+      drawVista(ctx, time, 3);
       lines.forEach((line, i) => {
         if (time > T.firstLine + i * T.lineEvery) font.drawOutlined(ctx, line, 128, 14 + i * 15, P[5], P[0]);
       });

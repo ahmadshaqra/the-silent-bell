@@ -2,27 +2,38 @@ import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { PALETTE as P } from '../data/palette';
 import { font, sprite } from './assets';
-import { HUD_H, ROOM_W, type World } from './types';
+import type { World } from './state';
+import { HUD_H, ROOM_W, type UsableItem } from './types';
+
+const BOX_X = ROOM_W - 22;
 
 export function drawHud(ctx: Ctx, w: World): void {
+  const { progress: p, player } = w;
   ctx.fillStyle = P[0];
   ctx.fillRect(0, 0, ROOM_W, HUD_H);
-  for (let i = 0; i < w.player.maxHp / 2; i++) {
-    const fill = Math.min(2, Math.max(0, w.player.hp - i * 2));
-    drawSprite(ctx, sprite(`heart${fill}`), 5 + i * 11, 4);
+  for (let i = 0; i < player.maxHp / 2; i++) {
+    const fill = Math.min(2, Math.max(0, player.hp - i * 2));
+    drawSprite(ctx, sprite(`heart${fill}`), 4 + i * 11, 4);
   }
-  drawCounter(ctx, 'coin0', w.progress.coins, 112);
-  drawCounter(ctx, 'key', w.progress.keys, 154);
-  drawItemBox(ctx, w);
+  drawCounter(ctx, 'coin0', p.coins, 119);
+  // Keys only matter in the dungeon they came from.
+  const keys = p.keys[w.room.def.area];
+  if (keys !== undefined) drawCounter(ctx, 'key', keys, 154);
+  drawItemBox(ctx, w, p.equipped);
 }
 
-function drawItemBox(ctx: Ctx, w: World): void {
+function drawItemBox(ctx: Ctx, { progress, boomerang, hook }: World, item: UsableItem | null): void {
   for (const [inset, colour] of [[0, P[3]], [1, P[1]]] as const) {
     ctx.fillStyle = colour;
-    ctx.fillRect(ROOM_W - 22 + inset, 1 + inset, 16 - inset * 2, 14 - inset * 2);
+    ctx.fillRect(BOX_X + inset, 1 + inset, 16 - inset * 2, 14 - inset * 2);
   }
-  // The slot sits empty while the boomerang is in the air.
-  if (w.progress.hasBoomerang && !w.boomerang) drawSprite(ctx, sprite('boomerang'), ROOM_W - 19, 3);
+  // The slot sits empty while the thing is in the air.
+  if (!item || (item === 'boomerang' && boomerang) || (item === 'grapple' && hook)) return;
+  const icon = sprite(item);
+  drawSprite(ctx, icon, BOX_X + 8 - icon.w / 2, 8 - icon.h / 2);
+  if (item !== 'caps' && item !== 'tonic') return;
+  const count = String(progress[item]);
+  font.draw(ctx, count, BOX_X - 3 - font.width(count), 4, P[5]);
 }
 
 function drawCounter(ctx: Ctx, icon: string, count: number, x: number): void {

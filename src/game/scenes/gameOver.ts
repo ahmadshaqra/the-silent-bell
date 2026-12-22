@@ -1,7 +1,7 @@
 import { PALETTE as P } from '../../data/palette';
 import { font } from '../assets';
 import { createMenu, drawMenu, updateMenu } from '../menu';
-import type { Game, Progress, Scene } from '../types';
+import type { Game, Progress, Scene } from '../state';
 import { createPlay } from './play';
 import { createTitle } from './title';
 

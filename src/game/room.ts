@@ -1,6 +1,7 @@
 import type { Vec } from '../engine/math';
 import { TERRAIN } from '../data/legend';
-import { sprite } from './assets';
+import { THEMES, type Theme } from '../data/themes';
+import { tintedSprite } from './assets';
 import { bakeRoom } from './roomArt';
 import { createThing, isSolid, stopsShots, type Thing } from './things';
 import { COLS, ROWS, type RoomDef } from './types';
@@ -9,6 +10,7 @@ import { COLS, ROWS, type RoomDef } from './types';
 export class Room {
   readonly background: HTMLCanvasElement;
   readonly water: readonly { x: number; y: number }[];
+  readonly theme: Theme;
   things: Thing[];
   /** Things by tile, so collision checks don't have to search. */
   private readonly cells: (Thing | undefined)[] = [];
@@ -23,11 +25,12 @@ export class Room {
     flags: ReadonlySet<string>,
   ) {
     this.background = bakeRoom(def);
-    this.water = def.theme === 'field' ? findWater(def) : [];
+    this.theme = THEMES[def.theme];
+    this.water = this.theme.chasm ? [] : findWater(def);
     this.solvedFlag = `${def.id}:solved`;
     this.powered = flags.has(this.solvedFlag);
     // Keys are pickups rather than fixtures, so the world spawns those.
-    this.things = def.things.filter((t) => t.kind !== 'key').map((t) => createThing(def.id, t, flags));
+    this.things = def.things.filter((t) => t.kind !== 'key').map((t) => createThing(def, t, flags));
     for (const t of this.things) this.cells[index(t.tx, t.ty)] = t;
     if (this.powered) this.restoreSolved();
   }
@@ -40,7 +43,7 @@ export class Room {
   remove(t: Thing, mark?: string): void {
     this.things = this.things.filter((other) => other !== t);
     this.cells[index(t.tx, t.ty)] = undefined;
-    if (mark) this.background.getContext('2d')?.drawImage(sprite(mark).normal, t.x, t.y);
+    if (mark) this.background.getContext('2d')?.drawImage(tintedSprite(mark, this.def.theme).normal, t.x, t.y);
   }
 
   /** Starts a block moving one tile. Both tiles stay solid until it arrives. */
@@ -62,14 +65,15 @@ export class Room {
 
   /** Puts a solved puzzle back the way the player left it. */
   private restoreSolved(): void {
-    const plate = this.things.find((t) => t.kind === 'plate');
-    const block = this.things.find((t) => t.kind === 'block');
-    if (plate && block) {
+    const plates = this.things.filter((t) => t.kind === 'plate');
+    for (const block of this.things.filter((t) => t.kind === 'block')) {
+      const plate = plates.pop();
+      if (!plate) break;
       this.cells[index(block.tx, block.ty)] = undefined;
       this.moveTile(block, plate.tx, plate.ty);
       Object.assign(block, { x: plate.x, y: plate.y });
     }
-    for (const t of this.things) if (['gate', 'chime', 'plate'].includes(t.kind)) t.on = true;
+    for (const t of this.things) if (['gate', 'chime', 'plate', 'torch'].includes(t.kind)) t.on = true;
   }
 
   /** Blocks walking. Beyond the edge counts as solid; leaving a room is handled by the scene. */

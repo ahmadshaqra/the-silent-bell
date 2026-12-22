@@ -1,0 +1,46 @@
+import type { Ctx } from '../engine/renderer';
+import { drawSprite } from '../engine/sprites';
+import { PALETTE as P } from '../data/palette';
+import { font, sprite, tintedSprite } from './assets';
+import type { Thing } from './things';
+
+function artFor(t: Thing, time: number): string {
+  switch (t.kind) {
+    case 'npc':
+      return t.def.text + (time % 70 < 35 ? '0' : '1');
+    case 'chest':
+      return t.on ? 'chestOpen' : 'chest';
+    case 'plate':
+      return t.on ? 'plateDown' : 'plate';
+    case 'chime':
+      return t.on ? 'chimeLit' : 'chime';
+    case 'torch':
+      return t.on ? `torchLit${(time >> 3) & 1}` : 'torch';
+    case 'ware':
+      return 'counter';
+    case 'portal':
+      return t.art ?? '';
+    case 'lock':
+    case 'seal':
+    case 'gate':
+    case 'shutter':
+    case 'ice':
+    case 'crack':
+    case 'bramble':
+      return t.on ? '' : t.kind;
+    default:
+      return t.kind;
+  }
+}
+
+export function drawThing(ctx: Ctx, t: Thing, time: number): void {
+  const name = artFor(t, time);
+  if (!name) return;
+  const img = t.kind === 'grass' ? tintedSprite(name, t.theme) : sprite(name);
+  drawSprite(ctx, img, t.x + (t.w - img.w) / 2, t.y + t.h - img.h);
+  if (t.kind === 'ware' && !t.on && t.def.loot) {
+    const icon = sprite(t.def.loot.item);
+    drawSprite(ctx, icon, t.x + (t.w - icon.w) / 2, t.y + 5 - icon.h / 2 - 1);
+    font.drawOutlined(ctx, String(t.def.price), t.x + 8, t.y + 19, P.o, P[0]);
+  }
+}

@@ -1,4 +1,4 @@
-import { mirrored, type Pixels } from '../../engine/sprites';
+import { mirrored, recoloured, type Pixels } from '../../engine/sprites';
 
 const chime = mirrored([
   '........',
@@ -18,7 +18,27 @@ const chime = mirrored([
   '.0ggffff',
   '.0000000',
 ]);
-const recolour = (px: Pixels, map: Record<string, string>) => px.map((row) => row.replace(/./g, (ch) => map[ch] ?? ch));
+
+const torch = mirrored([
+  '........',
+  '........',
+  '........',
+  '........',
+  '........',
+  '...00000',
+  '..0vvvdd',
+  '..0u0000',
+  '...0uvvv',
+  '....0uuv',
+  '.....0uv',
+  '.....0uv',
+  '.....0uv',
+  '....00uv',
+  '...0uuvv',
+  '...00000',
+]);
+/** Puts a flame in the bowl. */
+const lit = (flame: Pixels) => [...flame, ...torch.slice(6)];
 
 /** Doors, switches and other puzzle parts. */
 export const MECHANISM_ART: Record<string, Pixels> = {
@@ -77,7 +97,7 @@ export const MECHANISM_ART: Record<string, Pixels> = {
     '........',
   ]),
   chime,
-  chimeLit: recolour(chime, { b: 'h', c: 'n', d: 'o', e: '5' }),
+  chimeLit: recoloured(chime, { b: 'h', c: 'n', d: 'o', e: '5' }),
   lock: mirrored([
     '00000000',
     '0hhhhhhh',
@@ -132,40 +152,26 @@ export const MECHANISM_ART: Record<string, Pixels> = {
     '02222222',
     '00000000',
   ]),
-  stairsDown: mirrored([
+  torch,
+  torchLit0: lit(['.......0........', '......0m0.......', '.....0mn00......', '....0mnnm0......', '....0mnonm0.....', '....0mno5nm0....']),
+  torchLit1: lit(['........0.......', '.......0m0......', '......00nm0.....', '......0mnnm0....', '.....0mnonm0....', '....0mn5onm0....']),
+  /** Three hollows, one for each note. */
+  seal: mirrored([
+    '00000000',
     '04444444',
-    '04000000',
-    '04000000',
-    '04000000',
-    '04000000',
-    '04011111',
-    '04000000',
-    '04011111',
-    '04022222',
-    '04000000',
-    '04022222',
-    '04033333',
-    '04000000',
-    '04033333',
-    '04044444',
-    '04000000',
-  ]),
-  stairsUp: mirrored([
-    '04022222',
-    '04033333',
-    '04022222',
-    '04000000',
-    '04033333',
-    '04044444',
-    '04033333',
-    '04000000',
-    '04044444',
-    '04055555',
-    '04044444',
-    '04000000',
-    '04055555',
-    '040eeeee',
-    '040eeeee',
+    '04333333',
+    '04322222',
+    '04320000',
+    '04320nno',
+    '04320000',
+    '04322222',
+    '04320022',
+    '043200n0',
+    '04320022',
+    '04322222',
+    '04333333',
+    '03333333',
+    '02222222',
     '00000000',
   ]),
 };

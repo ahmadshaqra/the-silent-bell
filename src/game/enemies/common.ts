@@ -1,6 +1,35 @@
-import { centerX, centerY, moveBox } from '../../engine/collision';
-import { normalize, randomBetween, type Vec } from '../../engine/math';
-import type { Dir, Enemy, EnemyState, World } from '../types';
+import { centerX, centerY, moveBox, type Rect } from '../../engine/collision';
+import { clamp, normalize, randomBetween, type Vec } from '../../engine/math';
+import type { Ctx } from '../../engine/renderer';
+import type { Enemy, EnemyState, World } from '../state';
+import { ROOM_H, ROOM_W, type Dir, type Weapon } from '../types';
+
+export interface Hit {
+  weapon: Weapon;
+  damage: number;
+  /** Where the blow came from. */
+  from: Rect;
+}
+
+/** How one kind of enemy behaves. Everything but `update` has a sensible default in index.ts. */
+export interface EnemyType {
+  update(w: World, e: Enemy): void;
+  /** Not held in by walls or water: skips collision and the stuck-in-a-wall safety net. */
+  free?: boolean;
+  /** Damage dealt by touching it right now. */
+  touch?(e: Enemy): number;
+  /**
+   * First say in any hit. True means it dealt with the blow itself, false that the blow passed
+   * through, and undefined that the usual rules apply.
+   */
+  react?(w: World, e: Enemy, hit: Hit): boolean | undefined;
+  /** Sprite to show. `step` flips between 0 and 1. */
+  art?(e: Enemy, step: number): string;
+  /** Height above its shadow. */
+  lift?(e: Enemy, time: number): number;
+  /** Takes over drawing entirely. */
+  draw?(ctx: Ctx, e: Enemy, time: number): void;
+}
 
 /** Switches state for a fixed time, or a random time within a range. */
 export function setState(e: Enemy, state: EnemyState, frames: number | readonly [number, number]): void {
@@ -13,6 +42,15 @@ export function moveEnemy(w: World, e: Enemy, dir: Vec, speed: number): boolean 
   if (dir.x !== 0 || dir.y !== 0) e.facing = dirOf(dir);
   const { hitX, hitY } = moveBox(e, dir.x * speed, dir.y * speed, w.room.enemySolid);
   return hitX || hitY;
+}
+
+/** Moves over walls and water, but not out of the room. Returns true if it reached the border. */
+export function driftEnemy(e: Enemy, dir: Vec, speed: number): boolean {
+  if (dir.x !== 0 || dir.y !== 0) e.facing = dirOf(dir);
+  const [x, y] = [e.x + dir.x * speed, e.y + dir.y * speed];
+  e.x = clamp(x, 16, ROOM_W - 16 - e.w);
+  e.y = clamp(y, 16, ROOM_H - 16 - e.h);
+  return e.x !== x || e.y !== y;
 }
 
 export function dirOf({ x, y }: Vec): Dir {

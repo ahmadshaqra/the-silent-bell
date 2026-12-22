@@ -8,10 +8,15 @@ export const PLAYER = {
   boxW: 10,
   boxH: 10,
   speed: 1.45,
+  /** With the swift boots on. */
+  bootSpeed: 1.7,
+  /** How quickly you can change course on ice. */
+  iceGrip: 0.05,
   /** How far off a gap you can be and still slide into it. */
   cornerReach: 7,
   cornerSpeed: 1,
   health: 6,
+  maxHealth: 20,
   invulnFrames: 60,
   knockSpeed: 3,
   hurtFrames: 9,
@@ -29,6 +34,7 @@ export const PLAYER = {
 
 export const SWORD = {
   damage: 1,
+  keenDamage: 2,
   /** Swing phases: a short wind-up, the frames that can hit, then recovery. */
   windup: 2,
   active: 7,
@@ -67,7 +73,7 @@ export const ENEMY_STATS = {
   wanderer: { w: 12, h: 11, hp: 2, touch: 1 },
   charger: { w: 13, h: 11, hp: 3, touch: 2 },
   shooter: { w: 11, h: 11, hp: 2, touch: 1 },
-  boss: { w: 28, h: 24, hp: 18, touch: 1 },
+  hush: { w: 28, h: 24, hp: 18, touch: 1 },
 } as const;
 
 /** Pause after being hit or stunned before an enemy acts again. */
@@ -100,12 +106,17 @@ export const SHOOTER = {
   shotDamage: 1,
 } as const;
 
-/** Values in pairs are for phase 1 and phase 2. */
+/** Shared by every boss. */
 export const BOSS = {
-  phase2Hp: 10,
-  /** It wakes, and the door shuts, once the player is this far in. */
-  wakeX: 34,
+  /** It wakes, and the doors shut, once the player is this far from every wall. */
+  wakeMargin: 34,
   shriek: 75,
+  dying: 130,
+} as const;
+
+/** Values in pairs are for phase 1 and phase 2. */
+export const HUSH = {
+  phases: [10],
   hover: [85, 55],
   hoverSpeed: [0.7, 1],
   hoverRange: 64,
@@ -131,7 +142,6 @@ export const BOSS = {
   ringShots: 12,
   shotSpeed: 1.5,
   shotDamage: 1,
-  dying: 130,
 } as const;
 
 export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter: 120 } as const;
@@ -139,20 +149,21 @@ export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter:
 export const PICKUP = {
   heartHeals: 2,
   coinValue: 1,
+  silverValue: 5,
   life: 480,
   blink: 120,
   /** Frames before a fresh drop can be collected, so you see it pop out. */
   settle: 12,
   hop: 1.8,
   gravity: 0.18,
-  voiceFall: 0.6,
+  noteFall: 0.6,
 } as const;
 
 /** Chance of each drop; whatever is left over drops nothing. */
 export const DROPS = {
-  enemy: { heart: 0.3, coin: 0.4 },
-  grass: { heart: 0.08, coin: 0.14 },
-  pot: { heart: 0.3, coin: 0.3 },
+  enemy: { heart: 0.3, coin: 0.38, silver: 0.07 },
+  grass: { heart: 0.08, coin: 0.14, silver: 0 },
+  pot: { heart: 0.3, coin: 0.3, silver: 0.05 },
 } as const;
 
 export const BOOMERANG = {
@@ -164,13 +175,29 @@ export const BOOMERANG = {
   returnFrom: 1.5,
   returnAccel: 0.32,
   returnSpeed: 5,
-  stunFrames: 150,
   moveFactor: 0.5,
 } as const;
 
-export const BLOCK = { slideSpeed: 1 } as const;
+/** How long each of these holds an enemy still. */
+export const STUN = { boomerang: 150, hook: 75 } as const;
 
-export const DIALOGUE = { lettersPerFrame: 0.8 } as const;
+export const GRAPPLE = { speed: 6, returnSpeed: 8, pullSpeed: 4, range: 104 } as const;
+
+/** The flame starts just ahead of the player and burns out after `life` frames. */
+export const LANTERN = { damage: 1, reach: 11, speed: 1.8, life: 14 } as const;
+
+export const CAPS = { fuse: 80, reach: 13, atOnce: 3, radius: 24, damage: 3, selfRadius: 17, selfDamage: 2 } as const;
+
+/** The most of each you can carry. */
+export const SUPPLIES = { caps: 20, tonic: 3 } as const;
+
+export const BLOCK = { slideSpeed: 1, iceSpeed: 2 } as const;
+
+/** Radius of each light in a dark room. */
+export const LIGHT = { player: 26, lantern: 44, torch: 46, flame: 30, flicker: 2 } as const;
+
+/** One speed for each choice in the settings. */
+export const DIALOGUE = { lettersPerFrame: [0.4, 0.8, 2] } as const;
 
 export const TRANSITION = {
   slideX: 34,

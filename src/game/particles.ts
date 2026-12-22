@@ -1,7 +1,7 @@
 import type { Ctx } from '../engine/renderer';
 import { pick } from '../engine/math';
 import { PALETTE as P } from '../data/palette';
-import type { World } from './types';
+import type { World } from './state';
 
 const MAX_PARTICLES = 160;
 
@@ -11,6 +11,9 @@ const BURSTS = {
   hurt: { count: 8, speed: 1.8, lift: 0.5, gravity: 0.08, life: 20, size: 2, colours: [P.l, P.m] },
   leaf: { count: 9, speed: 1.7, lift: 0.9, gravity: 0.07, life: 26, size: 2, colours: [P[7], P[8], P[9], P.a] },
   shard: { count: 9, speed: 1.9, lift: 0.8, gravity: 0.1, life: 22, size: 3, colours: [P.g, P.h, P.i, P.m] },
+  ember: { count: 9, speed: 1.4, lift: 0.8, gravity: -0.03, life: 24, size: 2, colours: [P.m, P.n, P.o, P.l] },
+  steam: { count: 12, speed: 0.9, lift: 0.9, gravity: -0.03, life: 32, size: 3, colours: [P[5], P.e, P.d] },
+  rubble: { count: 12, speed: 2.4, lift: 1.2, gravity: 0.12, life: 28, size: 3, colours: [P[1], P[2], P[3], P[4]] },
 } as const;
 
 export type BurstName = keyof typeof BURSTS;
