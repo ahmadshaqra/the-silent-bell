@@ -62,6 +62,36 @@ export const SOUNDS = {
     { wave: 'noise', from: 420, at: 0.13, len: 0.06, vol: 0.14 },
     { wave: 'noise', from: 340, at: 0.26, len: 0.06, vol: 0.14 },
   ],
+  roar: [
+    { wave: 'sawtooth', from: 90, to: 220, len: 0.35, vol: 0.14 },
+    { wave: 'sawtooth', from: 220, to: 55, at: 0.35, len: 0.7, vol: 0.14 },
+    { wave: 'noise', from: 600, to: 200, len: 1, vol: 0.2 },
+  ],
+  bossWindup: [{ wave: 'sawtooth', from: 80, to: 190, len: 0.5, vol: 0.08 }],
+  swoop: [{ wave: 'noise', from: 400, to: 2400, len: 0.3, vol: 0.2 }],
+  slam: [
+    { wave: 'triangle', from: 110, to: 34, len: 0.35, vol: 0.34 },
+    { wave: 'noise', from: 700, to: 90, len: 0.4, vol: 0.32 },
+  ],
+  eye: [
+    { wave: 'sine', from: 220, to: 660, len: 0.6, vol: 0.1 },
+    { wave: 'sine', from: 226, to: 672, len: 0.6, vol: 0.1 },
+  ],
+  wail: [
+    { wave: 'square', from: 880, to: 220, len: 0.3, vol: 0.06 },
+    { wave: 'sine', from: 1200, to: 300, len: 0.35, vol: 0.1 },
+  ],
+  bossDie: [
+    { wave: 'sawtooth', from: 300, to: 40, len: 0.9, vol: 0.14 },
+    { wave: 'noise', from: 2000, to: 80, len: 1.1, vol: 0.3 },
+  ],
+  bell: [
+    { wave: 'sine', from: 392, len: 2.8, vol: 0.2 },
+    { wave: 'sine', from: 784, len: 2, vol: 0.1 },
+    { wave: 'sine', from: 940, len: 1.4, vol: 0.07 },
+    { wave: 'sine', from: 1176, len: 1, vol: 0.05 },
+    { wave: 'sine', from: 196, len: 3, vol: 0.12 },
+  ],
   blip: [{ wave: 'square', from: 520, len: 0.025, vol: 0.025 }],
   select: [{ wave: 'square', from: 660, to: 880, len: 0.07, vol: 0.05 }],
   chest: [

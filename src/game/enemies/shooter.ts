@@ -9,7 +9,7 @@ export function updateShooter(w: World, e: Enemy): void {
   const { dir, dist } = toPlayer(w, e);
   if (e.state === 'windup') {
     if (e.timer > 0) return;
-    fireShot(w, centerX(e), e.y, dir, T.shotSpeed, T.shotDamage);
+    fireShot(w, centerX(e), e.y, dir, T.shotSpeed, T.shotDamage, 'shot');
     w.sfx('shoot');
     setState(e, 'walk', T.reload);
     return;
@@ -21,5 +21,5 @@ export function updateShooter(w: World, e: Enemy): void {
   } else if (dist < T.tooClose) moveEnemy(w, e, { x: -dir.x, y: -dir.y }, T.speed);
   else if (dist > T.tooFar) moveEnemy(w, e, dir, T.speed);
   // Circle the player, turning back whenever something is in the way.
-  else if (moveEnemy(w, e, { x: -dir.y * e.dir.x, y: dir.x * e.dir.x }, T.speed * 0.7)) e.dir.x *= -1;
+  else if (moveEnemy(w, e, { x: -dir.y * e.dir.x, y: dir.x * e.dir.x }, T.speed * T.circle)) e.dir.x *= -1;
 }

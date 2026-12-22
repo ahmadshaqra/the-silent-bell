@@ -2,9 +2,12 @@ import { Synth } from './engine/audio';
 import { Input } from './engine/input';
 import { startLoop } from './engine/loop';
 import { setupScreen } from './engine/renderer';
+import { drawSprite } from './engine/sprites';
 import { PALETTE } from './data/palette';
-import { createPlay } from './game/scenes/play';
-import { HUD_H, ROOM_H, ROOM_W, type Action } from './game/types';
+import { SOUNDS } from './data/sounds';
+import { sprite } from './game/assets';
+import { createTitle } from './game/scenes/title';
+import { HUD_H, ROOM_H, ROOM_W, type Action, type Game, type Scene } from './game/types';
 
 const KEYS: Record<string, Action> = {
   ArrowUp: 'up', KeyW: 'up',
@@ -23,7 +26,15 @@ const input = new Input<Action>(KEYS);
 const synth = new Synth();
 // Browsers only allow sound after the player has pressed something.
 addEventListener('keydown', () => synth.unlock());
-const scene = createPlay(input, synth);
+const game: Game = {
+  input,
+  sfx: (name) => synth.play(SOUNDS[name]),
+  go(next) {
+    scene = next;
+    input.clearPresses();
+  },
+};
+let scene: Scene = createTitle(game);
 
 function update(): void {
   if (input.pressed('mute')) synth.toggleMute();
@@ -35,9 +46,10 @@ function render(): void {
   ctx.fillStyle = PALETTE[0];
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   scene.draw(ctx);
+  if (synth.muted) drawSprite(ctx, sprite('muted'), 205, 4);
 }
 
 startLoop(update, render);
 
 // Lets a playtest script read state and step frames. Stripped from production builds.
-if (import.meta.env.DEV) Object.assign(window, { game: scene, update, render });
+if (import.meta.env.DEV) Object.assign(window, { scene: () => scene, update, render });

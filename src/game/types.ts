@@ -1,6 +1,7 @@
 import type { Rect } from '../engine/collision';
 import type { Input } from '../engine/input';
 import type { Vec } from '../engine/math';
+import type { Ctx } from '../engine/renderer';
 import type { SoundName } from '../data/sounds';
 import type { Vitals } from './combat';
 import type { Dialogue } from './dialogue';
@@ -22,7 +23,7 @@ export const DIRS: Readonly<Record<Dir, Vec>> = {
 
 export type Action = 'up' | 'down' | 'left' | 'right' | 'sword' | 'item' | 'interact' | 'pause' | 'mute';
 
-export type EnemyKind = 'wanderer' | 'charger' | 'shooter';
+export type EnemyKind = 'wanderer' | 'charger' | 'shooter' | 'boss';
 
 export type ThingKind =
   | 'sign' | 'npc' | 'chest' | 'portal' // numbered in the map, with parameters
@@ -72,7 +73,8 @@ export interface Player extends Rect, Vitals {
   holding: string;
 }
 
-export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed';
+export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed' | BossOnlyState;
+type BossOnlyState = 'shriek' | 'hover' | 'gaze' | 'dying';
 
 export interface Enemy extends Rect {
   kind: EnemyKind;
@@ -87,16 +89,23 @@ export interface Enemy extends Rect {
   stun: number;
   knock: Vec;
   knockTime: number;
+  /** Boss only: current phase, swoops left in this attack, and how often it has repeated itself. */
+  phase: 0 | 1;
+  rushes: number;
+  streak: number;
 }
 
 export interface Shot extends Rect {
   vx: number;
   vy: number;
   damage: number;
+  art: ShotArt;
 }
 
+export type ShotArt = 'shot' | 'wail';
+
 export interface Pickup extends Rect {
-  kind: 'heart' | 'coin' | 'key';
+  kind: 'heart' | 'coin' | 'key' | 'voice';
   /** Set on one-off pickups, which never expire and are remembered once taken. */
   flag?: string;
   /** Height above the ground, for the little hop when it drops. */
@@ -127,17 +136,31 @@ export interface Particle {
 
 /** What gets saved. */
 export interface Progress {
+  /** Room to restart from. */
+  checkpoint: string;
   keys: number;
   coins: number;
   hasBoomerang: boolean;
   /** Ids of everything permanently opened, unlocked or solved. */
   flags: Set<string>;
+  /** Time played. */
+  frames: number;
+}
+
+export interface Scene {
+  update(): void;
+  draw(ctx: Ctx): void;
+}
+
+/** What every scene can use. */
+export interface Game {
+  input: Input<Action>;
+  sfx: (name: SoundName) => void;
+  go: (next: Scene) => void;
 }
 
 /** Everything in play. Game systems are functions that take the world and change it. */
-export interface World {
-  input: Input<Action>;
-  sfx: (name: SoundName) => void;
+export interface World extends Pick<Game, 'input' | 'sfx'> {
   progress: Progress;
   room: Room;
   player: Player;
@@ -154,4 +177,6 @@ export interface World {
   freeze: number;
   /** Frames of screen shake left. */
   shake: number;
+  /** Set when the player takes the bell's voice. */
+  won: boolean;
 }

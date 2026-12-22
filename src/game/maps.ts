@@ -75,6 +75,11 @@ export function findRoom(id: string): RoomDef {
   return room;
 }
 
+/** Where a new game begins. */
+export const START_ROOM = 'meadow';
+
+export const isCheckpoint = (id: string) => ROOMS.some((r) => r.id === id && r.spawn);
+
 /** Stairs lead down from a north wall, or up and out through a south one. */
 export const leadsDown = (portal: ThingDef) => portal.ty < ROWS / 2;
 

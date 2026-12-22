@@ -50,7 +50,9 @@ const TRAITS: Record<ThingKind, Traits> = {
 
 export function createThing(roomId: string, def: ThingDef, flags: ReadonlySet<string>): Thing {
   const id = `${roomId}:${def.kind}:${def.tx},${def.ty}`;
-  return { ...tileRect(def.tx, def.ty), kind: def.kind, def, id, tx: def.tx, ty: def.ty, on: flags.has(id) };
+  // Shutters start open and only close behind the player.
+  const on = def.kind === 'shutter' || flags.has(id);
+  return { ...tileRect(def.tx, def.ty), kind: def.kind, def, id, tx: def.tx, ty: def.ty, on };
 }
 
 export const isSolid = (t: Thing) => !!TRAITS[t.kind].solid && (!t.on || !!TRAITS[t.kind].fixed);

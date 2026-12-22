@@ -1,46 +1,96 @@
-import type { Synth } from '../../engine/audio';
-import type { Input } from '../../engine/input';
-import type { Ctx } from '../../engine/renderer';
-import { SOUNDS } from '../../data/sounds';
+import { drawDither, type Ctx } from '../../engine/renderer';
+import { PALETTE as P } from '../../data/palette';
+import { FEEL } from '../../data/tuning';
+import { font } from '../assets';
+import { drawPanel } from '../dialogue';
 import { drawHud } from '../hud';
 import { findRoom } from '../maps';
-import { exitDirection, iris, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
-import { HUD_H, type Action, type World } from '../types';
+import { createMenu, drawMenu, updateMenu, type Menu } from '../menu';
+import { writeSave } from '../save';
+import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
+import { HUD_H, ROOM_H, type Game, type Progress, type Scene, type World } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
+import { createEnding } from './ending';
+import { createGameOver } from './gameOver';
+import { createTitle } from './title';
 
-const DEATH_FRAMES = 90;
+/** The game proper. One of four modes: changing rooms, paused, dying or running. */
+export function createPlay(game: Game, progress: Progress): Scene & { world: World } {
+  const world = createWorld(findRoom(progress.checkpoint), progress, game);
+  let transition: Transition | null = irisIn(world);
+  let pauseMenu: Menu | null = null;
+  let saved = { room: '', flags: -1 };
+  let banner = { title: '', time: 0 };
 
-export function createPlay(input: Input<Action>, synth: Synth) {
-  const start = (): World =>
-    createWorld(findRoom('meadow'), { keys: 0, coins: 0, hasBoomerang: false, flags: new Set() }, input, (name) =>
-      synth.play(SOUNDS[name]),
+  /** Saves on entering a room and whenever something permanent happens. */
+  function autosave(): void {
+    const { id, spawn } = world.room.def;
+    if (saved.room === id && saved.flags === progress.flags.size) return;
+    if (spawn) progress.checkpoint = id;
+    saved = { room: id, flags: progress.flags.size };
+    writeSave(progress);
+  }
+
+  function quit(): void {
+    writeSave(progress);
+    game.go(createTitle(game));
+  }
+
+  function openPause(): void {
+    game.sfx('select');
+    pauseMenu = createMenu(
+      { label: 'Resume', choose: () => (pauseMenu = null) },
+      { label: 'Save and quit', choose: quit },
     );
-  const scene = {
-    world: start(),
-    transition: null as Transition | null,
+  }
+
+  function run(): void {
+    updateWorld(world);
+    autosave();
+    if (banner.title !== world.room.def.title) banner = { title: world.room.def.title, time: 0 };
+    banner.time++;
+
+    const exit = exitDirection(world);
+    const stairs = portalUnder(world);
+    if (exit) transition = slideTo(world, exit);
+    else if (stairs) transition = takePortal(world, stairs);
+    else if (world.won) transition = iris(world, () => game.go(createEnding(game, progress)));
+    else if (world.player.state === 'dead' && world.player.timer > FEEL.deathFrames) {
+      transition = iris(world, () => game.go(createGameOver(game, progress)));
+    }
+  }
+
+  return {
+    world,
     update() {
-      if (scene.transition) {
-        if (scene.transition.update()) scene.transition = null;
-        return;
-      }
-      updateWorld(scene.world);
-      const { player } = scene.world;
-      const exit = exitDirection(scene.world);
-      const stairs = portalUnder(scene.world);
-      if (exit) scene.transition = slideTo(scene.world, exit);
-      else if (stairs) scene.transition = takePortal(scene.world, stairs);
-      else if (player.state === 'dead' && player.timer > DEATH_FRAMES) {
-        scene.transition = iris(scene.world, () => Object.assign(scene.world, start()));
-      }
+      if (transition) {
+        if (transition.update()) transition = null;
+      } else if (pauseMenu) {
+        if (game.input.consume('pause')) pauseMenu = null;
+        else updateMenu(pauseMenu, game);
+      } else if (game.input.consume('pause')) openPause();
+      else run();
     },
     draw(ctx: Ctx) {
       ctx.save();
       ctx.translate(0, HUD_H);
-      if (scene.transition) scene.transition.draw(ctx);
-      else drawWorld(ctx, scene.world);
+      if (transition) transition.draw(ctx);
+      else drawWorld(ctx, world);
       ctx.restore();
-      drawHud(ctx, scene.world);
+      if (!transition && !world.dialogue && banner.time < FEEL.bannerFrames) {
+        font.drawOutlined(ctx, banner.title, 128, HUD_H + ROOM_H - 22, P[5], P[0]);
+      }
+      drawHud(ctx, world);
+      if (pauseMenu) drawPause(ctx, pauseMenu);
     },
   };
-  return scene;
+}
+
+function drawPause(ctx: Ctx, menu: Menu): void {
+  drawDither(ctx, P[0], HUD_H);
+  drawPanel(ctx, 40, 50, 176, 134);
+  font.drawCentered(ctx, 'Paused', 128, 60, P.o, 2);
+  drawMenu(ctx, menu, 128, 88);
+  const controls = ['Move: Arrows / WASD', 'Sword: J / Z', 'Item: K / X', 'Use: E / Enter', 'Mute: M'];
+  controls.forEach((line, i) => font.drawCentered(ctx, line, 128, 121 + i * 11, P[4]));
 }

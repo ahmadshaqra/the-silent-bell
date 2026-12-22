@@ -65,13 +65,19 @@ const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
   },
   hurt(w, p) {
     moveBox(p, p.knock.x, p.knock.y, w.room.solid);
-    p.knock.x *= 0.85;
-    p.knock.y *= 0.85;
+    p.knock.x *= FEEL.knockFriction;
+    p.knock.y *= FEEL.knockFriction;
     if (p.timer >= T.hurtFrames) setState(p, 'walk');
   },
   hold() {},
-  dead() {},
+  dead(w, p) {
+    // Spin on the spot, then vanish in a puff.
+    if (p.timer < T.vanishAt && p.timer % T.spinEvery === 0) p.facing = SPIN[p.facing];
+    if (p.timer === T.vanishAt) burst(w, 'puff', centerX(p), centerY(p));
+  },
 };
+
+const SPIN: Record<Dir, Dir> = { down: 'left', left: 'up', up: 'right', right: 'down' };
 
 function startSwing(w: World, p: Player): void {
   // Turn before swinging, so a direction and attack pressed together go the way you meant.
@@ -107,9 +113,9 @@ function walk(w: World, p: Player, speed: number, turn: boolean): void {
     return;
   }
   if (turn) face(p, dx, dy);
-  if (dx !== 0 && dy !== 0) alignDiagonal(p, dx * dy, room);
   const step = normalize(dx, dy);
   const { hitX, hitY } = moveBox(p, step.x * speed, step.y * speed, room.solid);
+  if (dx !== 0 && dy !== 0 && !hitX && !hitY) alignDiagonal(p, dx * dy, room);
   if (dy === 0 && hitX) slide(p, 'x', dx, room);
   if (dx === 0 && hitY) slide(p, 'y', dy, room);
   p.walkFrame++;
@@ -124,7 +130,10 @@ function face(p: Player, dx: number, dy: number): void {
   p.facing = dx !== 0 ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
 }
 
-/** Matches the sub-pixel part of x and y so diagonal steps land together instead of stair-stepping. */
+/**
+ * Matches the sub-pixel part of x and y so diagonal steps land together instead of stair-stepping.
+ * Only for open ground: against a wall it would undo slow movement along the free axis.
+ */
 function alignDiagonal(p: Player, sign: number, room: Room): void {
   const fx = p.x - Math.floor(p.x);
   const want = sign > 0 ? fx : (1 - fx) % 1;
@@ -148,7 +157,7 @@ export function drawPlayer(ctx: Ctx, p: Player): void {
     drawSprite(ctx, item, centerX(p) - item.w / 2, p.y + p.h - 17 - item.h);
     return;
   }
-  if (p.invuln > 0 && p.state !== 'dead' && (p.invuln >> 2) & 1) return;
+  if (p.state === 'dead' ? p.timer >= T.vanishAt : p.invuln > 0 && (p.invuln >> 2) & 1) return;
   const swinging = p.state === 'swing';
   const step = swinging || p.state === 'throw' ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
   const bob = step === 0 ? 0 : 1;

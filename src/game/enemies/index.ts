@@ -2,13 +2,14 @@ import { centerX, centerY, eject, moveBox, overlaps } from '../../engine/collisi
 import type { Ctx } from '../../engine/renderer';
 import { drawSprite, type Sprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
-import { BOOMERANG, ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
+import { BOOMERANG, ENEMY_RECOVER, ENEMY_STATS, FEEL, SWORD } from '../../data/tuning';
 import { sprite } from '../assets';
 import { knockback } from '../combat';
 import { burst } from '../particles';
 import { dropLoot } from '../pickups';
 import { hurtPlayer } from '../player';
 import type { Enemy, EnemyKind, World } from '../types';
+import { bossTouch, drawBoss, hurtBoss, stunBoss, updateBoss } from './boss';
 import { updateCharger } from './charger';
 import { setState } from './common';
 import { updateShooter } from './shooter';
@@ -18,6 +19,7 @@ const BRAINS: Record<EnemyKind, (w: World, e: Enemy) => void> = {
   wanderer: updateWanderer,
   charger: updateCharger,
   shooter: updateShooter,
+  boss: updateBoss,
 };
 
 export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
@@ -37,6 +39,9 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     stun: 0,
     knock: { x: 0, y: 0 },
     knockTime: 0,
+    phase: 0,
+    rushes: 0,
+    streak: 0,
   };
 }
 
@@ -47,8 +52,8 @@ export function updateEnemies(w: World): void {
     if (e.knockTime > 0) {
       e.knockTime--;
       moveBox(e, e.knock.x, e.knock.y, w.room.enemySolid);
-      e.knock.x *= 0.85;
-      e.knock.y *= 0.85;
+      e.knock.x *= FEEL.knockFriction;
+      e.knock.y *= FEEL.knockFriction;
       continue;
     }
     if (e.stun > 0) {
@@ -57,28 +62,36 @@ export function updateEnemies(w: World): void {
     }
     e.timer--;
     if (w.time > FEEL.roomGrace) BRAINS[e.kind](w, e);
-    if (e.state !== 'dazed' && overlaps(e, w.player)) hurtPlayer(w, ENEMY_STATS[e.kind].touch, e);
+    const damage = touchDamage(e);
+    if (damage > 0 && overlaps(e, w.player)) hurtPlayer(w, damage, e);
   }
   w.enemies = w.enemies.filter((e) => e.hp > 0);
 }
 
+function touchDamage(e: Enemy): number {
+  if (e.kind === 'boss') return bossTouch(e);
+  return e.state === 'dazed' ? 0 : ENEMY_STATS[e.kind].touch;
+}
+
 /** Freezes an enemy in place. Stunned enemies are harmless. */
 export function stunEnemy(w: World, e: Enemy): void {
+  if (e.kind === 'boss') return stunBoss(w, e);
   e.stun = BOOMERANG.stunFrames;
-  setState(e, 'rest', 20);
+  setState(e, 'rest', ENEMY_RECOVER);
   burst(w, 'spark', centerX(e), centerY(e));
   w.sfx('stun');
 }
 
 export function hurtEnemy(w: World, e: Enemy, damage: number): void {
+  if (e.kind === 'boss') return hurtBoss(w, e, damage);
   e.hp -= damage;
-  e.flash = 5;
+  e.flash = FEEL.flashFrames;
   burst(w, 'spark', centerX(e), centerY(e));
   if (e.hp > 0) {
     e.knock = knockback(w.player, e, SWORD.knockSpeed);
     e.knockTime = SWORD.knockFrames;
     // Getting hit breaks whatever it was doing, including a wind-up.
-    setState(e, 'rest', 20);
+    setState(e, 'rest', ENEMY_RECOVER);
     w.freeze = FEEL.hitFreeze;
     w.sfx('hit');
     return;
@@ -102,6 +115,11 @@ function enemySprite(e: Enemy, time: number): Sprite {
 }
 
 export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
+  if (e.kind === 'boss') {
+    drawBoss(ctx, e, time);
+    if (e.state === 'dazed') drawDizzy(ctx, centerX(e), e.y - 12, e.timer);
+    return;
+  }
   const img = enemySprite(e, time);
   const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
   const float = e.kind === 'shooter' ? 3 + Math.round(Math.sin(time / 14) * 1.5) : 0;
@@ -112,7 +130,7 @@ export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
 }
 
 /** Stars circling overhead. They blink faster as the stun wears off. */
-export function drawDizzy(ctx: Ctx, cx: number, top: number, left: number): void {
+function drawDizzy(ctx: Ctx, cx: number, top: number, left: number): void {
   if (left < 40 && (left >> 2) & 1) return;
   for (let i = 0; i < 3; i++) {
     const angle = left / 9 + (i * Math.PI * 2) / 3;

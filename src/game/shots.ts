@@ -5,12 +5,13 @@ import { drawSprite } from '../engine/sprites';
 import { sprite } from './assets';
 import { burst } from './particles';
 import { hurtPlayer } from './player';
-import type { Shot, World } from './types';
+import type { Shot, ShotArt, World } from './types';
 
 const SIZE = 6;
 
-export function fireShot(w: World, x: number, y: number, dir: Vec, speed: number, damage: number): void {
-  w.shots.push({ x: x - SIZE / 2, y: y - SIZE / 2, w: SIZE, h: SIZE, vx: dir.x * speed, vy: dir.y * speed, damage });
+export function fireShot(w: World, x: number, y: number, dir: Vec, speed: number, damage: number, art: ShotArt): void {
+  const box = { x: x - SIZE / 2, y: y - SIZE / 2, w: SIZE, h: SIZE };
+  w.shots.push({ ...box, vx: dir.x * speed, vy: dir.y * speed, damage, art });
 }
 
 export function updateShots(w: World): void {
@@ -30,5 +31,5 @@ export function popShot(w: World, s: Shot): false {
 }
 
 export function drawShot(ctx: Ctx, s: Shot, time: number): void {
-  drawSprite(ctx, sprite((time >> 2) & 1 ? 'shot1' : 'shot0'), s.x - 1, s.y - 1);
+  drawSprite(ctx, sprite(s.art + ((time >> 2) & 1)), s.x - 1, s.y - 1);
 }

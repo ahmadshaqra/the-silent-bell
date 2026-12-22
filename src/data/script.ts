@@ -14,4 +14,8 @@ export const LOOT_LINES = {
   coins: (amount: number) => `You found ${amount} coins!`,
 } as const;
 
+export const VOICE_LINE = "The bell's voice! It hums in your hands, warm as morning.|Time to take it home.";
+
+export const ENDING_LINES = ['Fenn hung the voice back in the bell.', 'It rang once, and the vale woke up.'] as const;
+
 export const LOCKED_LINE = 'Locked tight. It needs a small key.';

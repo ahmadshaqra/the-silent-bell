@@ -40,6 +40,7 @@ export const ENEMIES: Readonly<Record<string, EnemyKind>> = {
   w: 'wanderer',
   c: 'charger',
   r: 'shooter',
+  Z: 'boss',
 };
 
 /** Marks where the player appears when starting from this room. */

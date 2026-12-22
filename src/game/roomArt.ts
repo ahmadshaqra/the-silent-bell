@@ -5,8 +5,10 @@ import { TERRAIN, type Terrain } from '../data/legend';
 import { PALETTE as P } from '../data/palette';
 import { sprite } from './assets';
 import { COLS, ROOM_H, ROOM_W, ROWS, type RoomDef } from './types';
+import { drawBelfry } from './vista';
 
 type Art = Terrain['art'];
+type Look = (tx: number, ty: number) => Art;
 
 /** Pre-renders everything in a room that never moves. */
 export function bakeRoom(def: RoomDef): HTMLCanvasElement {
@@ -36,8 +38,13 @@ export function bakeRoom(def: RoomDef): HTMLCanvasElement {
     }
     if (art === 'flowers' || art === 'pillar') drawSprite(ctx, sprite(art), x, y);
   });
-  stampLarge(ctx, at, 'belfry', 'belfry');
-  stampLarge(ctx, at, 'tree', 'tree', 'bush');
+  stampLarge(at, 'belfry', (x, y) => drawBelfry(ctx, x, y));
+  stampLarge(
+    at,
+    'tree',
+    (x, y) => drawSprite(ctx, sprite('tree'), x, y),
+    (x, y) => drawSprite(ctx, sprite('bush'), x, y),
+  );
   return canvas;
 }
 
@@ -45,16 +52,18 @@ function eachTile(visit: (tx: number, ty: number) => void): void {
   for (let ty = 0; ty < ROWS; ty++) for (let tx = 0; tx < COLS; tx++) visit(tx, ty);
 }
 
-/** Draws each 2x2 group of a tile as one 32x32 sprite, and leftovers as the small sprite. */
-function stampLarge(ctx: Ctx, at: (tx: number, ty: number) => Art, art: Art, large: string, small?: string): void {
+type Stamp = (x: number, y: number) => void;
+
+/** Draws each 2x2 group of a tile as one large picture, and leftovers as the small one. */
+function stampLarge(at: Look, art: Art, large: Stamp, small?: Stamp): void {
   const used = new Set<number>();
   const free = (tx: number, ty: number) => tx < COLS && ty < ROWS && at(tx, ty) === art && !used.has(ty * COLS + tx);
   eachTile((tx, ty) => {
     if (!free(tx, ty)) return;
     if (free(tx + 1, ty) && free(tx, ty + 1) && free(tx + 1, ty + 1)) {
       for (const i of [0, 1, COLS, COLS + 1]) used.add(ty * COLS + tx + i);
-      drawSprite(ctx, sprite(large), tx * 16, ty * 16);
-    } else if (small) drawSprite(ctx, sprite(small), tx * 16, ty * 16);
+      large(tx * 16, ty * 16);
+    } else small?.(tx * 16, ty * 16);
   });
 }
 
@@ -72,8 +81,6 @@ function drawGrass(ctx: Ctx, x: number, y: number, tx: number, ty: number): void
     ctx.fillRect(gx + 2, gy, 1, 2);
   }
 }
-
-type Look = (tx: number, ty: number) => Art;
 
 function drawPath(ctx: Ctx, x: number, y: number, tx: number, ty: number, at: Look): void {
   ctx.fillStyle = P.i;
@@ -117,9 +124,12 @@ function drawWater(ctx: Ctx, x: number, y: number, tx: number, ty: number, at: L
   // Edges run from the outside in: earth bank, dark waterline, then foam.
   const bands = [[P.g, 0, 3], [P.f, 3, 1], [P.b, 4, 2], [P.e, 6, 1]] as const;
   if (land(0, -1)) for (const [c, at0, n] of bands) fill(ctx, c, x, y + at0, 16, n);
-  if (land(-1, 0)) fill(ctx, P.f, x, y, 1, 16), fill(ctx, P.e, x + 1, y, 1, 16);
-  if (land(1, 0)) fill(ctx, P.f, x + 15, y, 1, 16), fill(ctx, P.e, x + 14, y, 1, 16);
-  if (land(0, 1)) fill(ctx, P.f, x, y + 15, 16, 1), fill(ctx, P.e, x, y + 14, 16, 1);
+  if (land(-1, 0)) sideLines(ctx, P.f, P.e, x, y, 'left');
+  if (land(1, 0)) sideLines(ctx, P.f, P.e, x, y, 'right');
+  if (land(0, 1)) {
+    fill(ctx, P.f, x, y + 15, 16, 1);
+    fill(ctx, P.e, x, y + 14, 16, 1);
+  }
 }
 
 function drawChasm(ctx: Ctx, x: number, y: number, tx: number, ty: number, at: Look): void {
@@ -153,8 +163,10 @@ function drawFlagstones(ctx: Ctx, x: number, y: number, tx: number, ty: number, 
   fill(ctx, line, x, y + 15, 16, 1);
   fill(ctx, line, x + 15, y, 1, 16);
   const h = hash2(tx, ty);
-  if (h < 0.25) fill(ctx, line, x, y + 7, 16, 1), fill(ctx, line, x + 7, y, 1, 7);
-  else if (h < 0.4) for (let i = 0; i < 5; i++) fill(ctx, line, x + 4 + i, y + 5 + ((i * 3) % 4), 1, 2);
+  if (h < 0.25) {
+    fill(ctx, line, x, y + 7, 16, 1);
+    fill(ctx, line, x + 7, y, 1, 7);
+  } else if (h < 0.4) for (let i = 0; i < 5; i++) fill(ctx, line, x + 4 + i, y + 5 + ((i * 3) % 4), 1, 2);
   if (h > 0.7) fill(ctx, light, x + 1, y, 5, 1);
 }
 
@@ -174,11 +186,23 @@ function drawWall(ctx: Ctx, x: number, y: number, tx: number, ty: number, at: Lo
     fill(ctx, P[0], x, y + 15, 16, 1);
   } else {
     fill(ctx, P[1], x, y, 16, 16);
-    if (hash2(tx, ty) < 0.4) fill(ctx, P[2], x + 4, y + 6, 5, 1), fill(ctx, P[2], x + 9, y + 10, 3, 1);
-    if (open(0, -1)) fill(ctx, P[0], x, y, 16, 1), fill(ctx, P[4], x, y + 1, 16, 1);
+    if (hash2(tx, ty) < 0.4) {
+      fill(ctx, P[2], x + 4, y + 6, 5, 1);
+      fill(ctx, P[2], x + 9, y + 10, 3, 1);
+    }
+    if (open(0, -1)) {
+      fill(ctx, P[0], x, y, 16, 1);
+      fill(ctx, P[4], x, y + 1, 16, 1);
+    }
   }
-  if (open(-1, 0)) fill(ctx, P[0], x, y, 1, 16), fill(ctx, P[4], x + 1, y, 1, 15);
-  if (open(1, 0)) fill(ctx, P[0], x + 15, y, 1, 16), fill(ctx, P[4], x + 14, y, 1, 15);
+  if (open(-1, 0)) sideLines(ctx, P[0], P[4], x, y, 'left');
+  if (open(1, 0)) sideLines(ctx, P[0], P[4], x, y, 'right');
+}
+
+/** An outer and an inner line down one side of a tile. */
+function sideLines(ctx: Ctx, outer: string, inner: string, x: number, y: number, side: 'left' | 'right'): void {
+  fill(ctx, outer, side === 'left' ? x : x + 15, y, 1, 16);
+  fill(ctx, inner, side === 'left' ? x + 1 : x + 14, y, 1, 16);
 }
 
 function fill(ctx: Ctx, colour: string, x: number, y: number, w: number, h: number): void {

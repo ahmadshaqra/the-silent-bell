@@ -31,5 +31,3 @@ export const PALETTE = {
   s: '#3b3178', // indigo
   t: '#6c61c2', // violet
 } as const;
-
-export type ColourKey = keyof typeof PALETTE;

@@ -1,5 +1,4 @@
 import { centerX, type Rect } from '../engine/collision';
-import type { Input } from '../engine/input';
 import { hash2 } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
@@ -14,15 +13,16 @@ import { drawPickup, placedPickups, updatePickups } from './pickups';
 import { createPlayer, drawPlayer, updatePlayer } from './player';
 import { updatePuzzles } from './puzzles';
 import { Room } from './room';
+import { BOSS_FLAG } from './save';
 import { drawShot, updateShots } from './shots';
 import { drawThing, isFlat } from './things';
-import type { Action, Progress, RoomDef, World } from './types';
+import type { Game, Progress, RoomDef, World } from './types';
 
 /** Starts play in a room, at its spawn point. */
-export function createWorld(def: RoomDef, progress: Progress, input: Input<Action>, sfx: World['sfx']): World {
+export function createWorld(def: RoomDef, progress: Progress, { input, sfx }: Pick<Game, 'input' | 'sfx'>): World {
   if (!def.spawn) throw new Error(`Room "${def.id}" has no spawn point`);
   const player = createPlayer(def.spawn.x, def.spawn.y);
-  return { input, sfx, progress, player, dialogue: null, shake: 0, freeze: 0, ...populate(def, progress) };
+  return { input, sfx, progress, player, dialogue: null, shake: 0, freeze: 0, won: false, ...populate(def, progress) };
 }
 
 /** Swaps in a new room. The caller places the player. */
@@ -34,7 +34,7 @@ export function enterRoom(w: World, def: RoomDef): void {
 function populate(def: RoomDef, progress: Progress) {
   return {
     room: new Room(def, progress.flags),
-    enemies: def.enemies.map((e) => createEnemy(e.kind, e.tx, e.ty)),
+    enemies: def.enemies.filter((e) => e.kind !== 'boss' || !progress.flags.has(BOSS_FLAG)).map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
     pickups: placedPickups(def, progress.flags),
     boomerang: null,
@@ -51,12 +51,16 @@ export function updateWorld(w: World): void {
     return;
   }
   w.time++;
+  w.progress.frames++;
   updatePlayer(w);
-  updatePuzzles(w);
-  updateEnemies(w);
-  updateShots(w);
-  updateBoomerang(w);
-  updatePickups(w);
+  // Once the player falls, the room holds its breath.
+  if (w.player.state !== 'dead') {
+    updatePuzzles(w);
+    updateEnemies(w);
+    updateShots(w);
+    updateBoomerang(w);
+    updatePickups(w);
+  }
   updateParticles(w);
 }
 
@@ -69,10 +73,13 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   drawRipples(ctx, w);
   for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
 
-  const shade = sprite(room.def.theme === 'crypt' ? 'shadowCrypt' : 'shadowField');
-  const shadow = (r: Rect) => drawSprite(ctx, shade, centerX(r) - shade.w / 2, r.y + r.h - 2);
-  for (const e of w.enemies) shadow(e);
-  if (withPlayer) shadow(player);
+  const shade = room.def.theme === 'crypt' ? 'shadowCrypt' : 'shadowField';
+  const shadow = (r: Rect, name = shade) => {
+    const img = sprite(name);
+    drawSprite(ctx, img, centerX(r) - img.w / 2, r.y + r.h - img.h / 2);
+  };
+  for (const e of w.enemies) shadow(e, e.kind === 'boss' ? 'shadowLarge' : shade);
+  if (withPlayer && player.state !== 'dead') shadow(player);
 
   // Whatever stands lower on the screen is nearer, so it is drawn later.
   const upright = [

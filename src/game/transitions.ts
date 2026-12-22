@@ -92,12 +92,15 @@ export function takePortal(w: World, to: string): Transition {
 }
 
 /** Where the player steps out: beside the portal that leads back to where they came from. */
-export function arrival(room: RoomDef, from: string): { tx: number; ty: number; facing: Dir } {
+function arrival(room: RoomDef, from: string): { tx: number; ty: number; facing: Dir } {
   const portal = room.things.find((t) => t.kind === 'portal' && t.text === from);
   if (!portal) throw new Error(`Room "${room.id}" has no portal back to "${from}"`);
   const below = leadsDown(portal);
   return { tx: portal.tx, ty: portal.ty + (below ? 1 : -1), facing: below ? 'down' : 'up' };
 }
+
+/** Opens an iris on the player, for starting play from another scene. */
+export const irisIn = (w: World) => iris(w, () => {}, T.iris);
 
 /** Iris out, run `midway` in the dark, iris in. Starting at `T.iris` skips straight to iris in. */
 export function iris(w: World, midway: () => void, frame = 0): Transition {

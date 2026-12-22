@@ -19,6 +19,9 @@ export const PLAYER = {
   throwFrames: 9,
   /** Frames of leaning on a block before it moves. */
   pushDelay: 14,
+  /** On death: a quarter turn this often, then gone. */
+  spinEvery: 6,
+  vanishAt: 52,
   interactReach: 9,
   /** Presses this recent still count, so an early tap is never lost. */
   inputBuffer: 8,
@@ -46,8 +49,17 @@ export const FEEL = {
   shakeLight: 5,
   shakeHeavy: 14,
   shakeSize: 2,
+  /** How long a target flashes when hit. */
+  flashFrames: 5,
+  /** Share of knockback speed kept each frame. */
+  knockFriction: 0.85,
   /** Enemies hold still this long after the player enters a room. */
   roomGrace: 35,
+  bossFreeze: 16,
+  /** From the final hit to the game over screen. */
+  deathFrames: 90,
+  /** How long a new area's name stays on screen. */
+  bannerFrames: 110,
 } as const;
 
 /** Body size, health and touch damage for each enemy. */
@@ -55,7 +67,11 @@ export const ENEMY_STATS = {
   wanderer: { w: 12, h: 11, hp: 2, touch: 1 },
   charger: { w: 13, h: 11, hp: 3, touch: 2 },
   shooter: { w: 11, h: 11, hp: 2, touch: 1 },
+  boss: { w: 28, h: 24, hp: 18, touch: 1 },
 } as const;
+
+/** Pause after being hit or stunned before an enemy acts again. */
+export const ENEMY_RECOVER = 20;
 
 export const WANDERER = { speed: 0.55, walkFrames: [30, 80], restFrames: [15, 45] } as const;
 
@@ -76,13 +92,61 @@ export const SHOOTER = {
   speed: 0.6,
   tooClose: 58,
   tooFar: 100,
+  /** Circling speed, as a share of full speed. */
+  circle: 0.7,
   reload: [70, 120],
   windup: 30,
   shotSpeed: 1.7,
   shotDamage: 1,
 } as const;
 
-export const PICKUP = { heartHeals: 2, coinValue: 1, life: 480, blink: 120, settle: 12 } as const;
+/** Values in pairs are for phase 1 and phase 2. */
+export const BOSS = {
+  phase2Hp: 10,
+  /** It wakes, and the door shuts, once the player is this far in. */
+  wakeX: 34,
+  shriek: 75,
+  hover: [85, 55],
+  hoverSpeed: [0.7, 1],
+  hoverRange: 64,
+  /** Speed when backing away, as a share of full speed, and the rhythm of its side-to-side sway. */
+  backOff: 0.6,
+  swayFrames: 18,
+  /** Swoop: telegraph, launch, and how many in a row. */
+  windup: [48, 36],
+  rewindup: 26,
+  aimLock: 14,
+  rushSpeed: [3.2, 3.7],
+  rushFrames: 90,
+  /** Walls are ignored for this long after launch, in case it starts beside one. */
+  launchFrames: 8,
+  rushes: [1, 2],
+  rushDamage: 2,
+  dazed: [110, 95],
+  /** Eye attack: total time open, and the time left at each volley. */
+  gaze: 125,
+  volleys: [[65], [70, 45]],
+  fanShots: 5,
+  fanGap: 0.32,
+  ringShots: 12,
+  shotSpeed: 1.5,
+  shotDamage: 1,
+  dying: 130,
+} as const;
+
+export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter: 120 } as const;
+
+export const PICKUP = {
+  heartHeals: 2,
+  coinValue: 1,
+  life: 480,
+  blink: 120,
+  /** Frames before a fresh drop can be collected, so you see it pop out. */
+  settle: 12,
+  hop: 1.8,
+  gravity: 0.18,
+  voiceFall: 0.6,
+} as const;
 
 /** Chance of each drop; whatever is left over drops nothing. */
 export const DROPS = {
