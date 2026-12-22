@@ -1,18 +1,84 @@
+; The overworld: 2x2 screens. See the README for the format and src/data/legend.ts for the characters.
+
 room meadow
   area overworld 0 0
   theme field
   title Thistle Meadow
+  1 npc odda
+  2 sign East: Mumblewood.|South: Glasswater Lake.
 map
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
-TT.:..AA......TT
-TT....AA..o.r.TT
-T..w.......w..TT
-T.....,,,,,,,,,,
-T..@..,,,,,,,,,,
-T.:...,,..c...TT
-TT....,,..~~~~TT
-TT.o..,,..~~~~TT
-TT....,,:.~~~~TT
+TT.:..AA..""""TT
+TT....AA...:""TT
+T".....1....."TT
+T""...,,,,,,,,,,
+T"..@.,,,,,,,,,,
+TT.:..,,.2....TT
+TT....,,....w.TT
+TT.""",,..:...TT
+TT.""",,......TT
 TTTT..,,..TTTTTT
 TTTT..,,..TTTTTT
+
+room forest
+  area overworld 1 0
+  theme field
+  title Mumblewood
+  1 chest coins 10
+  2 sign Rambeetles charge at whatever crosses their path.|Step aside and let them meet a tree.
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT.."TT""..""1TT
+TT..:TT"....".TT
+T"....2.......TT
+,,,,,,,,..c...TT
+,,,,,,,,,,,...TT
+TT....,,,,,,."TT
+TT.."TT..,,,..TT
+TT"w.TT..,,,.:TT
+TT"".."...,,..TT
+TTTT""TT..,,..TT
+TTTT""TT..,,..TT
+
+room lakeside
+  area overworld 0 1
+  theme field
+  title Glasswater Lake
+  1 sign Wicklings keep their distance and spit sparks.|A quick sword can swat a spark aside.
+map
+TTTT..,,..TTTTTT
+TTTT..,,..TTTTTT
+TT.:1.,,....""TT
+TT~~~~==~~~~""TT
+T~~~~~==~~~~~.TT
+T~~~~~==~~~~~.TT
+TT~~~~==~~~~..,,
+TT~~~~==~~~..,,,
+TT""..,,.r..,,TT
+TT"...,,,,,,,,TT
+TT..w.,,,,,,,:TT
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room ruins
+  area overworld 1 1
+  theme field
+  title The Old Ruins
+; portal added in the next milestone
+  2 sign The Undercroft.|Hush now. Something is listening.
+map
+TTTT""TT..,,..TT
+TTTT""TT..,,..TT
+TT....:...,,..TT
+TT#######.,,."TT
+TT#######.,,..TT
+TT#######2,,o.TT
+,,..___...,,..TT
+,,,,,,,,,,,,..TT
+TTo...___...o.TT
+TT.w.o...o.r""TT
+TT""......:.""TT
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT

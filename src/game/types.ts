@@ -3,6 +3,7 @@ import type { Input } from '../engine/input';
 import type { Vec } from '../engine/math';
 import type { SoundName } from '../data/sounds';
 import type { Vitals } from './combat';
+import type { Dialogue } from './dialogue';
 import type { Room } from './room';
 
 export const COLS = 16;
@@ -54,7 +55,7 @@ export interface RoomDef {
   spawn?: Vec;
 }
 
-export type PlayerState = 'walk' | 'swing' | 'hurt' | 'dead';
+export type PlayerState = 'walk' | 'swing' | 'hurt' | 'hold' | 'dead';
 
 export interface Player extends Rect, Vitals {
   state: PlayerState;
@@ -65,6 +66,8 @@ export interface Player extends Rect, Vitals {
   knock: Vec;
   /** Whatever the current swing has already hit, so one swing hits each target once. */
   struck: Set<object>;
+  /** Sprite held overhead in the 'hold' state. */
+  holding: string;
 }
 
 export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed';
@@ -113,6 +116,9 @@ export interface Particle {
 export interface Progress {
   keys: number;
   coins: number;
+  hasBoomerang: boolean;
+  /** Ids of everything permanently opened, unlocked or solved. */
+  flags: Set<string>;
 }
 
 /** Everything in play. Game systems are functions that take the world and change it. */
@@ -126,6 +132,8 @@ export interface World {
   shots: Shot[];
   pickups: Pickup[];
   particles: Particle[];
+  /** The world stands still while this is open. */
+  dialogue: Dialogue | null;
   /** Frames since the player entered this room. */
   time: number;
   /** Frames of hit-pause left. */

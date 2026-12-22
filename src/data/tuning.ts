@@ -87,4 +87,16 @@ export const PICKUP = { heartHeals: 2, coinValue: 1, life: 480, blink: 120, sett
 /** Chance of each drop; whatever is left over drops nothing. */
 export const DROPS = {
   enemy: { heart: 0.3, coin: 0.4 },
+  grass: { heart: 0.08, coin: 0.14 },
+  pot: { heart: 0.3, coin: 0.3 },
+} as const;
+
+export const DIALOGUE = { lettersPerFrame: 0.8 } as const;
+
+export const TRANSITION = {
+  slideX: 34,
+  slideY: 28,
+  iris: 26,
+  /** How far inside the next screen the player lands. */
+  inset: 2,
 } as const;

@@ -37,6 +37,29 @@ export const SOUNDS = {
     { wave: 'square', from: 1900, to: 1500, len: 0.05, vol: 0.06 },
     { wave: 'triangle', from: 2600, to: 2300, len: 0.12, vol: 0.08 },
   ],
+  cut: [{ wave: 'noise', from: 5200, to: 2200, len: 0.08, vol: 0.12 }],
+  smash: [
+    { wave: 'noise', from: 2600, to: 500, len: 0.18, vol: 0.22 },
+    { wave: 'triangle', from: 300, to: 90, len: 0.1, vol: 0.12 },
+  ],
+  blip: [{ wave: 'square', from: 520, len: 0.025, vol: 0.025 }],
+  select: [{ wave: 'square', from: 660, to: 880, len: 0.07, vol: 0.05 }],
+  chest: [
+    { wave: 'triangle', from: 180, to: 320, len: 0.18, vol: 0.16 },
+    { wave: 'noise', from: 700, to: 1400, len: 0.14, vol: 0.08 },
+  ],
+  unlock: [
+    { wave: 'square', from: 320, len: 0.05, vol: 0.08 },
+    { wave: 'square', from: 200, at: 0.09, len: 0.09, vol: 0.08 },
+    { wave: 'noise', from: 400, to: 200, at: 0.12, len: 0.2, vol: 0.14 },
+  ],
+  fanfare: [
+    { wave: 'square', from: 523, at: 0.1, len: 0.12, vol: 0.06 },
+    { wave: 'square', from: 659, at: 0.22, len: 0.12, vol: 0.06 },
+    { wave: 'square', from: 784, at: 0.34, len: 0.12, vol: 0.06 },
+    { wave: 'square', from: 1047, at: 0.46, len: 0.45, vol: 0.06 },
+    { wave: 'triangle', from: 262, at: 0.46, len: 0.5, vol: 0.14 },
+  ],
 } as const satisfies Record<string, Sound>;
 
 export type SoundName = keyof typeof SOUNDS;

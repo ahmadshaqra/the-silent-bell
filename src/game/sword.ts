@@ -4,6 +4,7 @@ import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { SWORD as T } from '../data/tuning';
 import { hurtEnemy } from './enemies';
+import { strikeThing } from './interact';
 import { popShot } from './shots';
 import type { Dir, Player, World } from './types';
 
@@ -41,6 +42,11 @@ export function updateSwing(w: World): void {
     if (!hits(e)) continue;
     p.struck.add(e);
     hurtEnemy(w, e, T.damage);
+  }
+  // Grass and pots are generous targets: clipping any part of the tile will do.
+  for (const t of w.room.things.filter(hits)) {
+    p.struck.add(t);
+    strikeThing(w, t);
   }
   w.shots = w.shots.filter((s) => {
     if (!hits(s)) return true;

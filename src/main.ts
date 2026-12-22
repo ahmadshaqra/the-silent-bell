@@ -25,18 +25,19 @@ const synth = new Synth();
 addEventListener('keydown', () => synth.unlock());
 const scene = createPlay(input, synth);
 
-startLoop(
-  () => {
-    if (input.pressed('mute')) synth.toggleMute();
-    scene.update();
-    input.endFrame();
-  },
-  () => {
-    ctx.fillStyle = PALETTE[0];
-    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    scene.draw(ctx);
-  },
-);
+function update(): void {
+  if (input.pressed('mute')) synth.toggleMute();
+  scene.update();
+  input.endFrame();
+}
 
-// Lets the playtest script read game state. Stripped from production builds.
-if (import.meta.env.DEV) Object.assign(window, { game: scene });
+function render(): void {
+  ctx.fillStyle = PALETTE[0];
+  ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  scene.draw(ctx);
+}
+
+startLoop(update, render);
+
+// Lets a playtest script read state and step frames. Stripped from production builds.
+if (import.meta.env.DEV) Object.assign(window, { game: scene, update, render });

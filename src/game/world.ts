@@ -1,33 +1,37 @@
+import { centerX, type Rect } from '../engine/collision';
 import type { Input } from '../engine/input';
+import { hash2 } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
+import { drawSprite } from '../engine/sprites';
 import { FEEL } from '../data/tuning';
-import type { SoundName } from '../data/sounds';
+import { sprite } from './assets';
+import { drawDialogue, updateDialogue } from './dialogue';
 import { createEnemy, drawEnemy, updateEnemies } from './enemies';
-import { findRoom } from './maps';
+import { usableThing } from './interact';
 import { drawParticles, updateParticles } from './particles';
 import { drawPickup, updatePickups } from './pickups';
 import { createPlayer, drawPlayer, updatePlayer } from './player';
 import { Room } from './room';
 import { drawShot, updateShots } from './shots';
-import type { Action, Progress, World } from './types';
+import { drawThing, isFlat } from './things';
+import type { Action, Progress, RoomDef, World } from './types';
 
 /** Starts play in a room, at its spawn point. */
-export function createWorld(
-  roomId: string,
-  progress: Progress,
-  input: Input<Action>,
-  sfx: (name: SoundName) => void,
-): World {
-  const def = findRoom(roomId);
-  if (!def.spawn) throw new Error(`Room "${roomId}" has no spawn point`);
-  return { input, sfx, progress, player: createPlayer(def.spawn.x, def.spawn.y), shake: 0, freeze: 0, ...populate(roomId) };
+export function createWorld(def: RoomDef, progress: Progress, input: Input<Action>, sfx: World['sfx']): World {
+  if (!def.spawn) throw new Error(`Room "${def.id}" has no spawn point`);
+  const player = createPlayer(def.spawn.x, def.spawn.y);
+  return { input, sfx, progress, player, dialogue: null, shake: 0, freeze: 0, ...populate(def, progress) };
+}
+
+/** Swaps in a new room. The caller places the player. */
+export function enterRoom(w: World, def: RoomDef): void {
+  Object.assign(w, populate(def, w.progress));
 }
 
 /** Fresh contents for a room. Everything here is thrown away when the player leaves. */
-function populate(roomId: string): Pick<World, 'room' | 'enemies' | 'shots' | 'pickups' | 'particles' | 'time'> {
-  const def = findRoom(roomId);
+function populate(def: RoomDef, progress: Progress) {
   return {
-    room: new Room(def),
+    room: new Room(def, progress.flags),
     enemies: def.enemies.map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
     pickups: [],
@@ -37,6 +41,7 @@ function populate(roomId: string): Pick<World, 'room' | 'enemies' | 'shots' | 'p
 }
 
 export function updateWorld(w: World): void {
+  if (w.dialogue) return updateDialogue(w, w.dialogue);
   if (w.shake > 0) w.shake--;
   if (w.freeze > 0) {
     w.freeze--;
@@ -51,20 +56,43 @@ export function updateWorld(w: World): void {
 }
 
 /** Draws the playfield with the room's top-left corner at the origin. */
-export function drawWorld(ctx: Ctx, w: World): void {
+export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
+  const { room, player } = w;
   ctx.save();
   if (w.shake > 0) ctx.translate(shakeOffset(w.shake), shakeOffset(w.shake + 2));
-  ctx.drawImage(w.room.background, 0, 0);
+  ctx.drawImage(room.background, 0, 0);
+  drawRipples(ctx, w);
+  for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
+
+  const shade = sprite(room.def.theme === 'crypt' ? 'shadowCrypt' : 'shadowField');
+  const shadow = (r: Rect) => drawSprite(ctx, shade, centerX(r) - shade.w / 2, r.y + r.h - 2);
+  for (const e of w.enemies) shadow(e);
+  if (withPlayer) shadow(player);
+
   // Whatever stands lower on the screen is nearer, so it is drawn later.
   const upright = [
+    ...room.things.filter((t) => !isFlat(t)).map((t) => ({ y: t.y + t.h - 4, draw: () => drawThing(ctx, t, w.time) })),
     ...w.pickups.map((p) => ({ y: p.y + p.h, draw: () => drawPickup(ctx, p) })),
     ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w.time) })),
-    { y: w.player.y + w.player.h, draw: () => drawPlayer(ctx, w.player) },
-  ].sort((a, b) => a.y - b.y);
+  ];
+  if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player) });
+  upright.sort((a, b) => a.y - b.y);
   for (const { draw } of upright) draw();
+
   for (const s of w.shots) drawShot(ctx, s, w.time);
   drawParticles(ctx, w);
+  const target = withPlayer && !w.dialogue && usableThing(w);
+  if (target) drawSprite(ctx, sprite('prompt'), centerX(target) - 5.5, Math.min(target.y, player.y - 6) - 13);
+  if (w.dialogue) drawDialogue(ctx, w, w.dialogue);
   ctx.restore();
+}
+
+function drawRipples(ctx: Ctx, { room, time }: World): void {
+  for (const { x, y } of room.water) {
+    // Each tile runs on its own offset so the water doesn't blink in unison.
+    const phase = (time + hash2(x, y) * 400) % 200;
+    if (phase < 90) drawSprite(ctx, sprite(phase < 45 ? 'ripple0' : 'ripple1'), x + 2, y + 6);
+  }
 }
 
 function shakeOffset(frame: number): number {

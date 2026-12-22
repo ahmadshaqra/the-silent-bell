@@ -5,6 +5,7 @@ import { drawSprite } from '../engine/sprites';
 import { FEEL, PLAYER as T, SWORD } from '../data/tuning';
 import { sprite } from './assets';
 import { knockback, takeHit, tickInvuln } from './combat';
+import { usableThing, useThing } from './interact';
 import { burst } from './particles';
 import type { Room } from './room';
 import { drawSword, SWING_FRAMES, updateSwing } from './sword';
@@ -25,6 +26,7 @@ export function createPlayer(tx: number, ty: number): Player {
     invuln: 0,
     knock: { x: 0, y: 0 },
     struck: new Set(),
+    holding: '',
   };
 }
 
@@ -44,6 +46,8 @@ export function updatePlayer(w: World): void {
 const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
   walk(w, p) {
     if (w.input.consume('sword', T.inputBuffer)) return startSwing(w, p);
+    const target = usableThing(w);
+    if (target && w.input.consume('interact', T.inputBuffer)) return useThing(w, target);
     walk(w, p, T.speed, true);
   },
   swing(w, p) {
@@ -57,6 +61,7 @@ const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
     p.knock.y *= 0.85;
     if (p.timer >= T.hurtFrames) setState(p, 'walk');
   },
+  hold() {},
   dead() {},
 };
 
@@ -125,6 +130,12 @@ const WALK_CYCLE = [1, 0, 2, 0];
 const FACING_ART: Record<Dir, string> = { up: 'heroUp', down: 'heroDown', left: 'heroRight', right: 'heroRight' };
 
 export function drawPlayer(ctx: Ctx, p: Player): void {
+  if (p.state === 'hold') {
+    const item = sprite(p.holding);
+    drawSprite(ctx, sprite('heroHold'), centerX(p) - 8, p.y + p.h - 15);
+    drawSprite(ctx, item, centerX(p) - item.w / 2, p.y + p.h - 17 - item.h);
+    return;
+  }
   if (p.invuln > 0 && p.state !== 'dead' && (p.invuln >> 2) & 1) return;
   const swinging = p.state === 'swing';
   const step = swinging ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
