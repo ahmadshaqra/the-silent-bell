@@ -1,12 +1,14 @@
-import { overlaps } from '../engine/collision';
+import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { NOTE_LINES } from '../data/script';
-import { DROPS, PICKUP as T } from '../data/tuning';
+import { DROPS, LODESTONE, PICKUP as T } from '../data/tuning';
 import { sprite } from './assets';
 import { heal } from './combat';
+import { say } from './dialogue';
 import { giveLoot, showOff } from './interact';
-import { gainLoot } from './items';
+import { ECHOES, echoesFound, gainLoot } from './items';
+import { burst } from './particles';
 import { beatenFlag, noteFlag } from './save';
 import type { Pickup, World } from './state';
 import { isBoss, type RoomDef } from './types';
@@ -30,12 +32,14 @@ export function placedPickups(def: RoomDef, flags: ReadonlySet<string>): Pickup[
   const placed = (kind: Pickup['kind'], flag: string, tx: number, ty: number): Pickup => ({
     kind, flag, x: tx * 16 + 4, y: ty * 16 + 2, w: 8, h: 12, z: 0, vz: 0, age: 0,
   });
-  const keys = def.things.filter((t) => t.kind === 'key').map((t) => placed('key', `${def.id}:key:${t.tx},${t.ty}`, t.tx, t.ty));
+  const loose = def.things.flatMap(({ kind, tx, ty }) =>
+    kind === 'key' || kind === 'echo' ? [placed(kind, `${def.id}:${kind}:${tx},${ty}`, tx, ty)] : [],
+  );
   // If the player beat a boss but left without its note, it is still there waiting.
   const notes = def.enemies.flatMap((e) =>
     isBoss(e.kind) && flags.has(beatenFlag(e.kind)) ? [placed('note', noteFlag(e.kind), e.tx, e.ty)] : [],
   );
-  return [...keys, ...notes].filter((p) => !flags.has(p.flag!));
+  return [...loose, ...notes].filter((p) => !flags.has(p.flag!));
 }
 
 /** A beaten boss's note floats down to the middle of the room. */
@@ -50,6 +54,7 @@ export function updatePickups(w: World): void {
     p.z = Math.max(0, p.z + p.vz);
     p.vz = p.z > 0 ? p.vz - T.gravity : 0;
     if (p.kind === 'note') p.vz = Math.max(p.vz, -T.noteFall);
+    if (p.age > T.settle && !p.flag && w.progress.owned.has('lodestone')) drawIn(p, w.player);
     if (p.age > T.settle && overlaps(p, w.player)) {
       collect(w, p);
       return false;
@@ -58,13 +63,29 @@ export function updatePickups(w: World): void {
   });
 }
 
+/** The lodestone tugs loose coins and hearts towards the player. */
+function drawIn(p: Pickup, player: Rect): void {
+  const [dx, dy] = [centerX(player) - centerX(p), centerY(player) - centerY(p)];
+  const dist = Math.hypot(dx, dy);
+  if (dist > LODESTONE.range || dist < 1) return;
+  p.x += (dx / dist) * Math.min(dist, LODESTONE.speed);
+  p.y += (dy / dist) * Math.min(dist, LODESTONE.speed);
+}
+
 function collect(w: World, p: Pickup): void {
   if (p.flag) w.progress.flags.add(p.flag);
   if (p.kind === 'note') return takeNote(w);
+  if (p.kind === 'echo') return catchEcho(w);
   if (p.kind === 'key') return giveLoot(w, { item: 'key', amount: 1 });
   if (p.kind === 'heart') heal(w.player, T.heartHeals);
   else w.progress.coins += p.kind === 'silver' ? T.silverValue : T.coinValue;
   w.sfx(p.kind === 'heart' ? 'heart' : 'coin');
+}
+
+function catchEcho(w: World): void {
+  w.sfx('echo');
+  burst(w, 'spark', centerX(w.player), centerY(w.player));
+  say(w, `You caught an echo of the bell! That makes ${echoesFound(w.progress)} of ${ECHOES}.`);
 }
 
 /** A note makes the player hardier, and is the cue to head home. */
@@ -76,10 +97,13 @@ function takeNote(w: World): void {
 }
 
 const SPIN = [0, 1, 2, 1];
+/** Pickups that hang in the air, turning. */
+const FLOATS: readonly Pickup['kind'][] = ['echo'];
 
 export function drawPickup(ctx: Ctx, p: Pickup): void {
   if (!p.flag && p.age > T.life - T.blink && (p.age >> 2) & 1) return;
   const spin = SPIN[(p.age >> 3) & 3];
   const img = sprite(p.kind === 'heart' ? 'heart2' : p.kind === 'coin' || p.kind === 'silver' ? p.kind + spin : p.kind);
-  drawSprite(ctx, img, p.x + (p.w - img.w) / 2, p.y + p.h - img.h - p.z);
+  const lift = FLOATS.includes(p.kind) ? 3 + Math.round(Math.sin(p.age / 14) * 2) : p.z;
+  drawSprite(ctx, img, p.x + (p.w - img.w) / 2, p.y + p.h - img.h - lift);
 }

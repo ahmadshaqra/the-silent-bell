@@ -2,29 +2,39 @@ import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import { lerp } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
-import { SWORD as T } from '../data/tuning';
+import { BEAM, LUNGE, SPIN, SWORD as T } from '../data/tuning';
 import { affectThing } from './effects';
 import { hitEnemy } from './enemies';
-import { popShot } from './shots';
-import type { Player, World } from './state';
-import type { Dir } from './types';
+import { fireShot, popShot } from './shots';
+import type { Player, Progress, World } from './state';
+import { DIRS, type Blade, type Dir } from './types';
 
 export const SWING_FRAMES = T.windup + T.active + T.recover;
 const BASE_ANGLE: Record<Dir, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const HILT = 7;
 
-function bladeAngle(facing: Dir, frame: number): number {
-  const t = Math.min(1, Math.max(0, (frame - T.windup) / (T.active - 1)));
-  const eased = 1 - (1 - t) ** 2;
+/** From plainest to finest, with the colours of the metal: body, shine and trail. */
+export const BLADES: readonly Blade[] = ['edge', 'temper', 'song', 'dawn'];
+const METAL = [[P[4], P[5], P.e], [P.d, P.e, P.e], [P.m, P.o, P.m], [P.r, P[5], P.r], [P.n, P[5], P.o]] as const;
+
+export const swordLevel = (p: Progress): number => BLADES.filter((blade) => p.owned.has(blade)).length;
+
+function bladeAngle(p: Player, frame = p.timer): number {
+  const base = BASE_ANGLE[p.facing];
   // Mirrored for left, so the swing matches the flipped sprite.
-  const side = facing === 'left' ? -1 : 1;
-  return BASE_ANGLE[facing] + side * lerp(T.arcFrom, T.arcTo, eased);
+  const side = p.facing === 'left' ? -1 : 1;
+  if (p.state === 'lunge') return base;
+  if (p.state === 'spin') return base + side * SPIN.sweep * (frame / SPIN.frames);
+  if (p.state === 'walk') return base + side * T.arcTo; // held ready while charging
+  const t = Math.min(1, Math.max(0, (frame - T.windup) / (T.active - 1)));
+  return base + side * lerp(T.arcFrom, T.arcTo, 1 - (1 - t) ** 2);
 }
 
 /** Hit boxes strung along the blade. Close enough together that nothing slips between them. */
 function bladeBoxes(p: Player): Rect[] {
-  const angle = bladeAngle(p.facing, p.timer);
-  return [HILT + 1, HILT + 6, T.reach - 3].map((r) => ({
+  const angle = bladeAngle(p);
+  const reach = p.state === 'lunge' ? LUNGE.reach : T.reach;
+  return [HILT + 1, HILT + 6, reach - 3].map((r) => ({
     x: centerX(p) + Math.cos(angle) * r - 5,
     y: centerY(p) - 2 + Math.sin(angle) * r - 5,
     w: 10,
@@ -32,14 +42,22 @@ function bladeBoxes(p: Player): Rect[] {
   }));
 }
 
-/** Runs once per frame while the player is swinging. */
+function strength(p: Player, progress: Progress): number {
+  const base = T.damage[swordLevel(progress)];
+  return p.state === 'spin' ? base * SPIN.power : p.state === 'lunge' ? base + LUNGE.bonus : base;
+}
+
+/** Runs once per frame while the blade is moving. */
 export function updateSwing(w: World): void {
   const p = w.player;
-  if (p.timer < T.windup || p.timer >= T.windup + T.active) return;
+  if (p.state === 'swing') {
+    if (p.timer === T.windup) throwRing(w);
+    if (p.timer < T.windup || p.timer >= T.windup + T.active) return;
+  }
   const boxes = bladeBoxes(p);
   const hits = (target: Rect) => !p.struck.has(target) && boxes.some((b) => overlaps(b, target));
 
-  const damage = w.progress.owned.has('edge') ? T.keenDamage : T.damage;
+  const damage = strength(p, w.progress);
   for (const e of w.enemies) {
     if (!hits(e)) continue;
     p.struck.add(e);
@@ -57,7 +75,19 @@ export function updateSwing(w: World): void {
   });
 }
 
-export function drawSword(ctx: Ctx, p: Player): void {
+/** The singing blade throws a ring at full health. The dawn blade always does. */
+function throwRing(w: World): void {
+  const { player: p, progress } = w;
+  const sings = progress.owned.has('dawn') || (progress.owned.has('song') && p.hp === p.maxHp);
+  if (!sings || w.shots.some((s) => s.art === 'beam')) return;
+  const { x, y } = DIRS[p.facing];
+  const damage = Math.ceil(T.damage[swordLevel(progress)] * BEAM.share);
+  fireShot(w, centerX(p) + x * 12, centerY(p) - 2 + y * 12, { x, y }, { speed: BEAM.speed, damage, art: 'beam', life: BEAM.life, friendly: true });
+  w.sfx('beam');
+}
+
+export function drawSword(ctx: Ctx, p: Player, level: number): void {
+  const [body, shine, trail] = METAL[level];
   const cx = centerX(p);
   const cy = centerY(p) - 2;
   const plot = (angle: number, from: number, to: number, size: number, colour: string) => {
@@ -66,18 +96,23 @@ export function drawSword(ctx: Ctx, p: Player): void {
       ctx.fillRect(Math.round(cx + Math.cos(angle) * r - size / 2), Math.round(cy + Math.sin(angle) * r - size / 2), size, size);
     }
   };
-  const recovering = p.timer >= T.windup + T.active;
-  if (!recovering) {
+  const reach = p.state === 'lunge' ? LUNGE.reach : p.state === 'walk' ? T.reach - 5 : T.reach;
+  const spinning = p.state === 'spin';
+  if (spinning || (p.state === 'swing' && p.timer < T.windup + T.active)) {
     // The trail follows the tip and thins out behind the blade.
-    for (let i = 8; i > 0; i--) {
-      const angle = bladeAngle(p.facing, p.timer - i * 0.35);
-      plot(angle, T.reach - 7 + i * 0.6, T.reach, i > 4 ? 1 : 2, i > 4 ? P.d : P.e);
+    const length = spinning ? 16 : 8;
+    for (let i = length; i > 0; i--) {
+      const angle = bladeAngle(p, p.timer - i * 0.35);
+      const thin = i > length / 2;
+      plot(angle, reach - 7 + (i * 4.8) / length, reach, thin ? 1 : 2, thin ? P.d : trail);
     }
   }
-  const angle = bladeAngle(p.facing, p.timer);
-  plot(angle, HILT - 2, T.reach, 4, P[0]);
+  const angle = bladeAngle(p);
+  plot(angle, HILT - 2, reach, 4, P[0]);
   plot(angle, HILT - 1, HILT, 2, P.g);
   plot(angle, HILT + 1, HILT + 2, 3, P.n);
-  plot(angle, HILT + 3, T.reach - 1, 2, P[4]);
-  plot(angle, HILT + 3, T.reach - 1, 1, P[5]);
+  plot(angle, HILT + 3, reach - 1, 2, body);
+  plot(angle, HILT + 3, reach - 1, 1, shine);
+  // A glint runs up the blade once a spin is ready.
+  if (p.charge >= SPIN.charge) plot(angle, HILT + 3 + ((p.charge >> 1) % (reach - HILT - 3)), HILT + 4 + ((p.charge >> 1) % (reach - HILT - 3)), 4, P[5]);
 }

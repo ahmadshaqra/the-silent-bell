@@ -40,6 +40,7 @@ export const THINGS: Readonly<Record<string, ThingKind>> = {
   b: 'bramble',
   I: 'ice',
   X: 'crack',
+  Q: 'boulder',
   B: 'block',
   s: 'plate',
   '*': 'chime',
@@ -50,6 +51,7 @@ export const THINGS: Readonly<Record<string, ThingKind>> = {
   S: 'shutter',
   P: 'post',
   k: 'key',
+  e: 'echo',
 };
 
 /** Map characters that place an enemy on plain ground. */

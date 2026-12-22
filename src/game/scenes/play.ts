@@ -16,6 +16,7 @@ import { createWorld, drawWorld, updateWorld } from '../world';
 import { createEnding } from './ending';
 import { createGameOver } from './gameOver';
 import { createHomecoming } from './homecoming';
+import { createJournal } from './journal';
 import { createSettings } from './settings';
 import { createTitle } from './title';
 
@@ -40,6 +41,7 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     game.sfx('select');
     pauseMenu = createPauseMenu(world, {
       resume: () => (pauseMenu = null),
+      journal: () => game.go(createJournal(game, progress, scene)),
       settings: () => game.go(createSettings(game, scene)),
       quit: () => {
         writeSave(progress);

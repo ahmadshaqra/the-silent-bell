@@ -4,9 +4,11 @@ import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
 import { HUSH_ART } from '../data/sprites/hush';
 import { ENEMY_ART } from '../data/sprites/enemies';
+import { GEAR_ART } from '../data/sprites/gear';
 import { GULP_ART } from '../data/sprites/gulp';
 import { HERO_ART } from '../data/sprites/hero';
 import { ITEM_ART } from '../data/sprites/items';
+import { KEEPSAKE_ART } from '../data/sprites/keepsakes';
 import { MARO_ART } from '../data/sprites/maro';
 import { MECHANISM_ART } from '../data/sprites/mechanisms';
 import { OBSTACLE_ART } from '../data/sprites/obstacles';
@@ -22,6 +24,8 @@ const ALL_ART: Record<string, Pixels> = {
   ...TERRAIN_ART,
   ...ENEMY_ART,
   ...ITEM_ART,
+  ...GEAR_ART,
+  ...KEEPSAKE_ART,
   ...THING_ART,
   ...MECHANISM_ART,
   ...OBSTACLE_ART,

@@ -12,7 +12,7 @@ import { castsShadow, createEnemy, drawEnemy, updateEnemies } from './enemies';
 import { drawHook, updateHook } from './grapple';
 import { drawHazard, updateHazards } from './hazards';
 import { usableThing } from './interact';
-import { cycleItem } from './items';
+import { cycleItem, usableItems } from './items';
 import { drawAir, drawDarkness } from './light';
 import { drawParticles, updateParticles } from './particles';
 import { drawPickup, placedPickups, updatePickups } from './pickups';
@@ -25,7 +25,7 @@ import { drawShot, updateShots } from './shots';
 import type { Game, Progress, World } from './state';
 import { drawThing } from './thingArt';
 import { isFlat } from './things';
-import { isBoss, type RoomDef } from './types';
+import { isBoss, SLOT_KEYS, type RoomDef } from './types';
 
 /** Set once a room has been visited, which puts it on the map. */
 export const seenFlag = (room: string) => `seen:${room}`;
@@ -74,6 +74,9 @@ export function updateWorld(w: World): void {
     cycleItem(w.progress);
     w.sfx('blip');
   }
+  SLOT_KEYS.forEach((slot, i) => {
+    if (w.input.consume(slot)) w.progress.equipped = usableItems(w.progress)[i] ?? w.progress.equipped;
+  });
   updatePlayer(w);
   // Once the player falls, the room holds its breath.
   if (w.player.state !== 'dead') {
@@ -112,7 +115,7 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
     ...w.caps.map((c) => ({ y: c.y + c.h, draw: () => drawCap(ctx, c) })),
     ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w.time) })),
   ];
-  if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player) });
+  if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player, w.progress) });
   upright.sort((a, b) => a.y - b.y);
   for (const { draw } of upright) draw();
 

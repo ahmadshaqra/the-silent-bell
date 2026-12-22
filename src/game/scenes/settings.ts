@@ -8,7 +8,7 @@ import type { Game, Scene } from '../state';
 
 const ACTION_NAMES = {
   up: 'Up', down: 'Down', left: 'Left', right: 'Right',
-  sword: 'Sword', item: 'Use item', swap: 'Next item', interact: 'Talk, open', mute: 'Mute',
+  sword: 'Sword', item: 'Use item', swap: 'Next item', roll: 'Roll', interact: 'Talk, open', mute: 'Mute',
 } as const;
 
 /** Drawn over whatever scene opened it, and returns there when closed. */
@@ -106,8 +106,8 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
     },
     draw(ctx) {
       drawBackdrop(ctx, behind, 'Keys');
-      drawMenu(ctx, menu, 132, 52, 66);
-      font.drawCentered(ctx, message || 'Arrows, Z, X, C and Enter always work', 128, 199, message ? P.n : P[4]);
+      drawMenu(ctx, menu, 132, 45, 66);
+      font.drawCentered(ctx, message || 'Arrows, Z, X, C, Space and Enter always work', 128, 199, message ? P.n : P[4]);
     },
   };
 }

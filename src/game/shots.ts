@@ -2,14 +2,20 @@ import { centerX, centerY, overlaps, touchesSolid } from '../engine/collision';
 import type { Vec } from '../engine/math';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
+import { DARTS } from '../data/tuning';
 import { sprite } from './assets';
 import { affectThing } from './effects';
 import { hitEnemy } from './enemies';
 import { burst } from './particles';
 import { hurtPlayer } from './player';
 import type { Shot, ShotArt, World } from './state';
+import { DIRS, type Weapon } from './types';
 
-const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10, splash: 6, shard: 5, toll: 6 };
+const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10, splash: 6, shard: 5, toll: 6, dart: 6, beam: 12 };
+/** What the player's own shots count as when they hit something. */
+const WEAPONS: Partial<Record<ShotArt, Weapon>> = { flame: 'flame', dart: 'dart', beam: 'sword' };
+/** Drawn pointing the way they fly. */
+const POINTED: readonly ShotArt[] = ['dart', 'beam'];
 
 interface ShotOptions {
   speed: number;
@@ -30,19 +36,40 @@ export function updateShots(w: World): void {
     s.x += s.vx;
     s.y += s.vy;
     if (--s.life <= 0) return false;
-    if (s.friendly) return burnOnward(w, s);
+    if (s.friendly) return flyOnward(w, s);
     if (touchesSolid(s, w.room.shotSolid)) return popShot(w, s);
+    if (overlaps(s, w.player) && isParried(w, s)) {
+      w.sfx('clink');
+      return popShot(w, s);
+    }
     if (overlaps(s, w.player) && hurtPlayer(w, s.damage, s)) return popShot(w, s);
     return true;
   });
 }
 
-/** The player's flame is used up by the first thing it burns. */
-function burnOnward(w: World, s: Shot): boolean {
+/** The buckler turns away whatever flies at the front of someone who isn't busy with something else. */
+function isParried({ player: p, progress }: World, s: Shot): boolean {
+  if (!progress.owned.has('buckler') || p.state !== 'walk' || p.charge > 0) return false;
+  const { x, y } = DIRS[p.facing];
+  return -(s.vx * x + s.vy * y) > Math.hypot(s.vx, s.vy) * 0.6;
+}
+
+/** The player's own shots are used up by the first thing they do something to. */
+function flyOnward(w: World, s: Shot): boolean {
+  const weapon = WEAPONS[s.art]!;
   for (const e of w.enemies) {
-    if (overlaps(s, e) && hitEnemy(w, e, { weapon: 'flame', damage: s.damage, from: w.player })) return false;
+    if (overlaps(s, e) && hitEnemy(w, e, { weapon, damage: s.damage, from: w.player })) return false;
   }
-  return !w.room.things.some((t) => overlaps(s, t) && affectThing(w, t, 'flame'));
+  if (w.room.things.some((t) => overlaps(s, t) && affectThing(w, t, weapon))) return false;
+  return s.art === 'flame' || !touchesSolid(s, w.room.shotSolid) || popShot(w, s);
+}
+
+export function throwDart(w: World): boolean {
+  const p = w.player;
+  const dir = DIRS[p.facing];
+  fireShot(w, centerX(p) + dir.x * 8, centerY(p) - 2 + dir.y * 8, dir, { speed: DARTS.speed, damage: DARTS.damage, art: 'dart', life: DARTS.life, friendly: true });
+  w.sfx('throw');
+  return true;
 }
 
 /** Returns false so it can end a filter callback. */
@@ -52,6 +79,7 @@ export function popShot(w: World, s: Shot): false {
 }
 
 export function drawShot(ctx: Ctx, s: Shot, time: number): void {
-  const img = sprite(s.art + ((time >> 2) & 1));
-  drawSprite(ctx, img, centerX(s) - img.w / 2, centerY(s) - img.h / 2);
+  const facing = Math.abs(s.vx) > Math.abs(s.vy) ? 'Side' : s.vy < 0 ? 'Up' : 'Down';
+  const img = sprite(s.art + (POINTED.includes(s.art) ? facing : (time >> 2) & 1));
+  drawSprite(ctx, img, centerX(s) - img.w / 2, centerY(s) - img.h / 2, { flip: POINTED.includes(s.art) && s.vx < 0 });
 }

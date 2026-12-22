@@ -2,6 +2,29 @@ import type { Sound } from '../engine/audio';
 
 export const SOUNDS = {
   swing: [{ wave: 'noise', from: 1800, to: 5200, len: 0.09, vol: 0.12 }],
+  roll: [{ wave: 'noise', from: 700, to: 1900, len: 0.16, vol: 0.13 }],
+  spin: [
+    { wave: 'noise', from: 1200, to: 5600, len: 0.16, vol: 0.16 },
+    { wave: 'noise', from: 1500, to: 6000, at: 0.14, len: 0.18, vol: 0.14 },
+  ],
+  lunge: [{ wave: 'noise', from: 900, to: 6200, len: 0.12, vol: 0.18 }],
+  charged: [
+    { wave: 'sine', from: 880, len: 0.08, vol: 0.1 },
+    { wave: 'sine', from: 1320, at: 0.07, len: 0.16, vol: 0.1 },
+  ],
+  beam: [
+    { wave: 'sine', from: 1047, to: 1568, len: 0.22, vol: 0.09 },
+    { wave: 'triangle', from: 523, to: 784, len: 0.18, vol: 0.06 },
+  ],
+  splash: [
+    { wave: 'noise', from: 1800, to: 400, len: 0.24, vol: 0.18 },
+    { wave: 'sine', from: 420, to: 140, len: 0.2, vol: 0.12 },
+  ],
+  echo: [
+    { wave: 'sine', from: 784, len: 0.5, vol: 0.12 },
+    { wave: 'sine', from: 988, at: 0.12, len: 0.5, vol: 0.1 },
+    { wave: 'sine', from: 1319, at: 0.24, len: 0.9, vol: 0.1 },
+  ],
   hit: [
     { wave: 'square', from: 240, to: 90, len: 0.09, vol: 0.1 },
     { wave: 'noise', from: 2400, to: 700, len: 0.07, vol: 0.16 },

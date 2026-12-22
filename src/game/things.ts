@@ -46,6 +46,7 @@ const TRAITS: Record<ThingKind, Traits> = {
   bramble: { solid: true, tall: true },
   ice: { solid: true, tall: true },
   crack: { solid: true, tall: true },
+  boulder: { solid: true, tall: true },
   block: { solid: true, tall: true },
   plate: { flat: true },
   chime: { solid: true, fixed: true },
@@ -56,6 +57,7 @@ const TRAITS: Record<ThingKind, Traits> = {
   shutter: { solid: true, tall: true },
   post: { solid: true, tall: true },
   key: {},
+  echo: {},
 };
 
 export function createThing(room: RoomDef, def: ThingDef, flags: ReadonlySet<string>): Thing {

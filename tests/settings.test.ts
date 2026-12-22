@@ -4,13 +4,13 @@ import { assignKey, defaultKeys, keyName, parseSettings } from '../src/game/sett
 describe('settings', () => {
   it('round-trips', () => {
     const settings = { ...parseSettings(null), music: 0, sound: 5, shake: false, fill: true };
-    assignKey(settings.keys, 'sword', 'Space');
+    assignKey(settings.keys, 'sword', 'KeyB');
     expect(parseSettings(JSON.stringify(settings))).toEqual(settings);
   });
 
   it('keeps what is valid and uses defaults for the rest', () => {
     const settings = parseSettings(JSON.stringify({ music: 99, sound: 2, shake: 'no', keys: { up: 'KeyI' } }));
-    expect(settings).toEqual({ ...parseSettings(null), sound: 2 });
+    expect(settings).toEqual({ ...parseSettings(null), sound: 2, keys: { ...defaultKeys(), up: 'KeyI' } });
     expect(parseSettings('nonsense')).toEqual(parseSettings(null));
   });
 
@@ -27,6 +27,12 @@ describe('settings', () => {
       const settings = { ...parseSettings(null), keys: { ...defaultKeys(), item: code } };
       expect(parseSettings(JSON.stringify(settings)).keys).toEqual(defaultKeys());
     }
+  });
+
+  it('finds a key for an action that is newer than the stored settings', () => {
+    const { roll: _, ...older } = { ...defaultKeys(), mute: 'KeyL' };
+    const { keys } = parseSettings(JSON.stringify({ ...parseSettings(null), keys: older }));
+    expect(keys).toEqual({ ...older, roll: 'KeyF' });
   });
 
   it('names keys readably', () => {

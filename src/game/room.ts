@@ -31,8 +31,8 @@ export class Room {
     this.water = this.theme.chasm ? [] : findWater(def);
     this.solvedFlag = `${def.id}:solved`;
     this.powered = flags.has(this.solvedFlag);
-    // Keys are pickups rather than fixtures, so the world spawns those.
-    this.things = def.things.filter((t) => t.kind !== 'key' && isPresent(t, progress)).map((t) => createThing(def, t, flags));
+    // Keys and echoes are pickups rather than fixtures, so the world spawns those.
+    this.things = def.things.filter((t) => t.kind !== 'key' && t.kind !== 'echo' && isPresent(t, progress)).map((t) => createThing(def, t, flags));
     for (const t of this.things) this.cells[index(t.tx, t.ty)] = t;
     if (this.powered) this.restoreSolved();
   }
@@ -84,6 +84,10 @@ export class Room {
     const thing = this.cells[index(tx, ty)];
     return !!thing && isSolid(thing);
   };
+
+  /** Like `solid`, for someone who can sail over open water or a drop. */
+  readonly leapSolid = (tx: number, ty: number): boolean =>
+    !(inside(tx, ty) && this.terrain(tx, ty).art === 'water') && this.solid(tx, ty);
 
   /** Blocks enemies, which also keep off the border so nobody ambushes a doorway. */
   readonly enemySolid = (tx: number, ty: number): boolean =>

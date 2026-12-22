@@ -28,6 +28,7 @@ function artFor(t: Thing, time: number): string {
     case 'shutter':
     case 'ice':
     case 'crack':
+    case 'boulder':
     case 'bramble':
       return t.on ? '' : t.kind;
     default:

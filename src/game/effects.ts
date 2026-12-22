@@ -30,12 +30,13 @@ const clear = (particles: BurstName, sound: SoundName) => (w: World, t: Thing) =
 
 /** What each weapon does to the things in a room. */
 const EFFECTS: Partial<Record<ThingKind, Effect>> = {
-  grass: { by: ['sword', 'flame', 'blast'], run: smash('leaf', 'cut', 'stub') },
-  pot: { by: ['sword', 'blast'], run: smash('shard', 'smash') },
+  grass: { by: ['sword', 'flame', 'blast', 'maul'], run: smash('leaf', 'cut', 'stub') },
+  pot: { by: ['sword', 'blast', 'maul', 'dart'], run: smash('shard', 'smash') },
   bramble: { by: ['flame', 'blast'], run: clear('ember', 'burn') },
   ice: { by: ['flame'], run: clear('steam', 'melt') },
   crack: { by: ['blast'], run: clear('rubble', 'smash') },
-  chime: { by: ['sword', 'boomerang', 'hook', 'blast'], run: (w, t) => activate(w, t, 'spark', 'chime') },
+  boulder: { by: ['maul'], run: clear('rubble', 'smash') },
+  chime: { by: ['sword', 'boomerang', 'hook', 'blast', 'maul', 'dart'], run: (w, t) => activate(w, t, 'spark', 'chime') },
   torch: { by: ['flame'], run: (w, t) => activate(w, t, 'ember', 'burn') },
 };
 

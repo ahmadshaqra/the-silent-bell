@@ -13,6 +13,7 @@ describe('saving', () => {
       coins: 23,
       owned: new Set(['boomerang', 'boots']),
       caps: 4,
+      darts: 7,
       tonic: 1,
       equipped: 'caps',
       maxHp: 8,
@@ -78,7 +79,7 @@ describe('save files', () => {
 
   it('moves a save from before there were files into the first empty one', () => {
     const { slot: _, ...old } = { ...newProgress(0, 'islet'), coins: 9 };
-    store.set('the-silent-bell', JSON.stringify({ ...old, version: 2, owned: [], flags: [] }));
+    store.set('the-silent-bell', JSON.stringify({ ...old, version: 2, darts: undefined, owned: [], flags: [] }));
     writeSave(newProgress(0, 'meadow'));
     adoptSingleSave();
     adoptSingleSave();

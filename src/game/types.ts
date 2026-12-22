@@ -14,7 +14,9 @@ export const DIRS: Readonly<Record<Dir, Vec>> = {
   right: { x: 1, y: 0 },
 };
 
-export type Action = Dir | 'sword' | 'item' | 'swap' | 'interact' | 'pause' | 'mute';
+/** The number keys pick an item straight from the row on the pause screen. */
+export const SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7'] as const;
+export type Action = Dir | 'sword' | 'item' | 'swap' | 'roll' | 'interact' | 'pause' | 'mute' | (typeof SLOT_KEYS)[number];
 
 export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'
@@ -27,20 +29,25 @@ export type EnemyKind = 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter
 
 export const isBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
 
-export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast';
+export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart';
 
 export type ThingKind =
   | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' // numbered in the map, with parameters
-  | 'grass' | 'pot' | 'bramble' | 'ice' | 'crack' // breakable, each by its own weapons
+  | 'grass' | 'pot' | 'bramble' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
   | 'block' | 'plate' | 'chime' | 'torch' | 'gate' // puzzles
-  | 'lock' | 'seal' | 'shutter' | 'post' | 'key';
+  | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
 
 /** Tools are kept for good; supplies are used up. Either can go on the item button. */
-export type Tool = 'boomerang' | 'grapple' | 'lantern';
-export type Supply = 'caps' | 'tonic';
+export type Tool = 'boomerang' | 'grapple' | 'lantern' | 'maul';
+export type Supply = 'caps' | 'darts' | 'tonic';
 export type UsableItem = Tool | Supply;
-/** Everything else you can own: perks that always work, and keepsakes that matter to someone. */
-export type Belonging = Tool | 'boots' | 'edge' | 'whistle';
+/** Each one makes the sword stronger. */
+export type Blade = 'edge' | 'temper' | 'song' | 'dawn';
+/** Things that always work once you have them. */
+export type Perk = 'boots' | 'cape' | 'buckler' | 'coat' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+/** Things that matter to somebody, and get handed over. */
+export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell';
+export type Belonging = Tool | Blade | Perk | Keepsake;
 
 export type LootKind = 'key' | 'coins' | 'vessel' | Supply | Belonging;
 

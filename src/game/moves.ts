@@ -1,0 +1,99 @@
+import { centerX, centerY, moveBox, touchesSolid } from '../engine/collision';
+import { normalize } from '../engine/math';
+import { LUNGE, PLAYER, ROLL, SPIN } from '../data/tuning';
+import { burst } from './particles';
+import { hurtPlayer } from './player';
+import type { Player, PlayerState, World } from './state';
+import { SWING_FRAMES, updateSwing } from './sword';
+import { DIRS } from './types';
+
+/** Everything beyond walking and swinging: rolling, spinning and lunging. */
+
+function setState(p: Player, state: PlayerState): void {
+  p.state = state;
+  p.timer = 0;
+}
+
+/** Starts a roll or a spin if the player has asked for one. */
+export function tryMove(w: World, p: Player): boolean {
+  if (p.rest > 0) p.rest--;
+  else if (w.input.consume('roll', PLAYER.inputBuffer)) return startRoll(w, p);
+  if (!w.progress.owned.has('spin')) return false;
+  if (w.input.held('sword')) {
+    if (++p.charge === SPIN.charge) {
+      burst(w, 'spark', centerX(p), centerY(p) - 4);
+      w.sfx('charged');
+    }
+    return false;
+  }
+  const ready = p.charge >= SPIN.charge;
+  p.charge = 0;
+  if (!ready) return false;
+  setState(p, 'spin');
+  p.struck.clear();
+  w.sfx('spin');
+  return true;
+}
+
+export const isCharging = (p: Player) => p.charge > SWING_FRAMES;
+
+function startRoll(w: World, p: Player): boolean {
+  const [dx, dy] = [w.input.axis('left', 'right'), w.input.axis('up', 'down')];
+  p.heading = dx || dy ? normalize(dx, dy) : { ...DIRS[p.facing] };
+  if (dx || dy) p.facing = dx ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+  p.vel = { x: 0, y: 0 };
+  p.charge = 0;
+  p.aloft = 0;
+  p.footing = { x: p.x, y: p.y };
+  setState(p, 'roll');
+  w.sfx('roll');
+  return true;
+}
+
+/** Over solid ground this is a quick dodge. With the cape, it carries on across small gaps. */
+export function roll(w: World, p: Player): void {
+  const { owned } = w.progress;
+  const solid = owned.has('cape') ? w.room.leapSolid : w.room.solid;
+  moveBox(p, p.heading.x * ROLL.speed, p.heading.y * ROLL.speed, solid);
+  if (touchesSolid(p, w.room.solid)) {
+    if (++p.aloft > ROLL.aloft) fallShort(w, p);
+    return;
+  }
+  // Gaps crossed one after another each count on their own.
+  p.aloft = 0;
+  p.footing = { x: p.x, y: p.y };
+  if (owned.has('lunge') && p.timer > 3 && w.input.consume('sword', PLAYER.inputBuffer)) {
+    setState(p, 'lunge');
+    p.struck.clear();
+    w.sfx('lunge');
+  } else if (p.timer >= ROLL.frames) {
+    p.rest = ROLL.rest;
+    setState(p, 'walk');
+  }
+}
+
+/** Back to where the ground ran out, a little worse for it. */
+function fallShort(w: World, p: Player): void {
+  burst(w, w.room.theme.chasm ? 'puff' : 'steam', centerX(p), centerY(p));
+  Object.assign(p, p.footing);
+  p.rest = ROLL.rest;
+  setState(p, 'walk');
+  hurtPlayer(w, ROLL.fallDamage, p);
+  p.knock = { x: 0, y: 0 };
+  w.sfx('splash');
+}
+
+export function lunge(w: World, p: Player): void {
+  if (p.timer < LUNGE.frames) {
+    moveBox(p, DIRS[p.facing].x * LUNGE.speed, DIRS[p.facing].y * LUNGE.speed, w.room.solid);
+    updateSwing(w);
+  }
+  if (p.timer < LUNGE.frames + LUNGE.recover) return;
+  p.rest = ROLL.rest;
+  setState(p, 'walk');
+}
+
+export function spin(w: World, p: Player): void {
+  updateSwing(w);
+  if (p.timer >= SPIN.frames) setState(p, 'walk');
+}

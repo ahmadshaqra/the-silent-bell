@@ -16,7 +16,7 @@ export const PLAYER = {
   cornerReach: 7,
   cornerSpeed: 1,
   health: 6,
-  maxHealth: 20,
+  maxHealth: 28,
   invulnFrames: 60,
   knockSpeed: 3,
   hurtFrames: 9,
@@ -32,9 +32,21 @@ export const PLAYER = {
   inputBuffer: 8,
 } as const;
 
+export const ROLL = {
+  speed: 2.7,
+  frames: 17,
+  /** Nothing can hurt the player for this much of it. */
+  safe: 14,
+  /** Pause before the next one. */
+  rest: 12,
+  /** With the cape: longest time over a gap. Enough for two tiles, never for three. */
+  aloft: 17,
+  fallDamage: 1,
+} as const;
+
 export const SWORD = {
-  damage: 1,
-  keenDamage: 2,
+  /** From the plain sword up, one for each blade upgrade. */
+  damage: [1, 2, 3, 4, 5],
   /** Swing phases: a short wind-up, the frames that can hit, then recovery. */
   windup: 2,
   active: 7,
@@ -47,6 +59,22 @@ export const SWORD = {
   knockSpeed: 3.6,
   knockFrames: 9,
 } as const;
+
+/** Hold the button to wind up, then let go. */
+export const SPIN = { charge: 36, frames: 20, sweep: 7.4, power: 2, pace: 0.75, moveFactor: 0.3 } as const;
+
+/** A thrust out of a roll. */
+export const LUNGE = { frames: 11, recover: 6, speed: 3.6, reach: 24, bonus: 1 } as const;
+
+/** The ring thrown by the best blades. Hits for a share of the sword's own damage. */
+export const BEAM = { speed: 4.2, life: 32, share: 0.5 } as const;
+
+export const MAUL = { windup: 11, frames: 25, reach: 15, size: 24, damage: 4 } as const;
+
+export const DARTS = { speed: 5, life: 26, damage: 2 } as const;
+
+/** Coins and hearts this close come to whoever carries the lodestone. */
+export const LODESTONE = { range: 60, speed: 2.6 } as const;
 
 export const FEEL = {
   hitFreeze: 3,
@@ -319,8 +347,8 @@ export const LANTERN = { damage: 1, reach: 11, speed: 1.8, life: 14 } as const;
 
 export const CAPS = { fuse: 80, reach: 13, atOnce: 3, radius: 24, damage: 3, selfRadius: 17, selfDamage: 2 } as const;
 
-/** The most of each you can carry. */
-export const SUPPLIES = { caps: 20, tonic: 3 } as const;
+/** The most of each you can carry. The satchel doubles it. */
+export const SUPPLIES = { caps: 20, darts: 30, tonic: 3 } as const;
 
 export const BLOCK = { slideSpeed: 1, iceSpeed: 2 } as const;
 

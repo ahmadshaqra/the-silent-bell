@@ -14,7 +14,7 @@ const slotKey = (slot: number) => `the-silent-bell-${slot + 1}`;
 /** Where the only save lived before there were three. */
 const SINGLE_KEY = 'the-silent-bell';
 /** Raise this when old saves would no longer make sense, for example after moving a chest. */
-const VERSION = 2;
+const VERSION = 3;
 
 export function newProgress(slot: number, checkpoint: string): Progress {
   return {
@@ -24,6 +24,7 @@ export function newProgress(slot: number, checkpoint: string): Progress {
     coins: 0,
     owned: new Set(),
     caps: 0,
+    darts: 0,
     tonic: 0,
     equipped: null,
     maxHp: PLAYER.health,
@@ -47,14 +48,14 @@ export function deserialize(text: string | null, slot: number, isCheckpoint: (ro
   }
   if (typeof data !== 'object' || data === null) return null;
   const save = upgrade(data as Record<string, unknown>);
-  const { checkpoint, keys, coins, owned, caps, tonic, equipped, maxHp, flags, frames } = save;
+  const { checkpoint, keys, coins, owned, caps, darts, tonic, equipped, maxHp, flags, frames } = save;
   const valid =
     save.version === VERSION &&
     typeof checkpoint === 'string' &&
     isCheckpoint(checkpoint) &&
     typeof keys === 'object' &&
     keys !== null &&
-    [...Object.values(keys), coins, caps, tonic, maxHp, frames].every((n) => Number.isInteger(n) && (n as number) >= 0) &&
+    [...Object.values(keys), coins, caps, darts, tonic, maxHp, frames].every((n) => Number.isInteger(n) && (n as number) >= 0) &&
     (maxHp as number) >= PLAYER.health &&
     (equipped === null || typeof equipped === 'string') &&
     isTextList(owned) &&
@@ -67,6 +68,7 @@ export function deserialize(text: string | null, slot: number, isCheckpoint: (ro
     coins: coins as number,
     owned: new Set(owned as Belonging[]),
     caps: caps as number,
+    darts: darts as number,
     tonic: tonic as number,
     equipped: equipped as UsableItem | null,
     maxHp: maxHp as number,
@@ -77,13 +79,14 @@ export function deserialize(text: string | null, slot: number, isCheckpoint: (ro
 
 const isTextList = (v: unknown): v is string[] => Array.isArray(v) && v.every((item) => typeof item === 'string');
 
-/** Version 1 had one dungeon, one item and one shared key count. */
+/** Version 1 had one dungeon, one item and one shared key count. Version 2 had no darts. */
 function upgrade(save: Record<string, unknown>): Record<string, unknown> {
+  if (save.version === 2) return { ...save, version: 3, darts: 0 };
   if (save.version !== 1) return save;
   const { keys, hasBoomerang, ...rest } = save;
   const items = hasBoomerang ? ['boomerang'] : [];
   const { slot: _, ...base } = newProgress(0, '');
-  return { ...base, ...rest, version: 2, keys: { undercroft: keys }, owned: items, equipped: items[0] ?? null };
+  return { ...base, ...rest, version: 3, keys: { undercroft: keys }, owned: items, equipped: items[0] ?? null };
 }
 
 /** Storage can be missing or blocked, in private windows for example. The game still plays without it. */

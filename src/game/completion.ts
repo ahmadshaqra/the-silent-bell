@@ -4,9 +4,9 @@ import { noteFlag, RESTORED } from './save';
 import type { Progress } from './state';
 import { BOSSES, type ThingDef } from './types';
 
-const isSupply = (t: ThingDef) => t.loot?.item === 'caps' || t.loot?.item === 'tonic';
+const isSupply = (t: ThingDef) => !!t.loot && ['caps', 'darts', 'tonic'].includes(t.loot.item);
 /** Things that can be taken or bought once, and so count towards finishing the game completely. */
-const counts = (t: ThingDef) => t.kind === 'chest' || (t.kind === 'ware' && !isSupply(t));
+const counts = (t: ThingDef) => t.kind === 'chest' || t.kind === 'echo' || (t.kind === 'ware' && !isSupply(t));
 
 const GOALS: readonly ((p: Progress) => boolean)[] = [
   ...ROOMS.flatMap((r) => r.things.filter(counts).map((t) => (p: Progress) => p.flags.has(`${r.id}:${t.kind}:${t.tx},${t.ty}`))),

@@ -17,7 +17,7 @@ export interface Transition {
 /** The screen edge the player is walking into, if there is a room beyond it. */
 export function exitDirection(w: World): Dir | null {
   const p = w.player;
-  if (p.state !== 'walk') return null;
+  if (p.state !== 'walk' && p.state !== 'roll') return null;
   const dx = w.input.axis('left', 'right');
   const dy = w.input.axis('up', 'down');
   let dir: Dir | null = null;
@@ -40,6 +40,7 @@ export function slideTo(w: World, dir: Dir): Transition {
   const next = neighbour(w.room.def, dir);
   if (!next) throw new Error(`No room ${dir} of "${w.room.def.id}"`);
   const p = w.player;
+  p.state = 'walk';
   const view = { x: DIRS[dir].x * ROOM_W, y: DIRS[dir].y * ROOM_H };
 
   // The old room is only needed as a picture from here on.

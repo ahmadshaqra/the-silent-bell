@@ -2,6 +2,7 @@ import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { PALETTE as P } from '../data/palette';
 import { font, sprite } from './assets';
+import { isSupply } from './items';
 import { noteFlag } from './save';
 import type { Progress, World } from './state';
 import { HUD_H, ROOM_W, type BossKind, type UsableItem } from './types';
@@ -53,7 +54,7 @@ function drawItemBox(ctx: Ctx, { progress, boomerang, hook }: World, item: Usabl
   if (!item || (item === 'boomerang' && boomerang) || (item === 'grapple' && hook)) return;
   const icon = sprite(item);
   drawSprite(ctx, icon, BOX_X + 8 - icon.w / 2, 8 - icon.h / 2);
-  if (item !== 'caps' && item !== 'tonic') return;
+  if (!isSupply(item)) return;
   const count = String(progress[item]);
   font.draw(ctx, count, BOX_X - 3 - font.width(count), 4, P[5]);
 }

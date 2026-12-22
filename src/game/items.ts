@@ -5,19 +5,28 @@ import { plantCap } from './caps';
 import { heal } from './combat';
 import { fireHook } from './grapple';
 import { breatheFlame } from './lantern';
+import { ROOMS } from './maps';
 import { burst } from './particles';
 import { noteFlag } from './save';
 import type { PlayerState, Progress, World } from './state';
-import { BOSSES, type Loot, type Supply, type UsableItem } from './types';
+import { throwDart } from './shots';
+import { BOSSES, type Loot, type LootKind, type Supply, type Tool, type UsableItem } from './types';
 
-const ORDER: readonly UsableItem[] = ['boomerang', 'grapple', 'lantern', 'caps', 'tonic'];
+const ORDER: readonly UsableItem[] = ['boomerang', 'grapple', 'lantern', 'maul', 'caps', 'darts', 'tonic'];
 
-const isSupply = (item: UsableItem): item is Supply => item === 'caps' || item === 'tonic';
+const SUPPLY: readonly string[] = ['caps', 'darts', 'tonic'] satisfies Supply[];
+export const isSupply = (item: LootKind): item is Supply => SUPPLY.includes(item);
+/** The most the player can carry. */
+export const capacity = (p: Progress, item: Supply): number => SUPPLIES[item] * (p.owned.has('satchel') ? 2 : 1);
 
 /** Everything that could go on the item button right now. */
 export const usableItems = (p: Progress): UsableItem[] => ORDER.filter((item) => (isSupply(item) ? p[item] > 0 : p.owned.has(item)));
 
 export const notesHeld = (p: Progress): number => BOSSES.filter((boss) => p.flags.has(noteFlag(boss))).length;
+
+/** Echoes hidden across the vale, for Moth to collect. */
+export const ECHOES = ROOMS.flatMap((r) => r.things).filter((t) => t.kind === 'echo').length;
+export const echoesFound = (p: Progress): number => [...p.flags].filter((flag) => flag.includes(':echo:')).length;
 
 /** Puts the next item in the player's hand. */
 export function cycleItem(p: Progress, step = 1): void {
@@ -34,13 +43,13 @@ export function gainLoot(w: World, { item, amount }: Loot): void {
     p.maxHp = Math.min(PLAYER.maxHealth, p.maxHp + 2);
     w.player.maxHp = p.maxHp;
     heal(w.player, p.maxHp);
-  } else if (item === 'caps' || item === 'tonic') {
-    p[item] = Math.min(SUPPLIES[item], p[item] + amount);
+  } else if (isSupply(item)) {
+    p[item] = Math.min(capacity(p, item), p[item] + amount);
     p.equipped ??= item;
   } else {
     p.owned.add(item);
     // A new tool goes straight into the player's hand, ready to try.
-    if (item === 'boomerang' || item === 'grapple' || item === 'lantern') p.equipped = item;
+    if (item in USES) p.equipped = item as Tool;
   }
 }
 
@@ -49,7 +58,9 @@ const USES: Record<UsableItem, (w: World) => PlayerState | null> = {
   boomerang: (w) => (throwBoomerang(w) ? 'throw' : null),
   grapple: (w) => (fireHook(w) ? 'hook' : null),
   lantern: (w) => (breatheFlame(w) ? 'throw' : null),
+  maul: () => 'pound',
   caps: (w) => (plantCap(w) ? 'throw' : null),
+  darts: (w) => (throwDart(w) ? 'throw' : null),
   tonic: drinkTonic,
 };
 
