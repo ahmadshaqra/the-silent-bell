@@ -58,6 +58,8 @@ export interface ThingDef {
   text?: string;
   loot?: Loot;
   price?: number;
+  /** Only there once this is owned or has happened. "!" in front turns it round. */
+  when?: string;
 }
 
 /** Special conditions: a dark room, or gates that open once every enemy is beaten. */

@@ -121,6 +121,8 @@ export interface Particle {
 
 /** What gets saved. */
 export interface Progress {
+  /** Which save file this is. Known from where it was stored, so it isn't written down. */
+  slot: number;
   /** Room to restart from. */
   checkpoint: string;
   /** Small keys by area. A key only opens doors in the dungeon it came from. */

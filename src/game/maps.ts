@@ -67,8 +67,16 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
   return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), rules, terrain, things, enemies, spawn };
 }
 
-/** Parses a numbered object such as "sign Hello", "chest coins 10", "ware caps 5 for 20" or "portal ruins". */
-function parseParams(text: string, fail: Fail): Params {
+/**
+ * Parses a numbered object such as "sign Hello", "chest coins 10", "ware caps 5 for 20" or "portal ruins".
+ * Any of them can end in "when", as in "npc maro when restored".
+ */
+function parseParams(line: string, fail: Fail): Params {
+  const [, text, when] = /^(.*?)(?: when (!?[\w-]+))?$/.exec(line)!;
+  return { ...parseObject(text, fail), ...(when && { when }) };
+}
+
+function parseObject(text: string, fail: Fail): Params {
   const [kind, ...rest] = text.split(' ');
   if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal') return { kind, text: rest.join(' ') };
   if (kind === 'chest') return { kind, loot: parseLoot(rest, fail) };

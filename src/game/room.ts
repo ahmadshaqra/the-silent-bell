@@ -3,7 +3,8 @@ import { TERRAIN } from '../data/legend';
 import { THEMES, type Theme } from '../data/themes';
 import { tintedSprite } from './assets';
 import { bakeRoom } from './roomArt';
-import { createThing, isSolid, stopsShots, type Thing } from './things';
+import type { Progress } from './state';
+import { createThing, isPresent, isSolid, stopsShots, type Thing } from './things';
 import { COLS, ROWS, type RoomDef } from './types';
 
 /** A room in play: the map plus whatever has changed since the player walked in. */
@@ -22,15 +23,16 @@ export class Room {
 
   constructor(
     readonly def: RoomDef,
-    flags: ReadonlySet<string>,
+    progress: Progress,
   ) {
+    const { flags } = progress;
     this.background = bakeRoom(def);
     this.theme = THEMES[def.theme];
     this.water = this.theme.chasm ? [] : findWater(def);
     this.solvedFlag = `${def.id}:solved`;
     this.powered = flags.has(this.solvedFlag);
     // Keys are pickups rather than fixtures, so the world spawns those.
-    this.things = def.things.filter((t) => t.kind !== 'key').map((t) => createThing(def, t, flags));
+    this.things = def.things.filter((t) => t.kind !== 'key' && isPresent(t, progress)).map((t) => createThing(def, t, flags));
     for (const t of this.things) this.cells[index(t.tx, t.ty)] = t;
     if (this.powered) this.restoreSolved();
   }

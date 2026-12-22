@@ -1,21 +1,23 @@
-import { beatenFlag, noteFlag } from '../game/save';
+import { beatenFlag, noteFlag, RESTORED } from '../game/save';
 import type { Progress } from '../game/state';
-import type { BossKind, Loot } from '../game/types';
+import type { Belonging, BossKind, Loot } from '../game/types';
+import { THANKED } from './quests';
 
 /** What an NPC says. "|" starts a new page. */
 interface Talk {
   text: string;
   /** Remembered once the conversation is over. */
   flag?: string;
-  /** Handed over once the conversation is over. */
+  /** Handed over, each way, once the conversation is over. */
   give?: Loot;
+  take?: Belonging;
+  /** There is still something to do for them, so this gets said even after the ending. */
+  errand?: boolean;
 }
 
 const hasNote = (p: Progress, boss: BossKind) => p.flags.has(noteFlag(boss));
 /** The first note the player hasn't brought home, in the order the story expects. */
 const missingNote = (p: Progress) => (['hush', 'gulp', 'rime'] as const).find((boss) => !hasNote(p, boss));
-
-const THANKED = 'nettie-thanked';
 
 /** What each NPC says, depending on how far along the player is. */
 export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
@@ -45,12 +47,17 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
   nettie: (p) => {
     if (p.flags.has(THANKED)) return { text: 'TWEET! See? He comes when I call now.|Mostly he comes for the bread.' };
     if (!p.owned.has('whistle')) {
-      return { text: "I dropped my whistle in the Soft Fen, and now my goose won't come home.|It's down by the water, south of the road. I'm not allowed to go that far." };
+      return {
+        text: "I dropped my whistle in the Soft Fen, and now my goose won't come home.|It's down by the water, south of the road. I'm not allowed to go that far.",
+        errand: true,
+      };
     }
     return {
       text: "My whistle! You found it!|TWEET! Oh, he'll be so pleased. Here. Gran says this is for somebody brave, and that's you.",
       flag: THANKED,
       give: { item: 'vessel', amount: 1 },
+      take: 'whistle',
+      errand: true,
     };
   },
   corrin: (p) => ({
@@ -68,6 +75,7 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       ? "Looks right in your hand. Go for the back, if they're armoured in front."
       : "I cast the clapper for that bell. Best thing I ever made, and I haven't heard it in weeks.|Your sword's as dull as a spoon, by the way. I can fix that.",
   }),
+  ringer: () => ({ text: '...' }),
   tansy: (p) => ({
     text: p.owned.has('boots')
       ? "Look at you go! Caps by the ten, cheaper than Pim's. Don't tell Pim."
@@ -75,10 +83,22 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
   }),
 };
 
+/** What everybody says first once the bell has been rung again. */
+export const THANKS: Readonly<Record<string, string>> = {
+  odda: "Listen to that, Fenn! Morning, noon and home again. I'd forgotten how it sits in the chest.|You carried that sound back in your own two hands. Thank you. The whole vale thanks you.",
+  nettie: 'I heard it! I heard it right through my pillow!|Thank you, Fenn! My goose says thank you too. He bit me, but he meant it nicely.',
+  corrin: 'It carried clear across the water at noon, and I put my rod down and just stood there.|Thank you, Fenn. Linn would have run all the way home.',
+  pim: "There's our hero! Customers up to the rafters since the bell came back, and every one of them smiling.|Thank you, Fenn. I'd give you a discount, but I've my reputation to think of.",
+  hilde: "That's my clapper you're hearing. Every stroke of it.|Thank you, Fenn. I'd have gone to my grave thinking nobody would ring it again.",
+  tansy: 'I heard it from three bays out, and I knew somebody had gone and done it. Turned the boat right round.|Thank you, Fenn. I never had a harbour that rang me in before.',
+  ringer: "I ring it at noon now. My hands shake, but the rope doesn't mind.|I was so sure that quiet was all I had left of her. You came all that way up to tell me otherwise.|Thank you, Fenn. For the bell, and for the rest of it.",
+};
+
 /** One line on the pause screen, to remind the player what they were doing. */
 export function objective(p: Progress): string {
   const waiting = (['hush', 'gulp', 'rime', 'maro'] as const).find((boss) => p.flags.has(beatenFlag(boss)) && !hasNote(p, boss));
   if (waiting) return 'Go back for the note that was left behind.';
+  if (p.flags.has(RESTORED)) return 'The bell rings again. The vale is yours to wander.';
   switch (missingNote(p)) {
     case 'hush':
       return p.owned.has('boomerang') ? 'Face the Hush, deep in the Undercroft.' : 'Find the Undercroft, beneath the old ruins.';

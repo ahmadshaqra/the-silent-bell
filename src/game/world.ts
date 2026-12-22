@@ -43,10 +43,11 @@ export function enterRoom(w: World, def: RoomDef): void {
 }
 
 /** Fresh contents for a room. Everything here is thrown away when the player leaves. */
-function populate(def: RoomDef, { flags }: Progress) {
+function populate(def: RoomDef, progress: Progress) {
+  const { flags } = progress;
   flags.add(seenFlag(def.id));
   return {
-    room: new Room(def, flags),
+    room: new Room(def, progress),
     enemies: def.enemies.filter((e) => !isBoss(e.kind) || !flags.has(beatenFlag(e.kind))).map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
     pickups: placedPickups(def, flags),

@@ -1,6 +1,7 @@
 import { tileRect, type Rect } from '../engine/collision';
 import { THEMES } from '../data/themes';
 import { doorstep, terrainAt } from './maps';
+import type { Progress } from './state';
 import type { RoomDef, ThemeName, ThingDef, ThingKind } from './types';
 
 /** An object in a live room. */
@@ -63,6 +64,13 @@ export function createThing(room: RoomDef, def: ThingDef, flags: ReadonlySet<str
   const on = def.kind === 'shutter' || flags.has(id);
   const art = localArt(room, def);
   return { ...tileRect(def.tx, def.ty), kind: def.kind, def, id, art, theme: room.theme, tx: def.tx, ty: def.ty, on };
+}
+
+/** Whether the story has got to the point where this thing is here. */
+export function isPresent({ when }: ThingDef, { flags, owned }: Pick<Progress, 'flags' | 'owned'>): boolean {
+  if (!when) return true;
+  const name = when.replace('!', '');
+  return (flags.has(name) || (owned as ReadonlySet<string>).has(name)) !== when.startsWith('!');
 }
 
 /** The look of things that take after their surroundings. */

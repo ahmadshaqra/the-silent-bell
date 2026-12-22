@@ -2,17 +2,20 @@ import { PALETTE as P } from '../../data/palette';
 import { ENDING_LINES } from '../../data/script';
 import { ENDING as T } from '../../data/tuning';
 import { font } from '../assets';
-import { clearSave } from '../save';
+import { START_ROOM } from '../maps';
+import { RESTORED, writeSave } from '../save';
 import type { Game, Progress, Scene } from '../state';
 import { drawVista } from '../vista';
+import { playTime } from './files';
 import { createTitle } from './title';
 
+/** The story ends, but the file carries on: next time, the player wakes beside a bell that rings. */
 export function createEnding(game: Game, progress: Progress): Scene {
-  clearSave();
+  progress.flags.add(RESTORED);
+  progress.checkpoint = START_ROOM;
+  writeSave(progress);
   let time = 0;
-  const seconds = Math.floor(progress.frames / 60);
-  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-  const lines = [...ENDING_LINES, `Coins: ${progress.coins}    Time: ${clock}`];
+  const lines = [...ENDING_LINES, `Coins: ${progress.coins}    Time: ${playTime(progress)}`];
   return {
     update() {
       game.music('vale');
@@ -28,7 +31,8 @@ export function createEnding(game: Game, progress: Progress): Scene {
       });
       if (time > T.firstLine + lines.length * T.lineEvery) {
         font.drawOutlined(ctx, 'The End', 128, 80, P.o, P[0], 3);
-        if ((time >> 5) & 1) font.drawOutlined(ctx, 'Press Enter', 128, 207, P[5], P[0]);
+        font.drawOutlined(ctx, 'The vale is awake, and your file is saved.', 128, 194, P[5], P[0]);
+        if ((time >> 5) & 1) font.drawOutlined(ctx, 'Press Enter', 128, 208, P[5], P[0]);
       }
     },
   };

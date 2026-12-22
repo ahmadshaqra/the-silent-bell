@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { deserialize, newProgress, serialize } from '../src/game/save';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { adoptSingleSave, clearSave, deserialize, newProgress, readSave, serialize, writeSave } from '../src/game/save';
 import type { Progress } from '../src/game/state';
 
 const known = (room: string) => room === 'meadow' || room === 'islet';
@@ -7,6 +7,7 @@ const known = (room: string) => room === 'meadow' || room === 'islet';
 describe('saving', () => {
   it('round-trips progress', () => {
     const progress: Progress = {
+      slot: 1,
       checkpoint: 'islet',
       keys: { undercroft: 1, cistern: 0 },
       coins: 23,
@@ -18,17 +19,17 @@ describe('saving', () => {
       flags: new Set(['a:chest:1,2', 'b:solved']),
       frames: 5400,
     };
-    expect(deserialize(serialize(progress), known)).toEqual(progress);
+    expect(deserialize(serialize(progress), 1, known)).toEqual(progress);
   });
 
   it('starts fresh when there is no save', () => {
-    expect(deserialize(null, known)).toBeNull();
+    expect(deserialize(null, 0, known)).toBeNull();
   });
 
   it('carries over a save from the first version of the game', () => {
     const old = { version: 1, checkpoint: 'islet', keys: 1, coins: 7, hasBoomerang: true, flags: ['chasm:solved'], frames: 900 };
-    expect(deserialize(JSON.stringify(old), known)).toEqual({
-      ...newProgress('islet'),
+    expect(deserialize(JSON.stringify(old), 0, known)).toEqual({
+      ...newProgress(0, 'islet'),
       keys: { undercroft: 1 },
       coins: 7,
       owned: new Set(['boomerang']),
@@ -36,11 +37,11 @@ describe('saving', () => {
       flags: new Set(['chasm:solved']),
       frames: 900,
     });
-    const early = deserialize(JSON.stringify({ ...old, keys: 0, hasBoomerang: false }), known);
+    const early = deserialize(JSON.stringify({ ...old, keys: 0, hasBoomerang: false }), 0, known);
     expect(early).toMatchObject({ owned: new Set(), equipped: null });
   });
 
-  const good = JSON.parse(serialize(newProgress('meadow')));
+  const good = JSON.parse(serialize(newProgress(0, 'meadow')));
   it.each([
     ['broken JSON', '{"version":1,'],
     ['JSON that is not an object', 'null'],
@@ -50,6 +51,39 @@ describe('saving', () => {
     ['a missing field', JSON.stringify({ ...good, coins: undefined })],
     ['damaged flags', JSON.stringify({ ...good, flags: [1, 2] })],
   ])('rejects %s', (_, text) => {
-    expect(deserialize(text, known)).toBeNull();
+    expect(deserialize(text, 0, known)).toBeNull();
+  });
+});
+
+describe('save files', () => {
+  let store: Map<string, string>;
+  beforeEach(() => {
+    store = new Map();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, text: string) => store.set(key, text),
+      removeItem: (key: string) => store.delete(key),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps three files apart', () => {
+    writeSave({ ...newProgress(0, 'meadow'), coins: 1 });
+    writeSave({ ...newProgress(2, 'islet'), coins: 3 });
+    expect([0, 1, 2].map((slot) => readSave(slot, known)?.coins)).toEqual([1, undefined, 3]);
+    clearSave(0);
+    expect(readSave(0, known)).toBeNull();
+    expect(readSave(2, known)?.coins).toBe(3);
+  });
+
+  it('moves a save from before there were files into the first empty one', () => {
+    const { slot: _, ...old } = { ...newProgress(0, 'islet'), coins: 9 };
+    store.set('the-silent-bell', JSON.stringify({ ...old, version: 2, owned: [], flags: [] }));
+    writeSave(newProgress(0, 'meadow'));
+    adoptSingleSave();
+    adoptSingleSave();
+    expect(readSave(1, known)?.coins).toBe(9);
+    expect(readSave(2, known)).toBeNull();
+    expect(store.has('the-silent-bell')).toBe(false);
   });
 });

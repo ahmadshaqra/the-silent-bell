@@ -66,6 +66,9 @@ export const FEEL = {
   deathFrames: 90,
   /** How long a new area's name stays on screen. */
   bannerFrames: 110,
+  /** The bell in the meadow, after the ending. */
+  firstToll: 50,
+  tollEvery: 900,
 } as const;
 
 /** Body size, health and touch damage for each enemy. */

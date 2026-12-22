@@ -6,12 +6,19 @@ import type { Belonging, BossKind, UsableItem } from './types';
 export const beatenFlag = (boss: BossKind) => `${boss}-beaten`;
 export const noteFlag = (boss: BossKind) => `${boss}-note`;
 
-const KEY = 'the-silent-bell';
+/** Set once the bell has been rung again. The file lives on, in a vale that is awake. */
+export const RESTORED = 'restored';
+
+export const SLOTS = [0, 1, 2] as const;
+const slotKey = (slot: number) => `the-silent-bell-${slot + 1}`;
+/** Where the only save lived before there were three. */
+const SINGLE_KEY = 'the-silent-bell';
 /** Raise this when old saves would no longer make sense, for example after moving a chest. */
 const VERSION = 2;
 
-export function newProgress(checkpoint: string): Progress {
+export function newProgress(slot: number, checkpoint: string): Progress {
   return {
+    slot,
     checkpoint,
     keys: {},
     coins: 0,
@@ -25,12 +32,12 @@ export function newProgress(checkpoint: string): Progress {
   };
 }
 
-export function serialize(p: Progress): string {
+export function serialize({ slot: _, ...p }: Progress): string {
   return JSON.stringify({ version: VERSION, ...p, owned: [...p.owned], flags: [...p.flags] });
 }
 
 /** Returns null for anything that isn't a complete save, so bad data means a new game. */
-export function deserialize(text: string | null, isCheckpoint: (room: string) => boolean): Progress | null {
+export function deserialize(text: string | null, slot: number, isCheckpoint: (room: string) => boolean): Progress | null {
   if (!text) return null;
   let data: unknown;
   try {
@@ -54,6 +61,7 @@ export function deserialize(text: string | null, isCheckpoint: (room: string) =>
     isTextList(flags);
   if (!valid) return null;
   return {
+    slot,
     checkpoint,
     keys: keys as Record<string, number>,
     coins: coins as number,
@@ -74,7 +82,7 @@ function upgrade(save: Record<string, unknown>): Record<string, unknown> {
   if (save.version !== 1) return save;
   const { keys, hasBoomerang, ...rest } = save;
   const items = hasBoomerang ? ['boomerang'] : [];
-  const base = newProgress('');
+  const { slot: _, ...base } = newProgress(0, '');
   return { ...base, ...rest, version: 2, keys: { undercroft: keys }, owned: items, equipped: items[0] ?? null };
 }
 
@@ -87,7 +95,18 @@ export function attempt<T>(use: () => T): T | null {
   }
 }
 
-export const writeSave = (p: Progress) => attempt(() => localStorage.setItem(KEY, serialize(p)));
-export const clearSave = () => attempt(() => localStorage.removeItem(KEY));
-export const readSave = (isCheckpoint: (room: string) => boolean) =>
-  deserialize(attempt(() => localStorage.getItem(KEY)), isCheckpoint);
+export const writeSave = (p: Progress) => attempt(() => localStorage.setItem(slotKey(p.slot), serialize(p)));
+export const clearSave = (slot: number) => attempt(() => localStorage.removeItem(slotKey(slot)));
+export const readSave = (slot: number, isCheckpoint: (room: string) => boolean) =>
+  deserialize(attempt(() => localStorage.getItem(slotKey(slot))), slot, isCheckpoint);
+
+/** Moves a save from before there were slots into the first empty one. */
+export function adoptSingleSave(): void {
+  attempt(() => {
+    const old = localStorage.getItem(SINGLE_KEY);
+    const free = SLOTS.find((slot) => localStorage.getItem(slotKey(slot)) === null);
+    if (old === null || free === undefined) return;
+    localStorage.setItem(slotKey(free), old);
+    localStorage.removeItem(SINGLE_KEY);
+  });
+}

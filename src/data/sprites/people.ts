@@ -56,6 +56,8 @@ export const PEOPLE_ART: Record<string, Pixels> = {
   ...villager('corrin', ['.....000', '....0iii', '....0jii', '.000hhhh', '0iiiiiii', '.0000jjj', ...FACE, ...COAT], { C: 'c', D: 'b' }),
   // Tansy, in a traveller's headscarf.
   ...villager('tansy', ['........', '.....000', '...00rrr', '..0rrqrr', '.0rrrrrr', '.00Hjjjj', ...FACE, '..0CCnnn', ...COAT.slice(1)], { H: 'f', C: 'q', D: 's' }),
+  // Maro once the bell is off his head: white hair, long beard, the same robe.
+  ...villager('ringer', ['........', '.....000', '...00444', '..044555', '.0445555', '.04pjjjj', ...FACE, '..044555', '.0CC4555', '.0CDC455', '.0pDCC45', '..0DCCCC', '..0DDDDD', '...00000'], { C: 't', D: 's' }),
   // Nettie, small, with pigtails.
   ...villager(
     'nettie',

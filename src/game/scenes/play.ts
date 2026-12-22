@@ -8,7 +8,7 @@ import { notesHeld } from '../items';
 import { findRoom, START_ROOM } from '../maps';
 import { updateMenu, type Menu } from '../menu';
 import { createPauseMenu, drawPause } from '../pause';
-import { writeSave } from '../save';
+import { RESTORED, writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
 import { HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
@@ -62,6 +62,8 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     autosave();
     if (banner.title !== world.room.def.title) banner = { title: world.room.def.title, time: 0 };
     banner.time++;
+    // Once it has been rung again, the bell keeps the hours.
+    if (progress.flags.has(RESTORED) && world.room.def.id === START_ROOM && world.time % FEEL.tollEvery === FEEL.firstToll) game.sfx('bell');
 
     const { homeward, player } = world;
     const exit = exitDirection(world);

@@ -11,12 +11,13 @@ room meadow
   title Thistle Meadow
   1 npc odda
   2 sign East: Mumblewood.|South: Glasswater Lake.|West: Bellwick.|North: Whitestep Pass.
+  3 npc ringer when restored
 map
 TTTTTTTT..TTTTTT
 TTTTTTTT..TTTTTT
 TT.:..AA..""""TT
 TT....AA...:""TT
-T".....1....."TT
+T"....31....."TT
 ,,,,,,,,,,,,,,,,
 ,,,,@,,,,,,,,,,,
 TT.:..,,.2....TT

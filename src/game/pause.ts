@@ -5,7 +5,8 @@ import { PALETTE as P } from '../data/palette';
 import { objective } from '../data/script';
 import { font, sprite } from './assets';
 import { drawPanel } from './dialogue';
-import { cycleItem, notesHeld, usableItems } from './items';
+import { drawTrophies } from './hud';
+import { cycleItem, usableItems } from './items';
 import { ROOMS } from './maps';
 import { createMenu, drawMenu, type Menu, type MenuItem } from './menu';
 import type { World } from './state';
@@ -79,6 +80,5 @@ function drawBelongings(ctx: Ctx, w: World, y: number): void {
     if (item === 'caps' || item === 'tonic') font.drawCentered(ctx, String(p[item]), 36 + i * 23, y + 24, P[5]);
   });
   KEEPSAKES.filter((k) => p.owned.has(k)).forEach((k, i) => icon(k, 164 + i * 23));
-  const notes = notesHeld(p);
-  for (let i = 0; i < 3; i++) if (i < notes) drawSprite(ctx, sprite('note'), 168 + i * 18, y + 24);
+  drawTrophies(ctx, p, 168, y + 24);
 }

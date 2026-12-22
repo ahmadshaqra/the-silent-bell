@@ -1,10 +1,11 @@
 import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import { ITEMS } from '../data/items';
-import { LOCKED_LINE, NPC_LINES, SEALED_LINE } from '../data/script';
+import { LOCKED_LINE, NPC_LINES, SEALED_LINE, THANKS } from '../data/script';
 import { PLAYER } from '../data/tuning';
 import { say } from './dialogue';
 import { gainLoot, notesHeld } from './items';
 import { burst } from './particles';
+import { RESTORED } from './save';
 import { offerWare } from './shop';
 import type { World } from './state';
 import { isUsable, type Thing } from './things';
@@ -35,8 +36,12 @@ export function useThing(w: World, t: Thing): void {
 }
 
 function talk(w: World, name: string): void {
-  const { text, give, flag } = NPC_LINES[name](w.progress);
-  say(w, text, () => {
+  const { text, give, take, flag, errand } = NPC_LINES[name](w.progress);
+  // Once the bell rings, everyone says so first. Then it's back to business, if there is any.
+  const thanks = w.progress.flags.has(RESTORED) ? THANKS[name] : undefined;
+  w.progress.flags.add(`met:${name}`);
+  say(w, thanks ? (errand ? `${thanks}|${text}` : thanks) : text, () => {
+    if (take) w.progress.owned.delete(take);
     if (flag) w.progress.flags.add(flag);
     if (give) giveLoot(w, give);
   });
