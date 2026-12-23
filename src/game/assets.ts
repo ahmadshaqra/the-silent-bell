@@ -1,3 +1,4 @@
+import { createCanvas } from '../engine/renderer';
 import { bakeSprite, recoloured, type Pixels, type Sprite } from '../engine/sprites';
 import { Font } from '../engine/text';
 import { FONT } from '../data/font';
@@ -40,12 +41,14 @@ const ALL_ART: Record<string, Pixels> = {
   ...MARO_ART,
 };
 
+/** Sprites are baked the first time they are needed. */
 const baked = new Map<string, Sprite>();
-for (const [name, px] of Object.entries(ALL_ART)) baked.set(name, bakeSprite(px, PALETTE, PALETTE[5]));
 
 export function sprite(name: string): Sprite {
-  const s = baked.get(name);
-  if (!s) throw new Error(`No sprite called "${name}"`);
+  let s = baked.get(name);
+  if (s) return s;
+  if (!(name in ALL_ART)) throw new Error(`No sprite called "${name}"`);
+  baked.set(name, (s = bakeSprite(ALL_ART[name], PALETTE, PALETTE[5])));
   return s;
 }
 
@@ -59,14 +62,29 @@ export function tintedSprite(name: string, theme: ThemeName): Sprite {
   return s;
 }
 
-const silhouettes = new Map<string, HTMLCanvasElement>();
+const silhouettes = new Map<string, Sprite>();
 
 /** A sprite filled with a single colour. */
-export function silhouette(name: string, colour: string): HTMLCanvasElement {
+export function silhouette(name: string, colour: string, flip = false): HTMLCanvasElement {
   const key = name + colour;
-  let img = silhouettes.get(key);
-  if (!img) silhouettes.set(key, (img = bakeSprite(ALL_ART[name], PALETTE, colour).flash));
-  return img;
+  let s = silhouettes.get(key);
+  if (!s) silhouettes.set(key, (s = bakeSprite(ALL_ART[name], PALETTE, colour)));
+  return flip ? s.flashFlipped : s.flash;
+}
+
+const ghosts = new Map<string, HTMLCanvasElement>();
+
+/** A silhouette with holes in it, which reads as half see-through. Every other row is thinner still if it is `faint`. */
+export function ghost(name: string, colour: string, flip: boolean, faint: boolean): HTMLCanvasElement {
+  const key = [name, colour, flip, faint].join();
+  const made = ghosts.get(key);
+  if (made) return made;
+  const solid = silhouette(name, colour, flip);
+  const { canvas, ctx } = createCanvas(solid.width, solid.height);
+  ctx.drawImage(solid, 0, 0);
+  for (let y = 0; y < solid.height; y++) for (let x = 0; x < solid.width; x++) if ((x + y) & 1 || (faint && y & 1)) ctx.clearRect(x, y, 1, 1);
+  ghosts.set(key, canvas);
+  return canvas;
 }
 
 export const font = new Font(FONT);

@@ -65,12 +65,12 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   },
   lunge: {
     name: 'Lunge',
-    found: () => 'You learned the lunge! Press the sword button in the middle of a roll.',
-    about: 'Strike in the middle of a roll, and go in like an arrow.',
+    found: () => 'You learned the lunge! Press the sword button in the middle of a dash.',
+    about: 'Strike in the middle of a dash, and go in like an arrow.',
   },
   cape: {
     name: 'Skimmer cape',
-    found: () => 'You found the skimmer cape! Roll with Space, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',
+    found: () => 'You found the skimmer cape! Dash with Space, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',
   },
   buckler: {
     name: 'Buckler',

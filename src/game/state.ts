@@ -10,7 +10,7 @@ import type { Room } from './room';
 import type { Settings } from './settings';
 import type { Action, Belonging, BossKind, Dir, EnemyKind, UsableItem } from './types';
 
-export type PlayerState = 'walk' | 'swing' | 'spin' | 'lunge' | 'roll' | 'pound' | 'throw' | 'hook' | 'hurt' | 'hold' | 'dead';
+export type PlayerState = 'walk' | 'swing' | 'spin' | 'lunge' | 'dash' | 'pound' | 'throw' | 'hook' | 'hurt' | 'hold' | 'dead';
 
 export interface Player extends Rect, Vitals {
   state: PlayerState;
@@ -27,12 +27,14 @@ export interface Player extends Rect, Vitals {
   struck: Set<object>;
   /** Sprite held overhead in the 'hold' state. */
   holding: string;
-  /** Direction of a roll, frames until the next one is allowed, and frames spent over a gap. */
+  /** Direction of a dash, frames until the next one is allowed, and frames spent over a gap. */
   heading: Vec;
   rest: number;
   aloft: number;
-  /** Where a roll left firm ground, to be put back if it falls short. */
+  /** Where a dash left firm ground, to be put back if it falls short. */
   footing: Vec;
+  /** Where the last few frames of a dash passed, oldest first, for the images left behind. */
+  trail: Vec[];
   /** Frames the sword button has been held, building up to a spin. */
   charge: number;
 }

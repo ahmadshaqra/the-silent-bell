@@ -33,7 +33,7 @@ const STEPS = Object.entries(DIRS) as [Dir, { x: number; y: number }][];
 const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 export const spotKey = (room: RoomDef, x: number, y: number) => `${room.id}:${x},${y}`;
 const thingKey = (room: RoomDef, t: ThingDef) => spotKey(room, t.tx, t.ty);
-/** With the cape, a roll carries this many tiles of water or empty air. */
+/** With the cape, a dash carries this many tiles of water or empty air. */
 const LEAP = 2;
 
 /** Whether the story has reached the point where this thing is in the room. */

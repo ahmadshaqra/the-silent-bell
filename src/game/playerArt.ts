@@ -1,0 +1,79 @@
+import { centerX, centerY } from '../engine/collision';
+import type { Ctx } from '../engine/renderer';
+import { drawSprite } from '../engine/sprites';
+import { PALETTE as P } from '../data/palette';
+import { DASH, MAUL, PLAYER as T } from '../data/tuning';
+import { ghost, sprite } from './assets';
+import { drawMaul } from './maul';
+import { isCharging } from './moves';
+import type { Player, Progress } from './state';
+import { drawSword, swordLevel } from './sword';
+import { DIRS, type Dir } from './types';
+
+const WALK_CYCLE = [1, 0, 2, 0];
+const FACING_ART: Record<Dir, string> = { up: 'heroUp', down: 'heroDown', left: 'heroRight', right: 'heroRight' };
+
+const DASHING: Record<Dir, string> = { up: 'heroDashUp', down: 'heroDashDown', left: 'heroDashRight', right: 'heroDashRight' };
+
+export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
+  if (p.state === 'hold') {
+    const item = sprite(p.holding);
+    drawSprite(ctx, sprite('heroHold'), centerX(p) - 8, p.y + p.h - 15);
+    drawSprite(ctx, item, centerX(p) - item.w / 2, p.y + p.h - 17 - item.h);
+    return;
+  }
+  if (p.state === 'dead' ? p.timer >= T.vanishAt : p.invuln > 0 && (p.invuln >> 2) & 1) return;
+  drawTrail(ctx, p);
+  if (p.state === 'dash') {
+    const img = sprite(DASHING[p.facing]);
+    // Off the ground over a gap.
+    const lift = p.aloft > 0 ? 4 : 1;
+    return drawSprite(ctx, img, centerX(p) - img.w / 2, p.y + p.h - img.h + 1 - lift, { flip: p.facing === 'left' });
+  }
+  const swinging = p.state === 'swing' || p.state === 'spin' || p.state === 'lunge';
+  const armed = swinging || isCharging(p);
+  const step = swinging || p.state === 'throw' || p.state === 'hook' || p.state === 'pound' ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
+  const bob = step === 0 ? 0 : 1;
+  const lunge = swinging ? 2 : 0;
+  const { x, y } = DIRS[p.facing];
+  const img = sprite(FACING_ART[p.facing] + step);
+  const level = swordLevel(progress);
+  if (armed && p.facing === 'up') drawSword(ctx, p, level);
+  const low = p.state === 'pound' && p.timer >= MAUL.windup - 2 && p.facing === 'up';
+  if (low) drawMaul(ctx, p);
+  drawSprite(ctx, img, centerX(p) - img.w / 2 + x * lunge, p.y + p.h - img.h + 1 - bob + y * lunge, {
+    flip: p.facing === 'left',
+    flash: p.state === 'hurt' && p.timer < 4,
+  });
+  if (armed && p.facing !== 'up') drawSword(ctx, p, level);
+  if (p.state === 'pound' && !low) drawMaul(ctx, p);
+  if (progress.owned.has('buckler') && p.state === 'walk' && !armed) drawBuckler(ctx, p, bob);
+}
+
+/** What a dash leaves in the air behind it: fading images, and streaks along the way it went. */
+function drawTrail(ctx: Ctx, p: Player): void {
+  const { trail, heading } = p;
+  const flip = p.facing === 'left';
+  for (let i = DASH.ghosts; i > 0; i--) {
+    const at = trail[trail.length - 1 - i * DASH.ghostGap];
+    if (!at) continue;
+    const img = ghost(DASHING[p.facing], P.t, flip, i > 1);
+    ctx.drawImage(img, Math.round(at.x + p.w / 2 - img.width / 2), Math.round(at.y + p.h - img.height));
+  }
+  if (p.state !== 'dash') return;
+  ctx.fillStyle = P[5];
+  for (const [side, back, length] of [[-6, 9, 7], [1, 12, 10], [6, 8, 6]]) {
+    for (let r = back; r < back + length; r += 2) {
+      const [x, y] = [centerX(p) - heading.x * r - heading.y * side, centerY(p) - 3 - heading.y * r + heading.x * side];
+      ctx.fillRect(Math.round(x), Math.round(y), 2, 1);
+    }
+  }
+}
+
+/** Carried on the near side, so it can be seen from everywhere but behind. */
+function drawBuckler(ctx: Ctx, p: Player, bob: number): void {
+  if (p.facing === 'up') return;
+  const side = p.facing === 'down' ? -5 : p.facing === 'left' ? -4 : 4;
+  const img = sprite('shield');
+  drawSprite(ctx, img, centerX(p) + side - img.w / 2, p.y + p.h - 8 - bob);
+}

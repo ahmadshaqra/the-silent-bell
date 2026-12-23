@@ -8,6 +8,7 @@ const MAX_PARTICLES = 160;
 const BURSTS = {
   spark: { count: 7, speed: 2.2, lift: 0, gravity: 0, life: 12, size: 2, colours: [P[5], P.o, P.n] },
   puff: { count: 10, speed: 1.2, lift: 0.4, gravity: 0, life: 22, size: 3, colours: [P[5], P[4], P[3]] },
+  dust: { count: 5, speed: 0.9, lift: 0.3, gravity: 0, life: 14, size: 2, colours: [P[5], P[4]] },
   hurt: { count: 8, speed: 1.8, lift: 0.5, gravity: 0.08, life: 20, size: 2, colours: [P.l, P.m] },
   leaf: { count: 9, speed: 1.7, lift: 0.9, gravity: 0.07, life: 26, size: 2, colours: [P[7], P[8], P[9], P.a] },
   shard: { count: 9, speed: 1.9, lift: 0.8, gravity: 0.1, life: 22, size: 3, colours: [P.g, P.h, P.i, P.m] },

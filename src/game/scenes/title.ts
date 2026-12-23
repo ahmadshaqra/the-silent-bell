@@ -24,7 +24,7 @@ export function createTitle(game: Game): Scene {
       font.drawOutlined(ctx, 'The Silent', 128, 26, P[5], P[0], 2);
       font.drawOutlined(ctx, 'BELL', 128, 48, P.n, P[0], 5);
       drawMenu(ctx, menu, 128, 108);
-      font.drawCentered(ctx, 'Move: Arrows   Sword: Z   Item: X   Roll: Space', 128, 197, P[4]);
+      font.drawCentered(ctx, 'Move: Arrows   Sword: Z   Item: X   Dash: Space', 128, 197, P[4]);
       font.drawCentered(ctx, 'Talk: Enter    Pause and controls: Esc', 128, 209, P[4]);
     },
   };

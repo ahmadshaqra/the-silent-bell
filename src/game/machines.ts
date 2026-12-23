@@ -15,7 +15,7 @@ import { DIRS, type Dir } from './types';
 export function updateMachines(w: World): void {
   const { player: p, room } = w;
   // Nobody is carried along while they are off the ground.
-  if (p.state !== 'roll' && p.state !== 'hook') ride(w, p, room.solid);
+  if (p.state !== 'dash' && p.state !== 'hook') ride(w, p, room.solid);
   for (const e of w.enemies) if (isWalking(e)) ride(w, e, room.enemySolid);
   for (const t of room.things) {
     if (t.kind === 'vent' && stage(t, w.time) === 'blowing' && overlaps(p, { x: t.x + 3, y: t.y + 3, w: 10, h: 10 })) hurtPlayer(w, VENT.damage, t);

@@ -17,9 +17,9 @@ export interface Transition {
 /** The screen edge the player is walking into, if there is a room beyond it. */
 export function exitDirection(w: World): Dir | null {
   const p = w.player;
-  if (p.state !== 'walk' && p.state !== 'roll') return null;
+  if (p.state !== 'walk' && p.state !== 'dash') return null;
   // Nobody leaps off the edge of the screen: there may be no ground on the far side.
-  if (p.state === 'roll' && p.aloft > 0) return null;
+  if (p.state === 'dash' && p.aloft > 0) return null;
   const dx = w.input.axis('left', 'right');
   const dy = w.input.axis('up', 'down');
   let dir: Dir | null = null;

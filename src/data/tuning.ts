@@ -32,7 +32,7 @@ export const PLAYER = {
   inputBuffer: 8,
 } as const;
 
-export const ROLL = {
+export const DASH = {
   speed: 2.7,
   frames: 17,
   /** Nothing can hurt the player for this much of it. */
@@ -42,6 +42,10 @@ export const ROLL = {
   /** With the cape: longest time over a gap. Enough for two tiles, never for three. */
   aloft: 17,
   fallDamage: 1,
+  /** Images left behind: how many, how many frames apart, and how far back the trail goes. */
+  ghosts: 3,
+  ghostGap: 4,
+  trail: 14,
 } as const;
 
 export const SWORD = {
@@ -63,7 +67,7 @@ export const SWORD = {
 /** Hold the button to wind up, then let go. */
 export const SPIN = { charge: 36, frames: 20, sweep: 7.4, power: 2, pace: 0.75, moveFactor: 0.3 } as const;
 
-/** A thrust out of a roll. */
+/** A thrust out of a dash. */
 export const LUNGE = { frames: 11, recover: 6, speed: 3.6, reach: 24, bonus: 1 } as const;
 
 /** The ring thrown by the best blades. Hits for a share of the sword's own damage. */

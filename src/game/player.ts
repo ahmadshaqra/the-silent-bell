@@ -1,20 +1,17 @@
 import { centerX, centerY, cornerNudge, eject, moveBox, type Rect } from '../engine/collision';
 import { approach, clamp, normalize, type Vec } from '../engine/math';
-import type { Ctx } from '../engine/renderer';
-import { drawSprite } from '../engine/sprites';
-import { BOOMERANG, FEEL, MAUL, PLAYER as T, ROLL, SPIN, SWORD } from '../data/tuning';
-import { sprite } from './assets';
+import { BOOMERANG, DASH, FEEL, PLAYER as T, SPIN, SWORD } from '../data/tuning';
 import { knockback, takeHit, tickInvuln } from './combat';
 import { usableThing, useThing } from './interact';
 import { useItem } from './items';
 import { terrainAt } from './maps';
-import { drawMaul, pound } from './maul';
-import { isCharging, lunge, roll, spin, tryMove } from './moves';
+import { pound } from './maul';
+import { dash, isCharging, lunge, spin, tryMove } from './moves';
 import { burst } from './particles';
 import { pushThing } from './puzzles';
 import type { Room } from './room';
-import { drawSword, SWING_FRAMES, swordLevel, updateSwing } from './sword';
-import type { Player, PlayerState, Progress, World } from './state';
+import { SWING_FRAMES, updateSwing } from './sword';
+import type { Player, PlayerState, World } from './state';
 import { DIRS, type Dir } from './types';
 
 export function createPlayer(tx: number, ty: number, maxHp: number): Player {
@@ -39,6 +36,7 @@ export function createPlayer(tx: number, ty: number, maxHp: number): Player {
     rest: 0,
     aloft: 0,
     footing: { x: 0, y: 0 },
+    trail: [],
     charge: 0,
   };
 }
@@ -51,10 +49,12 @@ function setState(p: Player, state: PlayerState): void {
 export function updatePlayer(w: World): void {
   const p = w.player;
   // The hook and a leap both carry the player over things they couldn't stand on.
-  if (p.state !== 'hook' && p.state !== 'roll') eject(p, w.room.solid);
+  if (p.state !== 'hook' && p.state !== 'dash') eject(p, w.room.solid);
   tickInvuln(p);
   p.timer++;
   STATES[p.state](w, p);
+  if (p.state === 'dash') p.trail.push({ x: p.x, y: p.y });
+  if (p.state !== 'dash' || p.trail.length > DASH.trail) p.trail.shift();
 }
 
 const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
@@ -69,7 +69,7 @@ const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
     if (isCharging(p)) walk(w, p, SPIN.pace, false);
     else walk(w, p, 1, true);
   },
-  roll,
+  dash,
   lunge,
   pound,
   spin(w, p) {
@@ -117,7 +117,7 @@ function startSwing(w: World, p: Player): void {
 export function hurtPlayer(w: World, damage: number, source: Rect): boolean {
   const p = w.player;
   // Nothing can touch the player while the grapple is reeling them in.
-  if (w.hook?.state === 'pull' || (p.state === 'roll' && p.timer <= ROLL.safe)) return false;
+  if (w.hook?.state === 'pull' || (p.state === 'dash' && p.timer <= DASH.safe)) return false;
   // The coat takes the worst out of heavy blows.
   if (damage > 1 && w.progress.owned.has('coat')) damage--;
   const result = takeHit(p, damage, T.invulnFrames);
@@ -181,49 +181,4 @@ function slide(p: Player, axis: 'x' | 'y', dir: number, room: Room): void {
   const nudge = cornerNudge(p, axis, dir, room.solid, T.cornerReach);
   const step = clamp(nudge, -T.cornerSpeed, T.cornerSpeed);
   moveBox(p, axis === 'x' ? 0 : step, axis === 'x' ? step : 0, room.solid);
-}
-
-const WALK_CYCLE = [1, 0, 2, 0];
-const FACING_ART: Record<Dir, string> = { up: 'heroUp', down: 'heroDown', left: 'heroRight', right: 'heroRight' };
-
-export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
-  if (p.state === 'hold') {
-    const item = sprite(p.holding);
-    drawSprite(ctx, sprite('heroHold'), centerX(p) - 8, p.y + p.h - 15);
-    drawSprite(ctx, item, centerX(p) - item.w / 2, p.y + p.h - 17 - item.h);
-    return;
-  }
-  if (p.state === 'dead' ? p.timer >= T.vanishAt : p.invuln > 0 && (p.invuln >> 2) & 1) return;
-  if (p.state === 'roll') {
-    const img = sprite(`heroRoll${(p.timer >> 2) & 1}`);
-    // Higher off the ground over a gap.
-    const lift = Math.round(Math.sin((p.timer / ROLL.frames) * Math.PI) * 3) + (p.aloft > 0 ? 4 : 0);
-    return drawSprite(ctx, img, centerX(p) - img.w / 2, p.y + p.h - img.h + 1 - lift, { flip: p.heading.x < 0 });
-  }
-  const swinging = p.state === 'swing' || p.state === 'spin' || p.state === 'lunge';
-  const armed = swinging || isCharging(p);
-  const step = swinging || p.state === 'throw' || p.state === 'hook' || p.state === 'pound' ? 1 : p.walkFrame === 0 ? 0 : WALK_CYCLE[Math.floor(p.walkFrame / T.stepFrames) % 4];
-  const bob = step === 0 ? 0 : 1;
-  const lunge = swinging ? 2 : 0;
-  const { x, y } = DIRS[p.facing];
-  const img = sprite(FACING_ART[p.facing] + step);
-  const level = swordLevel(progress);
-  if (armed && p.facing === 'up') drawSword(ctx, p, level);
-  const low = p.state === 'pound' && p.timer >= MAUL.windup - 2 && p.facing === 'up';
-  if (low) drawMaul(ctx, p);
-  drawSprite(ctx, img, centerX(p) - img.w / 2 + x * lunge, p.y + p.h - img.h + 1 - bob + y * lunge, {
-    flip: p.facing === 'left',
-    flash: p.state === 'hurt' && p.timer < 4,
-  });
-  if (armed && p.facing !== 'up') drawSword(ctx, p, level);
-  if (p.state === 'pound' && !low) drawMaul(ctx, p);
-  if (progress.owned.has('buckler') && p.state === 'walk' && !armed) drawBuckler(ctx, p, bob);
-}
-
-/** Carried on the near side, so it can be seen from everywhere but behind. */
-function drawBuckler(ctx: Ctx, p: Player, bob: number): void {
-  if (p.facing === 'up') return;
-  const side = p.facing === 'down' ? -5 : p.facing === 'left' ? -4 : 4;
-  const img = sprite('shield');
-  drawSprite(ctx, img, centerX(p) + side - img.w / 2, p.y + p.h - 8 - bob);
 }

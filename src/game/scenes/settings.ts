@@ -8,7 +8,7 @@ import type { Game, Scene } from '../state';
 
 const ACTION_NAMES = {
   up: 'Up', down: 'Down', left: 'Left', right: 'Right',
-  sword: 'Sword', item: 'Use item', swap: 'Next item', roll: 'Roll', interact: 'Talk, open', mute: 'Mute',
+  sword: 'Sword', item: 'Use item', swap: 'Next item', dash: 'Dash', interact: 'Talk, open', mute: 'Mute',
 } as const;
 
 /** Drawn over whatever scene opened it, and returns there when closed. */

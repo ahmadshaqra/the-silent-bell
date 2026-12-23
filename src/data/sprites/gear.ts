@@ -17,8 +17,6 @@ const scroll = (mark: string): Pixels => [
 
 /** Things that make the player stronger, and what they look like in use. */
 export const GEAR_ART: Record<string, Pixels> = {
-  heroRoll0: ['....0000....', '..00tttt00..', '.0tttttttt0.', '.0tt00ttts0.', '0tttjj0ttss0', '0ttjj0f0tss0', '0tllj0ff0ss0', '0tlmmff0tss0', '.0tllttsss0.', '.0sttsssss0.', '..00ssss00..', '....0000....'],
-  heroRoll1: ['....0000....', '..00ssll00..', '.0sssllmt0..', '.0sfflmttt0.', '0ssff0lttt0.', '0st0ff0jtt00', '0stt0j0jttt0', '0sttt0jjttt0', '.0stttttttt0', '.00ttttttt0.', '...00ttt00..', '.....000....'],
   dartUp,
   dartSide: rotated(dartUp),
   dartDown: rotated(rotated(dartUp)),

@@ -26,12 +26,12 @@ npm run preview    # serve the production build
 | Use item | X | K |
 | Next item | C | Q |
 | Pick an item | 1 to 7 | |
-| Roll | Space | L |
+| Dash | Space | L |
 | Talk, read, open | Enter | E |
 | Pause, map, items, settings | Esc | |
 | Mute | | M |
 
-Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to spin, or press it during a roll to lunge.
+Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to spin, or press it during a dash to lunge.
 
 Settings are on the title and pause screens: music and sound volume, text speed, screen shake, picture size and keys.
 

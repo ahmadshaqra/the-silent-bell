@@ -30,9 +30,15 @@ describe('settings', () => {
   });
 
   it('finds a key for an action that is newer than the stored settings', () => {
-    const { roll: _, ...older } = { ...defaultKeys(), mute: 'KeyL' };
+    const { dash: _, ...older } = { ...defaultKeys(), mute: 'KeyL' };
     const { keys } = parseSettings(JSON.stringify({ ...parseSettings(null), keys: older }));
-    expect(keys).toEqual({ ...older, roll: 'KeyF' });
+    expect(keys).toEqual({ ...older, dash: 'KeyF' });
+  });
+
+  it('keeps a key that was chosen when the dash was still a roll', () => {
+    const { dash: _, ...older } = defaultKeys();
+    const { keys } = parseSettings(JSON.stringify({ ...parseSettings(null), keys: { ...older, roll: 'KeyR' } }));
+    expect(keys).toEqual({ ...older, dash: 'KeyR' });
   });
 
   it('names keys readably', () => {

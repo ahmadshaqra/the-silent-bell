@@ -2,7 +2,7 @@ import type { Sound } from '../engine/audio';
 
 export const SOUNDS = {
   swing: [{ wave: 'noise', from: 1800, to: 5200, len: 0.09, vol: 0.12 }],
-  roll: [{ wave: 'noise', from: 700, to: 1900, len: 0.16, vol: 0.13 }],
+  dash: [{ wave: 'noise', from: 2600, to: 500, len: 0.15, vol: 0.14 }],
   spin: [
     { wave: 'noise', from: 1200, to: 5600, len: 0.16, vol: 0.16 },
     { wave: 'noise', from: 1500, to: 6000, at: 0.14, len: 0.18, vol: 0.14 },
