@@ -20,12 +20,15 @@ export type Action = Dir | 'sword' | 'item' | 'swap' | 'roll' | 'interact' | 'pa
 
 export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'
-  | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'steeple' | 'house';
+  | 'orchard' | 'ash' | 'dunes'
+  | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'foundry' | 'loom' | 'steeple' | 'stair' | 'house';
 
-/** Bosses in the order they are met. Each guards one note; the last one guards the ending. */
-export const BOSSES = ['hush', 'gulp', 'rime', 'maro'] as const;
+/** Bosses in the order they are met. Each guards one piece of the bell; the last one guards the ending. */
+export const BOSSES = ['hush', 'gulp', 'rime', 'slag', 'skein', 'maro'] as const;
 export type BossKind = (typeof BOSSES)[number];
-export type EnemyKind = 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk' | BossKind;
+export type EnemyKind =
+  | 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk'
+  | 'ember' | 'clod' | 'digger' | 'skitter' | 'fist' | BossKind;
 
 export const isBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
 
@@ -34,8 +37,8 @@ export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul'
 export type ThingKind =
   | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' // numbered in the map, with parameters
   | 'grass' | 'pot' | 'bramble' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
-  | 'block' | 'plate' | 'chime' | 'torch' | 'gate' // puzzles
-  | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
+  | 'block' | 'plate' | 'chime' | 'torch' | 'peg' | 'gate' // puzzles
+  | 'vent' | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
 
 /** Tools are kept for good; supplies are used up. Either can go on the item button. */
 export type Tool = 'boomerang' | 'grapple' | 'lantern' | 'maul';
@@ -69,8 +72,9 @@ export interface ThingDef {
   when?: string;
 }
 
-/** Special conditions: a dark room, or gates that open once every enemy is beaten. */
-export type Rule = 'dark' | 'clear';
+/** Special conditions: a dark room, gates that open once every enemy is beaten, or a memory of a boss to fight again. */
+export const RULES = ['dark', 'clear', 'echo'] as const;
+export type Rule = (typeof RULES)[number];
 
 /** A room as written in a map file. Never changes at run time. */
 export interface RoomDef {

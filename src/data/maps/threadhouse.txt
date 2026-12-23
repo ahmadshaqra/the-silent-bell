@@ -1,0 +1,162 @@
+; The Threadhouse. Order of play: webgate > ropewalk > shuttle (key) > ropewalk (west lock) > bobbin
+; (blocks) > wardrobe (cape) > attic, by leaping > warp (key) > attic (north lock) > nest.
+
+room webgate
+  area loom 1 3
+  theme loom
+  title The Threadhouse
+  1 portal webwood
+  2 sign Fire for the webs.|Quick feet for whatever lives in them.
+map
+#######..#######
+#p............p#
+#..bb......bb..#
+#..b........b..#
+#.......x......#
+#..~~......~~..#
+#..~~......~~..#
+#..~~......~~..#
+#....x.........#
+#..b........b..#
+#.2....@.......#
+#p............p#
+#######1########
+
+room ropewalk
+  area loom 1 2
+  theme loom
+  title The Threadhouse
+  1 sign Skimmers wore short capes, and never looked down.
+map
+#######..#######
+#p............p#
+#..b........b..#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#..............#
+#...b..1...b...#
+D...............
+#...............
+#......x.......#
+#p............p#
+#######..#######
+
+room shuttle
+  area loom 2 2
+  theme loom
+  title The Threadhouse
+  rules dark
+  1 chest key
+map
+################
+#..b..~~~~..b.1#
+#..b..~~~~..b..#
+#..b........bbb#
+#..bbbb........#
+#.....b..bbbbbb#
+#bbb..b..b.....#
+#..b.....b..x..#
+...bbbb..b..bbb#
+......b..b..b..#
+#..b..b.....b..#
+#p.b..x.....b.p#
+################
+
+room bobbin
+  area loom 0 2
+  theme loom
+  title The Threadhouse
+map
+#######GG#######
+#p............p#
+#..............#
+#...o..s...o...#
+#....B.....~...#
+#~~~.....o.....#
+#~~~...........#
+#~~~.....B..s..#
+#~~~............
+#....o.....o...#
+#..x.......x...#
+#p............p#
+################
+
+room wardrobe
+  area loom 0 1
+  theme loom
+  title The Threadhouse
+  1 chest cape
+map
+################
+#p.........o~~##
+#...P..1....~~..
+#...........~~..
+#~~~~~~~~~~~~~##
+#~~~~~~~~~~~~~##
+#~~~~~~~~~~~~~##
+#..............#
+#..x.......P...#
+#..............#
+#..b...x....b..#
+#p............p#
+#######..#######
+
+room attic
+  area loom 1 1
+  theme loom
+  title The Threadhouse
+  1 sign She hangs above the gap and thinks herself safe.|Even the finest thread can be cut from across a room.
+map
+#######D########
+#p...1........p#
+...............#
+...............#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..............#
+#..b...x....b...
+#..b........b...
+#~~~~......~~~~#
+#~~~~......~~~~#
+#p.....@......p#
+#######..#######
+
+room warp
+  area loom 2 1
+  theme loom
+  title The Threadhouse
+  1 chest key
+map
+################
+#~~~~~~~~~~~~1.#
+#~~~~~~~~~~~~..#
+#~~~~~~~~~..~..#
+#~~~~~~~~~..~..#
+#~~~~~~~~~~~~~~#
+#...~~~~~~~~~~~#
+....~~.f~~..~~~#
+....~~..~~.f~~~#
+#...~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~e.~~~~~~~#
+################
+
+room nest
+  area loom 1 0
+  theme loom
+  title The Nest of Mother Skein
+map
+################
+#p............p#
+#..............#
+#..............#
+#....~~~~~~....#
+#....~....~....#
+#....~.L..~....#
+#....~....~....#
+#....~~~~~~....#
+#..............#
+#..............#
+#p............p#
+#######S########

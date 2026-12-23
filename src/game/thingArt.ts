@@ -9,11 +9,13 @@ function artFor(t: Thing, time: number): string {
     case 'npc':
       return t.def.text + (time % 70 < 35 ? '0' : '1');
     case 'chest':
-      return t.on ? 'chestOpen' : 'chest';
+      return t.art ? (t.on ? '' : t.art) : t.on ? 'chestOpen' : 'chest';
     case 'plate':
       return t.on ? 'plateDown' : 'plate';
     case 'chime':
       return t.on ? 'chimeLit' : 'chime';
+    case 'peg':
+      return t.on ? 'pegDown' : 'peg';
     case 'torch':
       return t.on ? `torchLit${(time >> 3) & 1}` : 'torch';
     case 'sign':
@@ -30,7 +32,7 @@ function artFor(t: Thing, time: number): string {
     case 'crack':
     case 'boulder':
     case 'bramble':
-      return t.on ? '' : t.kind;
+      return t.on ? '' : (t.art ?? t.kind);
     default:
       return t.kind;
   }

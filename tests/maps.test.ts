@@ -6,7 +6,7 @@ import { BOSSES, COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
 import { blockPuzzle } from './support/blocks';
 import { Solver, type State } from './support/solver';
 
-const NEEDED = ['boomerang', 'grapple', 'lantern'];
+const NEEDED = ['boomerang', 'grapple', 'lantern', 'maul', 'cape'];
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
 const EDGES: Record<Dir, { from: (i: number) => [number, number]; to: (i: number) => [number, number]; length: number }> = {
@@ -64,11 +64,11 @@ describe('the quest', () => {
     }
   });
 
-  it('puts every room and every chest within reach, with blastcaps', () => {
+  it('puts every room, chest and echo within reach, with blastcaps', () => {
     const { state } = new Solver(ROOMS, { caps: true }).allStates().find(({ dead }) => dead)!;
     const reached = new Set([...new Solver(ROOMS, { caps: true }).explore(state).values()].map(({ room }) => room.id));
     expect(ROOMS.map((r) => r.id).filter((id) => !reached.has(id))).toEqual([]);
-    const chests = ROOMS.flatMap((r) => r.things.filter((t) => t.kind === 'chest').map((t) => `${r.id}:${t.tx},${t.ty}`));
+    const chests = ROOMS.flatMap((r) => r.things.filter((t) => t.kind === 'chest' || t.kind === 'echo').map((t) => `${r.id}:${t.tx},${t.ty}`));
     expect(chests.filter((id) => !state.done.has(id))).toEqual([]);
   });
 

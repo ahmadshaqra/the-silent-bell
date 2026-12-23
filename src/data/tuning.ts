@@ -76,6 +76,11 @@ export const DARTS = { speed: 5, life: 26, damage: 2 } as const;
 /** Coins and hearts this close come to whoever carries the lodestone. */
 export const LODESTONE = { range: 60, speed: 2.6 } as const;
 
+export const BELT = { speed: 0.7 } as const;
+
+/** Each vent blows once in this many frames, after a hiss. */
+export const VENT = { every: 160, hiss: 26, blow: 44, damage: 1 } as const;
+
 export const FEEL = {
   hitFreeze: 3,
   killFreeze: 5,
@@ -107,10 +112,17 @@ export const ENEMY_STATS = {
   lurker: { w: 12, h: 10, hp: 2, touch: 1 },
   flitter: { w: 10, h: 8, hp: 1, touch: 1 },
   husk: { w: 12, h: 13, hp: 4, touch: 1 },
+  ember: { w: 12, h: 10, hp: 2, touch: 1 },
+  clod: { w: 13, h: 11, hp: 2, touch: 2 },
+  digger: { w: 12, h: 11, hp: 3, touch: 2 },
+  skitter: { w: 13, h: 9, hp: 2, touch: 1 },
+  fist: { w: 18, h: 13, hp: 1, touch: 0 },
   hush: { w: 28, h: 24, hp: 18, touch: 1 },
   gulp: { w: 32, h: 20, hp: 22, touch: 1 },
   rime: { w: 26, h: 22, hp: 24, touch: 1 },
-  maro: { w: 14, h: 16, hp: 39, touch: 1 },
+  slag: { w: 38, h: 24, hp: 30, touch: 1 },
+  skein: { w: 26, h: 20, hp: 32, touch: 1 },
+  maro: { w: 14, h: 16, hp: 48, touch: 1 },
 } as const;
 
 /** Pause after being hit or stunned before an enemy acts again. */
@@ -177,6 +189,47 @@ export const HUSK = {
   lungeFrames: 16,
   lungeDamage: 2,
   recover: 48,
+} as const;
+
+export const EMBER = {
+  speed: 1.1,
+  hop: 26,
+  height: 12,
+  pause: [28, 60],
+  /** Frames spent crouching before each hop. */
+  crouch: 12,
+  stray: 1.2,
+  burn: 75,
+  burnDamage: 1,
+} as const;
+
+export const CLOD = {
+  speed: 0.42,
+  stride: [60, 110],
+  pause: [15, 35],
+  sight: 90,
+  /** Out of its rock, it runs from anyone this close. */
+  scare: 80,
+  fleeSpeed: 1.05,
+} as const;
+
+export const DIGGER = {
+  sight: 130,
+  speed: 0.95,
+  /** How long it stays down at least, and how near it must get to come up. */
+  dig: 50,
+  reach: 15,
+  windup: 24,
+  bite: 24,
+  tired: 62,
+} as const;
+
+export const SKITTER = {
+  speed: 2.1,
+  dart: [13, 24],
+  pause: [22, 50],
+  /** How far to one side of the player it aims. */
+  veer: [0.1, 1.1],
 } as const;
 
 /** Icicles and falling stones: how long the shadow warns, and how much of that is the drop itself. */
@@ -270,9 +323,66 @@ export const RIME = {
   shardDamage: 1,
 } as const;
 
+export const SLAG = {
+  phases: [15],
+  sway: 34,
+  swayFrames: 62,
+  /** Frames between spits, and how the shots fan out in phase 2. */
+  spit: [150, 120],
+  fanGap: 0.35,
+  shotSpeed: 1.6,
+  shotDamage: 1,
+  /** The fists: how high they hang, how fast they follow, and how long each part of a slam takes. */
+  height: 38,
+  speed: [1.7, 2.1],
+  guard: 62,
+  pause: [[95, 130], [70, 95]],
+  hunt: 55,
+  reach: 9,
+  windup: [30, 24],
+  fall: 9,
+  slamDamage: 2,
+  sparks: 8,
+  sparkSpeed: 1.8,
+  sparkLife: 24,
+  /** Time to crack a fist once it is stuck. */
+  stuck: [100, 80],
+  rise: 24,
+  /** How long the door stays open while new fists are cast. */
+  exposed: [200, 180],
+} as const;
+
+export const SKEIN = {
+  phases: [16],
+  /** Out of sight above this height. */
+  height: 150,
+  unseen: 146,
+  climb: 5,
+  lurk: [70, 45],
+  speed: [1.75, 2.1],
+  reach: 8,
+  windup: [30, 24],
+  fall: 12,
+  pounceDamage: 2,
+  landed: [38, 28],
+  pounces: [2, 3],
+  /** Hanging: how long, how high, and how often she spits. */
+  hang: [300, 280],
+  dangle: 22,
+  lower: 3,
+  swing: 7,
+  volleyEvery: [70, 58],
+  fanGap: 0.34,
+  shotSpeed: 1.5,
+  shotDamage: 1,
+  drop: 3,
+  exposed: [200, 180],
+  brood: 3,
+} as const;
+
 /** Values in threes are for each phase. */
 export const MARO = {
-  phases: [26, 13],
+  phases: [32, 16],
   /** Phase in which the light goes out. */
   darkPhase: 2,
   /** How long he stays open after a chime breaks the silence. */
@@ -323,6 +433,7 @@ export const DROPS = {
   enemy: { heart: 0.3, coin: 0.38, silver: 0.07 },
   grass: { heart: 0.08, coin: 0.14, silver: 0 },
   pot: { heart: 0.3, coin: 0.3, silver: 0.05 },
+  boss: { heart: 0.8, coin: 0, silver: 0.2 },
 } as const;
 
 export const BOOMERANG = {

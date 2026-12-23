@@ -1,16 +1,17 @@
 import type { Ctx } from '../../engine/renderer';
 import { PALETTE as P } from '../../data/palette';
-import { HOMECOMING_LINES, NOTES_HOME } from '../../data/script';
+import { HOMECOMING_LINES, PIECES_HOME, WHOLE_LINE } from '../../data/script';
 import { FEEL } from '../../data/tuning';
 import { font } from '../assets';
 import { drawHud } from '../hud';
-import { notesHeld } from '../items';
+import { piecesHeld } from '../items';
 import { findRoom, START_ROOM } from '../maps';
 import { updateMenu, type Menu } from '../menu';
 import { createPauseMenu, drawPause } from '../pause';
 import { RESTORED, writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
+import { DAWN } from '../vista';
 import { HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
 import { createEnding } from './ending';
@@ -50,13 +51,15 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     });
   }
 
-  /** The last boss's note ends the story. Every other one goes home to the bell first. */
+  /** The last boss ends the story. Every other one gives up a piece that goes home to the bell first. */
   function carryHome(boss: BossKind): void {
     if (boss === 'maro') return game.go(createEnding(game, progress));
     progress.checkpoint = START_ROOM;
     writeSave(progress);
-    const notes = notesHeld(progress);
-    game.go(createHomecoming(game, [...HOMECOMING_LINES[boss], NOTES_HOME[notes]], notes, () => game.go(createPlay(game, progress))));
+    const held = piecesHeld(progress).length;
+    const awake = progress.flags.has(RESTORED);
+    const lines = [...HOMECOMING_LINES[boss], awake ? WHOLE_LINE : PIECES_HOME[held]];
+    game.go(createHomecoming(game, lines, awake ? DAWN : held, () => game.go(createPlay(game, progress))));
   }
 
   function run(): void {

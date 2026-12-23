@@ -2,10 +2,9 @@ import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { PALETTE as P } from '../data/palette';
 import { font, sprite } from './assets';
-import { isSupply } from './items';
-import { noteFlag } from './save';
+import { isSupply, PIECES, piecesHeld } from './items';
 import type { Progress, World } from './state';
-import { HUD_H, ROOM_W, type BossKind, type UsableItem } from './types';
+import { HUD_H, ROOM_W, type UsableItem } from './types';
 
 const BOX_X = ROOM_W - 22;
 
@@ -32,15 +31,12 @@ export function drawHearts(ctx: Ctx, hp: number, maxHp: number, x: number, y: nu
   }
 }
 
-/** The pieces of the bell brought home so far, by whoever was guarding them. */
-const TROPHIES: Readonly<Partial<Record<BossKind, string>>> = { hush: 'note', gulp: 'note', rime: 'note' };
-
+/** The pieces of the bell brought home so far. */
 export function drawTrophies(ctx: Ctx, p: Progress, x: number, y: number): void {
   let left = x;
-  for (const [boss, art] of Object.entries(TROPHIES) as [BossKind, string][]) {
-    if (!p.flags.has(noteFlag(boss))) continue;
-    const img = sprite(art);
-    drawSprite(ctx, img, left, y);
+  for (const boss of piecesHeld(p)) {
+    const img = sprite(PIECES[boss]);
+    drawSprite(ctx, img, left, y + 6 - img.h / 2);
     left += img.w + 3;
   }
 }

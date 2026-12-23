@@ -111,6 +111,39 @@ export const SONGS = {
       { wave: 'sine', vol: 0.08, ring: 4, notes: times(4, 'c4:16') },
     ],
   },
+  // Hammers in G minor: a stamping bass, and a tune that keeps getting interrupted.
+  forge: {
+    step: 0.2,
+    voices: [
+      { wave: 'triangle', vol: 0.15, notes: times(2, 'g2 g2 -:2 g3 g2 d3:2  g2 g2 -:2 bb2 a2 g2:2  eb2 eb2 -:2 eb3 eb2 bb2:2  d2 d2 -:2 d3 c3 a2:2') },
+      {
+        wave: 'square', vol: 0.028, ring: 1.2,
+        notes: 'g4:3 bb4 a4:2 -:2  d5:3 c5 bb4:2 -:2  g4:2 bb4:2 eb5:4  d5:6 -:2   f5:3 eb5 d5:2 -:2  c5:3 bb4 a4:2 -:2  bb4:2 g4:2 eb4:4  d4:6 -:2',
+      },
+      { wave: 'noise', vol: 0.07, ring: 0.6, notes: times(16, 'k:2 h s') },
+    ],
+  },
+  // Something small running on something taut, in B minor.
+  loom: {
+    step: 0.17,
+    voices: [
+      { wave: 'triangle', vol: 0.05, notes: roll('b3 d4 f#4', 'b3 d4 g4', 'a3 c#4 f#4', 'a#3 c#4 e4', 'b3 d4 f#4', 'b3 e4 g4', 'a#3 c#4 f#4', 'b3 d4 f#4') },
+      { wave: 'triangle', vol: 0.13, ring: 1.2, notes: 'b2:8 g2:8 d2:8 f#2:8  b2:8 e2:8 f#2:8 b2:8' },
+      { wave: 'sine', vol: 0.085, ring: 2.2, notes: 'f#5:6 e5:2  d5:8  c#5:4 a4:4  a#4:8   b4:4 d5:4  g5:6 f#5:2  e5:4 c#5:4  b4:8' },
+    ],
+  },
+  // Wide open, and a little out to sea, in E phrygian.
+  sands: {
+    step: 0.25,
+    voices: [
+      { wave: 'triangle', vol: 0.12, ring: 1.4, notes: times(2, 'e2:3 b2 e3:2 b2:2  e2:3 b2 e3:2 b2:2  f2:3 c3 f3:2 c3:2  e2:3 b2 g#3:2 b2:2') },
+      {
+        wave: 'triangle', vol: 0.09, ring: 1.5,
+        notes: 'e5:3 f5 e5:2 d5:2  b4:6 -:2  c5:3 d5 c5:2 a4:2  b4:6 -:2   e5:2 g5:2 a5:3 g5  f5:3 e5 d5:4  c5:2 d5 c5 b4:2 a4:2  g#4:2 b4:2 e4:4',
+      },
+      { wave: 'noise', vol: 0.03, ring: 0.5, notes: times(16, 'h:2 h h') },
+    ],
+  },
   // Quick and driving, in D minor.
   boss: {
     step: 0.13,

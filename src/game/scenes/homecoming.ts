@@ -4,7 +4,7 @@ import { font } from '../assets';
 import type { Game, Scene } from '../state';
 import { drawVista } from '../vista';
 
-/** A few quiet lines over the vale as another note goes back in the bell. `light` is how far morning has come. */
+/** A few quiet lines over the vale as another piece goes back in the bell. `light` is how far morning has come. */
 export function createHomecoming(game: Game, lines: readonly string[], light: number, next: () => void): Scene {
   let time = 0;
   return {
@@ -17,7 +17,7 @@ export function createHomecoming(game: Game, lines: readonly string[], light: nu
     },
     draw(ctx) {
       // The sky changes as the bell sounds.
-      drawVista(ctx, time, Math.min(2, time > T.firstLine ? light : light - 1));
+      drawVista(ctx, time, time > T.firstLine ? light : Math.max(0, light - 1));
       lines.forEach((line, i) => {
         if (time > T.firstLine + i * T.lineEvery) font.drawOutlined(ctx, line, 128, 20 + i * 15, P[5], P[0]);
       });

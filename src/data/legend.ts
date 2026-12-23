@@ -1,8 +1,8 @@
-import type { EnemyKind, ThingKind } from '../game/types';
+import type { Dir, EnemyKind, ThingKind } from '../game/types';
 
 export interface Terrain {
   art:
-    | 'ground' | 'path' | 'flags' | 'ice' | 'water' | 'bridge' | 'flowers' | 'rug'
+    | 'ground' | 'path' | 'flags' | 'ice' | 'water' | 'bridge' | 'flowers' | 'rug' | 'belt'
     | 'tree' | 'wall' | 'cliff' | 'pillar' | 'belfry' | 'house' | 'fence' | 'counter' | 'shelf';
   /** Can be walked on. */
   walk: boolean;
@@ -10,6 +10,8 @@ export interface Terrain {
   fly: boolean;
   /** Feet and blocks slide on it. */
   slick?: boolean;
+  /** Carries whoever stands on it along. */
+  push?: Dir;
 }
 
 /** Map characters that are part of the scenery. */
@@ -21,6 +23,10 @@ export const TERRAIN: Readonly<Record<string, Terrain>> = {
   '%': { art: 'rug', walk: true, fly: true },
   '=': { art: 'bridge', walk: true, fly: true },
   i: { art: 'ice', walk: true, fly: true, slick: true },
+  '<': { art: 'belt', walk: true, fly: true, push: 'left' },
+  '>': { art: 'belt', walk: true, fly: true, push: 'right' },
+  '{': { art: 'belt', walk: true, fly: true, push: 'up' },
+  '}': { art: 'belt', walk: true, fly: true, push: 'down' },
   '~': { art: 'water', walk: false, fly: true }, // drawn as a chasm in some themes
   T: { art: 'tree', walk: false, fly: false }, // 2x2 groups become one large tree
   '#': { art: 'wall', walk: false, fly: false },
@@ -45,6 +51,8 @@ export const THINGS: Readonly<Record<string, ThingKind>> = {
   s: 'plate',
   '*': 'chime',
   t: 'torch',
+  V: 'peg',
+  v: 'vent',
   G: 'gate',
   D: 'lock',
   N: 'seal',
@@ -62,9 +70,15 @@ export const ENEMIES: Readonly<Record<string, EnemyKind>> = {
   l: 'lurker', // stands in water
   f: 'flitter',
   u: 'husk',
+  h: 'ember',
+  C: 'clod',
+  d: 'digger',
+  x: 'skitter',
   Z: 'hush',
   U: 'gulp',
   R: 'rime',
+  K: 'slag',
+  L: 'skein',
   M: 'maro',
 };
 

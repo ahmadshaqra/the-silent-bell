@@ -75,7 +75,7 @@ export class Room {
       this.moveTile(block, plate.tx, plate.ty);
       Object.assign(block, { x: plate.x, y: plate.y });
     }
-    for (const t of this.things) if (['gate', 'chime', 'plate', 'torch'].includes(t.kind)) t.on = true;
+    for (const t of this.things) if (['gate', 'chime', 'plate', 'torch', 'peg'].includes(t.kind)) t.on = true;
   }
 
   /** Blocks walking. Beyond the edge counts as solid; leaving a room is handled by the scene. */

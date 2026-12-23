@@ -107,9 +107,11 @@ room belfry
   area steeple 1 0
   theme steeple
   title The Belfry
+  1 portal stairfoot when restored
+  2 portal summit when dawn
 map
 ################
-#..............#
+#.....1..2.....#
 #.*..........*.#
 #..............#
 #..............#

@@ -1,0 +1,165 @@
+; The Echoing Stair, open once the bell has been rung. One old enemy after another, then the best
+; sword there is: stairfoot > five echoes, with a rest halfway > summit.
+
+room stairfoot
+  area stair 0 2
+  theme stair
+  title The Echoing Stair
+  1 portal belfry
+  2 sign Every sound the bell has made is still up here somewhere.|So is everything it frightened.
+map
+#######..#######
+#p............p#
+#..............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#..............#
+#..............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#..............#
+#.2....@.......#
+#p............p#
+#######1########
+
+room stairhush
+  area stair 0 1
+  theme stair
+  title Echo of the Hush
+  rules clear echo
+map
+#######GG#######
+#p............p#
+#..............#
+#..............#
+#..............#
+#..............#
+#......Z.......#
+#..............#
+#..............#
+#..............#
+#..............#
+#p............p#
+#######SS#######
+
+room stairgulp
+  area stair 0 0
+  theme stair
+  title Echo of the Gulp
+  rules clear echo
+map
+################
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#......U.......#
+#..............G
+#..............G
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######SS#######
+
+room stairrime
+  area stair 1 0
+  theme stair
+  title Echo of the Rimeheart
+  rules clear echo
+map
+################
+#p............p#
+#..............#
+#....iiiiii....#
+#...iiiiiiii...#
+#...iiiRiiii...#
+S...iiiiiiii...#
+S....iiiiii....#
+#..............#
+#..............#
+#..............#
+#p............p#
+#######GG#######
+
+room landing
+  area stair 1 1
+  theme stair
+  title The Echoing Stair
+  1 sign Halfway up, or halfway down. Rest a while either way.
+map
+#######..#######
+#pp..........pp#
+#p....1.......p#
+#..............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#...............
+#......@........
+#..~~~....~~~..#
+#..~~~....~~~..#
+#p............p#
+#pp..........pp#
+################
+
+room stairslag
+  area stair 2 1
+  theme stair
+  title Echo of the Clinker
+  rules clear echo
+map
+#######GG#######
+#p............p#
+#..............#
+#......K.......#
+#..............#
+#..............#
+S..............#
+S..............#
+#..............#
+#..............#
+#..............#
+#p............p#
+################
+
+room stairskein
+  area stair 2 0
+  theme stair
+  title Echo of Mother Skein
+  rules clear echo
+map
+################
+#p............p#
+#..............#
+#..............#
+#....~~~~~~....#
+#....~....~....#
+#....~.L..~....G
+#....~....~....G
+#....~~~~~~....#
+#..............#
+#..............#
+#p............p#
+#######SS#######
+
+room summit
+  area stair 3 0
+  theme stair
+  title The Last Echo
+  1 chest dawn
+  2 portal belfry
+  3 sign One toll for morning. One for noon. One for coming home.|And one for whoever carried it.
+map
+################
+################
+######~~~~######
+####~~~~~~~~####
+###~~~.13.~~~###
+###~~......~~###
+....~......~~###
+....~......~~###
+###~~......~~###
+###~~~....~~~###
+####~~~..~~~####
+#######2########
+################

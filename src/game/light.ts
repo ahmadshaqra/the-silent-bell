@@ -65,4 +65,6 @@ const AIR = {
   snow: { count: 42, fall: 0.45, drift: -0.2, colours: [P[5], P.e, P[5]] },
   fireflies: { count: 12, fall: 0, drift: 0.02, colours: [P.o, P.a] },
   motes: { count: 16, fall: -0.12, drift: 0.05, colours: [P[4], P[3]] },
+  embers: { count: 14, fall: -0.3, drift: 0.08, colours: [P.n, P.m, P[3]] },
+  leaves: { count: 12, fall: 0.22, drift: -0.12, colours: [P.n, P.m, P.o] },
 } as const;

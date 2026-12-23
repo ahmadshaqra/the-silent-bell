@@ -1,16 +1,20 @@
 import { ITEMS } from '../data/items';
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
+import cinderworks from '../data/maps/cinderworks.txt?raw';
 import cistern from '../data/maps/cistern.txt?raw';
 import interiors from '../data/maps/interiors.txt?raw';
 import overworld from '../data/maps/overworld.txt?raw';
 import rimehold from '../data/maps/rimehold.txt?raw';
+import southlands from '../data/maps/southlands.txt?raw';
+import stair from '../data/maps/stair.txt?raw';
 import steeple from '../data/maps/steeple.txt?raw';
+import threadhouse from '../data/maps/threadhouse.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
 import { THEMES } from '../data/themes';
-import { COLS, DIRS, ROWS, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
+import { COLS, DIRS, ROWS, RULES, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
-const SPECIAL_FLOORS = ',_%i=';
+const SPECIAL_FLOORS = ',_%i=<>{}';
 type Fail = (why: string) => never;
 
 /** Parses a map file. The format is described in the README. */
@@ -43,7 +47,7 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
   const theme = field('theme') as ThemeName;
   if (!(theme in THEMES)) fail(`unknown theme "${theme}"`);
   const rules = new Set((fields.get('rules') ?? '').split(' ').filter(Boolean) as Rule[]);
-  for (const rule of rules) if (rule !== 'dark' && rule !== 'clear') fail(`unknown rule "${rule}"`);
+  for (const rule of rules) if (!RULES.includes(rule)) fail(`unknown rule "${rule}"`);
 
   const things: ThingDef[] = [];
   const enemies: RoomDef['enemies'][number][] = [];
@@ -94,7 +98,7 @@ function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
   return { item: item as LootKind, amount };
 }
 
-export const ROOMS: readonly RoomDef[] = [overworld, interiors, undercroft, cistern, rimehold, steeple].flatMap(parseMaps);
+export const ROOMS: readonly RoomDef[] = [overworld, southlands, interiors, undercroft, cistern, rimehold, cinderworks, threadhouse, steeple, stair].flatMap(parseMaps);
 
 export function findRoom(id: string): RoomDef {
   const room = ROOMS.find((r) => r.id === id);

@@ -6,12 +6,22 @@ import { COLS, DIRS, ROWS, type RoomDef } from '../../src/game/types';
 const STEPS = Object.values(DIRS);
 const index = (x: number, y: number) => y * COLS + x;
 
-/**
- * Tries every way of shoving a room's blocks about, including slides across ice. `solvable` means
- * every plate can be covered; `trapped` lists block positions that would cut the player off from
- * the way out.
- */
-export function blockPuzzle(room: RoomDef): { solvable: boolean; trapped: string[] } {
+interface Verdict {
+  /** Every plate can be covered. */
+  solvable: boolean;
+  /** Block positions that would cut the player off from the way out. */
+  trapped: string[];
+}
+
+const verdicts = new Map<RoomDef, Verdict>();
+/** Tries every way of shoving a room's blocks about, including slides across ice. */
+export function blockPuzzle(room: RoomDef): Verdict {
+  const verdict = verdicts.get(room) ?? explore(room);
+  verdicts.set(room, verdict);
+  return verdict;
+}
+
+function explore(room: RoomDef): Verdict {
   const start = room.things.filter((t) => t.kind === 'block').map((t) => index(t.tx, t.ty));
   const plates = room.things.filter((t) => t.kind === 'plate').map((t) => index(t.tx, t.ty));
   // Gates start shut, pots and other obstacles might not have been cleared yet.
@@ -54,7 +64,7 @@ export function blockPuzzle(room: RoomDef): { solvable: boolean; trapped: string
     const [x, y] = [i % COLS, Math.floor(i / COLS)];
     if ((x === 0 || y === 0 || x === COLS - 1 || y === ROWS - 1) && open(x, y)) doorways.push(i);
   }
-  const result = { solvable: false, trapped: [] as string[] };
+  const result: Verdict = { solvable: false, trapped: [] };
   const visited = new Set<string>();
   const queue = doorways.slice(0, 1).map((player) => ({ blocks: start, player }));
   while (queue.length > 0) {

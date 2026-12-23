@@ -1,9 +1,10 @@
 import { centerX, centerY, moveBox, type Rect } from '../../engine/collision';
 import { clamp, normalize, randomBetween, type Vec } from '../../engine/math';
 import type { Ctx } from '../../engine/renderer';
+import { ENEMY_STATS } from '../../data/tuning';
 import { burst } from '../particles';
 import type { Enemy, EnemyState, World } from '../state';
-import { ROOM_H, ROOM_W, type Dir, type Weapon } from '../types';
+import { ROOM_H, ROOM_W, type Dir, type EnemyKind, type Weapon } from '../types';
 
 export interface Hit {
   weapon: Weapon;
@@ -32,6 +33,32 @@ export interface EnemyType {
   shadow?(e: Enemy): boolean;
   /** Takes over drawing entirely. */
   draw?(ctx: Ctx, e: Enemy, time: number): void;
+}
+
+/** A new enemy in the middle of a tile. */
+export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
+  const { w, h, hp } = ENEMY_STATS[kind];
+  return {
+    kind,
+    x: tx * 16 + 8 - w / 2,
+    y: ty * 16 + 8 - h / 2,
+    w,
+    h,
+    hp,
+    state: 'rest',
+    timer: 20 + Math.random() * 60,
+    dir: { x: 1, y: 0 },
+    facing: 'down',
+    flash: 0,
+    stun: 0,
+    knock: { x: 0, y: 0 },
+    knockTime: 0,
+    phase: 0,
+    combo: 0,
+    streak: 0,
+    z: 0,
+    shell: 0,
+  };
 }
 
 /** Switches state for a fixed time, or a random time within a range. */

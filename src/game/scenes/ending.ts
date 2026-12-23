@@ -5,7 +5,7 @@ import { font } from '../assets';
 import { START_ROOM } from '../maps';
 import { RESTORED, writeSave } from '../save';
 import type { Game, Progress, Scene } from '../state';
-import { drawVista } from '../vista';
+import { DAWN, drawVista } from '../vista';
 import { playTime } from './files';
 import { createTitle } from './title';
 
@@ -25,7 +25,7 @@ export function createEnding(game: Game, progress: Progress): Scene {
       if (pressed && time > T.skipAfter) game.go(createTitle(game));
     },
     draw(ctx) {
-      drawVista(ctx, time, 3);
+      drawVista(ctx, time, DAWN);
       lines.forEach((line, i) => {
         if (time > T.firstLine + i * T.lineEvery) font.drawOutlined(ctx, line, 128, 14 + i * 15, P[5], P[0]);
       });

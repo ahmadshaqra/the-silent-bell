@@ -3,7 +3,7 @@ import { ITEMS } from '../data/items';
 import { LOCKED_LINE, NPC_LINES, SEALED_LINE, THANKS } from '../data/script';
 import { PLAYER } from '../data/tuning';
 import { say } from './dialogue';
-import { gainLoot, notesHeld } from './items';
+import { gainLoot, hasEveryPiece } from './items';
 import { burst } from './particles';
 import { RESTORED } from './save';
 import { offerWare } from './shop';
@@ -64,11 +64,11 @@ export function showOff(w: World, icon: string, text: string, onClose?: () => vo
   });
 }
 
-/** Opens a lock with a key from this dungeon, or the seal with all three notes. */
+/** Opens a lock with a key from this dungeon, or the seal with every piece of the bell. */
 export function tryUnlock(w: World, t: Thing): boolean {
   const { keys, flags } = w.progress;
   const { area } = w.room.def;
-  if (t.kind === 'seal' ? notesHeld(w.progress) < 3 : !keys[area]) return false;
+  if (t.kind === 'seal' ? !hasEveryPiece(w.progress) : !keys[area]) return false;
   if (t.kind === 'lock') keys[area]--;
   t.on = true;
   flags.add(t.id);

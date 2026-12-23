@@ -1,4 +1,5 @@
 import { mirrored, recoloured, type Pixels } from '../../engine/sprites';
+import { THING_ART } from './things';
 
 /** Face and clothes shared by the villagers. H is hair, C the coat and D its shaded side. */
 const FACE = ['..0pj0jj', '...0jjjp', '...0jjjj'];
@@ -58,6 +59,19 @@ export const PEOPLE_ART: Record<string, Pixels> = {
   ...villager('tansy', ['........', '.....000', '...00rrr', '..0rrqrr', '.0rrrrrr', '.00Hjjjj', ...FACE, '..0CCnnn', ...COAT.slice(1)], { H: 'f', C: 'q', D: 's' }),
   // Maro once the bell is off his head: white hair, long beard, the same robe.
   ...villager('ringer', ['........', '.....000', '...00444', '..044555', '.0445555', '.04pjjjj', ...FACE, '..044555', '.0CC4555', '.0CDC455', '.0pDCC45', '..0DCCCC', '..0DDDDD', '...00000'], { C: 't', D: 's' }),
+  // Bram the swordmaster: bald, broad, and a moustache you could hang a coat on.
+  ...villager('bram', ['........', '....0000', '...0jjjj', '..0jjjjj', '..0jjjjj', '..0lllll', '..0pjjjj', '..0pj0jj', '...0jHHj', '...0HHHH', '..0CCHjj', '.0CCCCCC', '.0CDCnnn', '.0pDCCCC', '..0DDDDD', '...00000'], { H: 'f', C: '3', D: '2' }),
+  // Moth, listening, in a long hood with pale tufts.
+  ...villager('moth', ['..0.....', '..040.00', '...04055', '...00555', '..045555', '..045000', '..050jjj', '..050c0j', '..045jjj', '..0455jj', '..0CC555', '.0CCCC55', '.0CDCCC5', '.0pDCCCC', '..0DDDDD', '...00000'], { C: 'v', D: 'u' }),
+  // Juno, soot to the elbows.
+  ...villager('juno', ['........', '.....000', '...00HHH', '..0HHHHH', '.0HHHHHH', '.0HHjjjj', '..0pj0jj', '..01jjjp', '...01jjj', '..0CCjjj', '.0CCnnnn', '.0CDnnnn', '.02Dnnnn', '..0Dgggg', '..0DDDDD', '...00000'], { H: '1', C: 'm', D: 'l' }),
+  // Ossie, in a beekeeper's hat and veil.
+  ...villager('ossie', ['........', '....0000', '...0oooo', '...0oooo', '.0000000', '0ooooooo', '.0004545', '..05pj0j', '..04jjjp', '..05jjjj', '..0C4545', '.0CCCCCC', '.0CDCCCC', '.0pDCCCC', '..0DDDDD', '...00000'], { C: 'o', D: 'n' }),
+  // Sable, wrapped up against the sand.
+  ...villager('sable', ['........', '.....000', '...00eee', '..0eeeee', '.0eeeeee', '.0eedddd', '..0pj0jj', '..0ddddd', '..0eeddd', '..0CCeee', '.0CCCCCe', '.0CDCCCC', '.0pDCCCC', '..0DCCCC', '..0DDDDD', '...00000'], { C: 'i', D: 'h' }),
+  // Linn has only her stone, but people do talk to it.
+  linn0: THING_ART.grave,
+  linn1: THING_ART.grave,
   // Nettie, small, with pigtails.
   ...villager(
     'nettie',

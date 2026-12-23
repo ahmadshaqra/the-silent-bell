@@ -1,4 +1,7 @@
+import { ECHOES, echoesFound } from '../game/echoes';
+import { RESTORED } from '../game/save';
 import type { Progress } from '../game/state';
+import type { Keepsake } from '../game/types';
 
 /** A favour for somebody, listed in the journal from when it starts. */
 export interface Quest {
@@ -9,13 +12,66 @@ export interface Quest {
   hint: (p: Progress) => string;
 }
 
+/** Set as favours are done. */
 export const THANKED = 'nettie-thanked';
+export const SWAPPING = 'nettie-feather';
+export const PLANTED = 'linn-flower';
+
+const met = (name: string) => (p: Progress) => p.flags.has(`met:${name}`);
+
+/** The Long Swap: who wants each thing, for whoever is carrying it. */
+const SWAP_HINTS: Partial<Record<Keepsake, string>> = {
+  feather: 'A goose feather makes a fine fishing fly. Corrin is always out on the pier at Heron Coast.',
+  herring: 'A smoked herring would cheer somebody who works beside a fire all day. Try Kilngate.',
+  coal: 'Coal smoke makes bees sleepy. There is a beekeeper in Goldenbough Orchard.',
+  honey: 'Honey is the thing for a sore throat. Somebody in Mothwood has nearly lost their voice.',
+  moonsilver: 'Moonsilver rings when you breathe on it. Hilde would know what to do with that.',
+};
 
 export const QUESTS: readonly Quest[] = [
   {
     title: "Nettie's Whistle",
-    started: (p) => p.flags.has('met:nettie') || p.owned.has('whistle'),
+    started: (p) => met('nettie')(p) || p.owned.has('whistle'),
     done: (p) => p.flags.has(THANKED),
     hint: (p) => (p.owned.has('whistle') ? 'Take the tin whistle back to Nettie in Bellwick.' : 'Nettie dropped her whistle by the water in the Soft Fen.'),
+  },
+  {
+    title: 'The Long Swap',
+    started: (p) => p.flags.has(SWAPPING),
+    done: (p) => p.owned.has('song'),
+    hint: (p) => Object.entries(SWAP_HINTS).find(([item]) => p.owned.has(item as Keepsake))?.[1] ?? '',
+  },
+  {
+    title: 'The Proving Ring',
+    started: met('bram'),
+    done: (p) => p.owned.has('coat'),
+    hint: () => 'Beat everyone in the ring behind Bram\'s Hall, in Mumblewood, without leaving.',
+  },
+  {
+    title: 'Star Iron',
+    started: (p) => p.owned.has('iron') || (met('hilde')(p) && p.owned.has('edge')),
+    done: (p) => p.owned.has('temper'),
+    hint: (p) => (p.owned.has('iron') ? 'Take the star iron to Hilde.' : 'Something fell on the ridge north of Goldenbough Orchard. Hilde would like a piece of it.'),
+  },
+  {
+    title: 'A Flower for Linn',
+    started: (p) => met('linn')(p) || p.owned.has('snowbell'),
+    done: (p) => p.flags.has(PLANTED),
+    hint: (p) => (p.owned.has('snowbell') ? "Take the snowbell to Linn's Rest." : "Snowbells used to grow at Linn's Rest. One must have taken root somewhere, even in ash."),
+  },
+  {
+    title: 'Echoes of the Bell',
+    started: (p) => met('moth')(p) || echoesFound(p) > 0,
+    done: (p) => p.owned.has('satchel'),
+    hint: (p) =>
+      echoesFound(p) === ECHOES
+        ? 'You have caught every one. Moth will want to hear them, in the house in Mothwood.'
+        : `${echoesFound(p)} of ${ECHOES} caught. They glimmer in quiet corners. Moth, in Mothwood, collects them.`,
+  },
+  {
+    title: 'The Echoing Stair',
+    started: (p) => p.flags.has(RESTORED),
+    done: (p) => p.owned.has('dawn'),
+    hint: () => 'A stair has opened in the belfry, at the top of the Steeple. Old enemies wait on it.',
   },
 ];

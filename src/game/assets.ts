@@ -4,6 +4,7 @@ import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
 import { HUSH_ART } from '../data/sprites/hush';
 import { ENEMY_ART } from '../data/sprites/enemies';
+import { FOUNDRY_ART } from '../data/sprites/foundry';
 import { GEAR_ART } from '../data/sprites/gear';
 import { GULP_ART } from '../data/sprites/gulp';
 import { HERO_ART } from '../data/sprites/hero';
@@ -16,6 +17,7 @@ import { PEOPLE_ART } from '../data/sprites/people';
 import { RIME_ART } from '../data/sprites/rime';
 import { TERRAIN_ART } from '../data/sprites/terrain';
 import { THING_ART } from '../data/sprites/things';
+import { WILD_ART } from '../data/sprites/wilds';
 import { THEMES } from '../data/themes';
 import type { ThemeName } from './types';
 
@@ -30,6 +32,8 @@ const ALL_ART: Record<string, Pixels> = {
   ...MECHANISM_ART,
   ...OBSTACLE_ART,
   ...PEOPLE_ART,
+  ...FOUNDRY_ART,
+  ...WILD_ART,
   ...HUSH_ART,
   ...GULP_ART,
   ...RIME_ART,

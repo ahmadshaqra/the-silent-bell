@@ -7,11 +7,12 @@ import { sprite } from './assets';
 import { heal } from './combat';
 import { say } from './dialogue';
 import { giveLoot, showOff } from './interact';
-import { ECHOES, echoesFound, gainLoot } from './items';
+import { ECHOES, echoesFound } from './echoes';
+import { gainLoot, PIECES } from './items';
 import { burst } from './particles';
 import { beatenFlag, noteFlag } from './save';
 import type { Pickup, World } from './state';
-import { isBoss, type RoomDef } from './types';
+import { isBoss, type BossKind, type RoomDef } from './types';
 
 /** Rolls a drop table and pops the result out at a point. */
 export function dropLoot(w: World, table: keyof typeof DROPS, x: number, y: number): void {
@@ -37,12 +38,12 @@ export function placedPickups(def: RoomDef, flags: ReadonlySet<string>): Pickup[
   );
   // If the player beat a boss but left without its note, it is still there waiting.
   const notes = def.enemies.flatMap((e) =>
-    isBoss(e.kind) && flags.has(beatenFlag(e.kind)) ? [placed('note', noteFlag(e.kind), e.tx, e.ty)] : [],
+    isBoss(e.kind) && !def.rules.has('echo') && flags.has(beatenFlag(e.kind)) ? [placed('note', noteFlag(e.kind), e.tx, e.ty)] : [],
   );
   return [...loose, ...notes].filter((p) => !flags.has(p.flag!));
 }
 
-/** A beaten boss's note floats down to the middle of the room. */
+/** A beaten boss's piece of the bell floats down to the middle of the room. */
 export function dropNote(w: World): void {
   const note = placedPickups(w.room.def, w.progress.flags).find((p) => p.kind === 'note');
   if (note) w.pickups.push({ ...note, z: 40 });
@@ -88,22 +89,25 @@ function catchEcho(w: World): void {
   say(w, `You caught an echo of the bell! That makes ${echoesFound(w.progress)} of ${ECHOES}.`);
 }
 
-/** A note makes the player hardier, and is the cue to head home. */
+const bossOf = (def: RoomDef): BossKind | undefined => def.enemies.map((e) => e.kind).find(isBoss);
+
+/** A piece of the bell makes the player hardier, and is the cue to head home. */
 function takeNote(w: World): void {
-  const boss = w.room.def.enemies.map((e) => e.kind).find(isBoss);
+  const boss = bossOf(w.room.def);
   if (!boss) return;
   gainLoot(w, { item: 'vessel', amount: 1 });
-  showOff(w, 'note', NOTE_LINES[boss], () => (w.homeward = boss));
+  showOff(w, PIECES[boss], NOTE_LINES[boss], () => (w.homeward = boss));
 }
 
 const SPIN = [0, 1, 2, 1];
 /** Pickups that hang in the air, turning. */
 const FLOATS: readonly Pickup['kind'][] = ['echo'];
 
-export function drawPickup(ctx: Ctx, p: Pickup): void {
+export function drawPickup(ctx: Ctx, w: World, p: Pickup): void {
   if (!p.flag && p.age > T.life - T.blink && (p.age >> 2) & 1) return;
   const spin = SPIN[(p.age >> 3) & 3];
-  const img = sprite(p.kind === 'heart' ? 'heart2' : p.kind === 'coin' || p.kind === 'silver' ? p.kind + spin : p.kind);
+  const boss = p.kind === 'note' && bossOf(w.room.def);
+  const img = sprite(boss ? PIECES[boss] : p.kind === 'heart' ? 'heart2' : p.kind === 'coin' || p.kind === 'silver' ? p.kind + spin : p.kind);
   const lift = FLOATS.includes(p.kind) ? 3 + Math.round(Math.sin(p.age / 14) * 2) : p.z;
   drawSprite(ctx, img, p.x + (p.w - img.w) / 2, p.y + p.h - img.h - lift);
 }

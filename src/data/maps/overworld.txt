@@ -1,4 +1,5 @@
-; The overworld: 4x4 screens. See the README for the format and src/data/legend.ts for the characters.
+; The old vale: 4x4 screens. The rest is in southlands.txt. See the README for the format and
+; src/data/legend.ts for the characters.
 ;
 ;   frostgate  pass      cairn   steeple
 ;   village    meadow    forest  deepwood
@@ -33,17 +34,18 @@ room forest
   title Mumblewood
   1 chest coins 10
   2 sign Rambeetles charge at whatever crosses their path.|Step aside and let them meet a tree.
+  3 portal dojo
 map
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
-TT.."TT""..""1TT
-TT..:TT"....".TT
-T"....2.......TT
-,,,,,,,,..c...,,
+TT.."TT""HHH"1TT
+TT..:TT".HHH".TT
+T"....2..H3H..TT
+,,,,,,,,......,,
 ,,,,,,,,,,,,,,,,
 TT....,,,,,,."TT
 TT.."TT..,,,..TT
-TT"w.TT..,,,.:TT
+TT"w.TT.c,,,.:TT
 TT"".."...,,..TT
 TTTT""TT..,,..TT
 TTTT""TT..,,..TT
@@ -78,7 +80,7 @@ map
 TTTT""TT..,,..TT
 TTTT""TT..,,..TT
 TT....:...,,..TT
-TT#######.,,."TT
+TT#######.,,e"TT
 TT#######.,,..TT
 TT###1###2,,o.TT
 ,,..___...,,,,,,
@@ -101,7 +103,7 @@ room village
 map
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
-T.HHH.HHH..HHH.T
+TeHHH.HHH..HHH.T
 T:HHH.HHH:.HHH"T
 T.H1H.H2H..H3H"T
 T,,,,,,,,,,,,,,,
@@ -156,14 +158,14 @@ map
 ~~..%%%%%%%%%..T
 ~~.""...w....""T
 ~~~..:....".:""T
-~~~~~~~~~TTTTTTT
-~~~~~~~~~TTTTTTT
+~~~~~~~~~QQTTTTT
+~~~~~~~~~,,TTTTT
 
 room rest
   area overworld 0 2
   theme field
   title Linn's Rest
-  1 grave Linn, daughter of Maro.|She went out to meet the first snow.
+  1 npc linn
 map
 TTTT..,,..TTTTTT
 TTTT..,,..TTTTTT
@@ -196,8 +198,8 @@ T."..~~~~....".T
 T"..~~~~~~~..w.T
 T...~l~~~~~~.."T
 TT.."~~~1"~~.."T
-TT."""""""~""TTT
-TTTTTTTTTTTTTTTT
+TT.""QQ"""~""TTT
+TTTTT,,TTTTTTTTT
 
 room marsh
   area overworld 2 1
@@ -212,7 +214,7 @@ TT~~...,,.."..TT
 T~~l~~.,,...."TT
 T~~~~~.,,.~~~..T
 TT~~..,,,~~~l~.T
-,,,,,,,,.~~~~~.T
+,,,,,,,,.~~~~~Q,
 ,,,,,,,,..~~~..T
 TT2."1.,,....w.T
 TT~~~..,,.~~~~~T
@@ -253,9 +255,9 @@ TTTTTTbbbbTTTTTT
 TT.."..,,..^^^^T
 TT."TT.,,..^^1^T
 T..."TT,,3.^^X^T
-,,,,..TT,,.....T
-,,,,,,..,,,,..cT
-TT"..,,,,TT,,..T
+,,,,..TT,,,,,,b,
+,,,,,,..,,,,,,b,
+TT"..,,,,TT,,c.T
 TT.:.TT,,TT.,,.T
 TTw..TT,,...."2T
 TT.""..,,..c."TT
@@ -324,7 +326,7 @@ T..2....,,,,,,,,
 T...f.......:..T
 T.""...iiii...TT
 T"":..iiiiiii.fT
-TT....iiiiii.."T
+TTe...iiiiii.."T
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
 
@@ -345,6 +347,6 @@ map
 T....,,,,..u..TT
 T.o..,,,,..o...T
 T....,,,,.....:T
-T.o...,,,..o.."T
+Teo...,,,..o.."T
 TTTTTT.,,.TTTTTT
 TTTTTT.,,.TTTTTT

@@ -4,6 +4,7 @@ import { giveLoot } from './interact';
 import { capacity, isSupply } from './items';
 import type { World } from './state';
 import type { Thing } from './things';
+import type { Belonging } from './types';
 
 /** Offers something for sale. Supplies can be bought again and again; anything else sells once. */
 export function offerWare(w: World, t: Thing): void {
@@ -22,6 +23,8 @@ export function offerWare(w: World, t: Thing): void {
       t.on = true;
       p.flags.add(t.id);
     }
+    // Something made to order uses up what it was made from.
+    if (t.def.when) p.owned.delete(t.def.when as Belonging);
     giveLoot(w, loot);
   });
 }

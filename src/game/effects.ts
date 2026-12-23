@@ -37,6 +37,7 @@ const EFFECTS: Partial<Record<ThingKind, Effect>> = {
   crack: { by: ['blast'], run: clear('rubble', 'smash') },
   boulder: { by: ['maul'], run: clear('rubble', 'smash') },
   chime: { by: ['sword', 'boomerang', 'hook', 'blast', 'maul', 'dart'], run: (w, t) => activate(w, t, 'spark', 'chime') },
+  peg: { by: ['maul'], run: (w, t) => activate(w, t, 'puff', 'bonk') },
   torch: { by: ['flame'], run: (w, t) => activate(w, t, 'ember', 'burn') },
 };
 

@@ -34,7 +34,7 @@ function canSlide(w: World, block: Thing, dir: Vec): boolean {
   return ![w.player, ...w.enemies].some((e) => overlaps(e, tileRect(tx, ty)));
 }
 
-/** Rings a chime or lights a torch. They stay that way while the player is in the room. */
+/** Rings a chime, lights a torch or drives in a peg. They stay that way while the player is in the room. */
 export function activate(w: World, t: Thing, particles: BurstName, sound: SoundName): void {
   t.on = true;
   burst(w, particles, centerX(t), centerY(t));
@@ -45,7 +45,7 @@ const solved = (w: World) => w.progress.flags.has(w.room.solvedFlag);
 
 /**
  * Slides blocks, presses plates and opens the room's gates once every condition is met: all plates
- * held down, all chimes ringing, all torches lit and, if the room says so, every enemy beaten.
+ * held down, all chimes ringing, all torches lit, all pegs driven in and, if the room says so, every enemy beaten.
  */
 export function updatePuzzles(w: World): void {
   const { things, def } = w.room;
@@ -64,7 +64,7 @@ export function updatePuzzles(w: World): void {
         w.sfx('plate');
       }
       standing ||= stoodOn;
-    } else if (t.kind !== 'chime' && t.kind !== 'torch') continue;
+    } else if (t.kind !== 'chime' && t.kind !== 'torch' && t.kind !== 'peg') continue;
     conditions++;
     met &&= t.on;
   }

@@ -1,32 +1,30 @@
 import { beatenFlag, noteFlag, RESTORED } from '../game/save';
 import type { Progress } from '../game/state';
-import type { Belonging, BossKind, Loot } from '../game/types';
-import { THANKED } from './quests';
+import { BOSSES, type BossKind } from '../game/types';
+import { FOLK_LINES, FOLK_THANKS, swap, type Talk } from './folk';
+import { SWAPPING, THANKED } from './quests';
 
-/** What an NPC says. "|" starts a new page. */
-interface Talk {
-  text: string;
-  /** Remembered once the conversation is over. */
-  flag?: string;
-  /** Handed over, each way, once the conversation is over. */
-  give?: Loot;
-  take?: Belonging;
-  /** There is still something to do for them, so this gets said even after the ending. */
-  errand?: boolean;
-}
-
-const hasNote = (p: Progress, boss: BossKind) => p.flags.has(noteFlag(boss));
-/** The first note the player hasn't brought home, in the order the story expects. */
-const missingNote = (p: Progress) => (['hush', 'gulp', 'rime'] as const).find((boss) => !hasNote(p, boss));
+const hasPiece = (p: Progress, boss: BossKind) => p.flags.has(noteFlag(boss));
+/** The first piece of the bell the player hasn't brought home, by who has it, in the order the story expects. */
+const missingPiece = (p: Progress) => BOSSES.find((boss) => boss !== 'maro' && !hasPiece(p, boss));
 
 /** What each NPC says, depending on how far along the player is. */
 export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
+  ...FOLK_LINES,
   odda: (p) => {
-    // Dungeons can be done out of order, so he talks about whichever note is still missing.
-    switch (missingNote(p)) {
+    // Dungeons can be done out of order, so he talks about whichever piece is still missing.
+    switch (missingPiece(p)) {
       case undefined:
         return {
-          text: "All three notes, and still it won't ring. Somebody is holding it silent.|It can only be Maro. He rang this bell before me. He climbed the Steeple the winter his Linn was lost, and he never came down.|Its door will know the notes. North, past Cairn Hill. Be kind to him, Fenn, if he'll let you.",
+          text: "Three notes, a clapper and a rope, and still it won't ring. Somebody is holding it silent.|It can only be Maro. He rang this bell before me. He climbed the Steeple the winter his Linn was lost, and he never came down.|Its door will know the pieces. North, past Cairn Hill. Be kind to him, Fenn, if he'll let you.",
+        };
+      case 'skein':
+        return {
+          text: "The clapper! Now, if I had a rope to swing it with. That's gone too. Cut clean, and the end was sticky.|The ropewalk was down in Webwood, south of the Soft Fen. Rocks came down across that road years ago.|But look what you've got over your shoulder.",
+        };
+      case 'slag':
+        return {
+          text: "All three notes, and not a sound! Let me look. ... Oh, Fenn. Somebody has had the clapper out of it.|Hilde cast that clapper at the Cinderworks, east past Deepwood. There's been smoke over there again, and nobody left to light a fire.|The way is choked with bramble. But you've a flame for that now.",
         };
       case 'rime':
         return {
@@ -45,7 +43,15 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
     }
   },
   nettie: (p) => {
-    if (p.flags.has(THANKED)) return { text: 'TWEET! See? He comes when I call now.|Mostly he comes for the bread.' };
+    if (p.flags.has(SWAPPING)) return { text: 'TWEET! See? He comes when I call now.|Mostly he comes for the bread.' };
+    if (p.flags.has(THANKED)) {
+      return {
+        text: "He came back! And he left you this. Well, he left it on my bed, but I'm giving it to you.|Corrin ties feathers on hooks to fool the fish. I think that's mean. But he might swap you something.",
+        give: { item: 'feather', amount: 1 },
+        flag: SWAPPING,
+        errand: true,
+      };
+    }
     if (!p.owned.has('whistle')) {
       return {
         text: "I dropped my whistle in the Soft Fen, and now my goose won't come home.|It's down by the water, south of the road. I'm not allowed to go that far.",
@@ -60,21 +66,28 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       errand: true,
     };
   },
-  corrin: (p) => ({
-    text: !missingNote(p)
-      ? "Maro isn't wicked. He just couldn't bear to hear it ring for everybody else."
-      : "Linn used to skip stones off this pier. Maro would ring the noon bell, and she'd run home for soup.|The night of the big storm he fell asleep, and the bell never rang. She was out past Cairn Hill, listening for it.",
-  }),
+  corrin: (p) => {
+    if (p.owned.has('feather')) {
+      return swap('feather', 'herring', "Goose! Nettie's goose, unless I'm mistaken. That will tie a beauty.|Here, take a herring. Smoked it myself. Somebody who works by a fire would thank you for it.");
+    }
+    return {
+      text: !missingPiece(p)
+        ? "Maro isn't wicked. He just couldn't bear to hear it ring for everybody else."
+        : "Linn used to skip stones off this pier. Maro would ring the noon bell, and she'd run home for soup.|The night of the big storm he fell asleep, and the bell never rang. She was out past Cairn Hill, listening for it.",
+    };
+  },
   pim: (p) => ({
-    text: hasNote(p, 'hush')
+    text: hasPiece(p, 'hush')
       ? 'I felt that hum in my teeth! Good for business, a bell.|Have a look round. Cracked walls hide things, and I happen to sell what opens them.'
       : "Welcome, welcome! Blastcaps, tonics, and one very fine vessel.|Cracked walls hide things. That's all I'm saying, and the rest is in the price.",
   }),
-  hilde: (p) => ({
-    text: p.owned.has('edge')
-      ? "Looks right in your hand. Go for the back, if they're armoured in front."
-      : "I cast the clapper for that bell. Best thing I ever made, and I haven't heard it in weeks.|Your sword's as dull as a spoon, by the way. I can fix that.",
-  }),
+  hilde: (p) => {
+    if (p.owned.has('moonsilver')) return { text: "Is that moonsilver? Breathe on it. Hear that?|I could draw that along the edge and your sword would sing. It's fiddly work, so it's not free, but I'd half do it just to listen.", errand: true };
+    if (p.owned.has('iron')) return { text: 'Star iron! I watched that come down. Put it on the bench, quick, before I start crying.|Say the word and I will fold it into your blade.', errand: true };
+    if (!p.owned.has('edge')) return { text: "I cast the clapper for that bell. Best thing I ever made, and I haven't heard it in weeks.|Your sword's as dull as a spoon, by the way. I can fix that." };
+    if (p.owned.has('temper')) return { text: "Looks right in your hand. Go for the back, if they're armoured in front." };
+    return { text: "Looks right in your hand. I could do better, mind, if I had star iron.|A lump of it came down on the ridge past the orchard, the night of the big storm. Big rocks all round it, they say." };
+  },
   ringer: () => ({ text: '...' }),
   tansy: (p) => ({
     text: p.owned.has('boots')
@@ -85,6 +98,7 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
 
 /** What everybody says first once the bell has been rung again. */
 export const THANKS: Readonly<Record<string, string>> = {
+  ...FOLK_THANKS,
   odda: "Listen to that, Fenn! Morning, noon and home again. I'd forgotten how it sits in the chest.|You carried that sound back in your own two hands. Thank you. The whole vale thanks you.",
   nettie: 'I heard it! I heard it right through my pillow!|Thank you, Fenn! My goose says thank you too. He bit me, but he meant it nicely.',
   corrin: 'It carried clear across the water at noon, and I put my rod down and just stood there.|Thank you, Fenn. Linn would have run all the way home.',
@@ -96,37 +110,56 @@ export const THANKS: Readonly<Record<string, string>> = {
 
 /** One line on the pause screen, to remind the player what they were doing. */
 export function objective(p: Progress): string {
-  const waiting = (['hush', 'gulp', 'rime', 'maro'] as const).find((boss) => p.flags.has(beatenFlag(boss)) && !hasNote(p, boss));
-  if (waiting) return 'Go back for the note that was left behind.';
-  if (p.flags.has(RESTORED)) return 'The bell rings again. The vale is yours to wander.';
-  switch (missingNote(p)) {
+  const { owned, flags } = p;
+  if (BOSSES.some((boss) => flags.has(beatenFlag(boss)) && !hasPiece(p, boss))) return 'Go back for what was left behind.';
+  if (flags.has(RESTORED)) {
+    return owned.has('dawn') ? 'The bell rings again. The vale is yours to wander.' : 'The bell rings again. Something still echoes above the belfry.';
+  }
+  switch (missingPiece(p)) {
     case 'hush':
-      return p.owned.has('boomerang') ? 'Face the Hush, deep in the Undercroft.' : 'Find the Undercroft, beneath the old ruins.';
+      return owned.has('boomerang') ? 'Face the Hush, deep in the Undercroft.' : 'Find the Undercroft, beneath the old ruins.';
     case 'gulp':
-      return p.owned.has('grapple') ? 'Face the Gulp at the bottom of the Drowned Cistern.' : 'Open the Drowned Cistern, south of Sighing Marsh.';
+      return owned.has('grapple') ? 'Face the Gulp at the bottom of the Drowned Cistern.' : 'Open the Drowned Cistern, south of Sighing Marsh.';
     case 'rime':
-      return p.owned.has('lantern') ? 'Melt the heart of Rimehold.' : 'Cross Whitestep Pass, north of the meadow, and enter Rimehold.';
+      return owned.has('lantern') ? 'Melt the heart of Rimehold.' : 'Cross Whitestep Pass, north of the meadow, and enter Rimehold.';
+    case 'slag':
+      return owned.has('maul') ? 'Put out the furnace at the heart of the Cinderworks.' : 'Burn a way east from Deepwood, and find the Cinderworks.';
+    case 'skein':
+      return owned.has('cape') ? 'Bring down Mother Skein, at the top of the Threadhouse.' : 'Break the rocks south of the Soft Fen, and find the Threadhouse in Webwood.';
     default:
-      return 'Climb the Steeple, east of Cairn Hill. Its door answers to three notes.';
+      return 'Climb the Steeple, east of Cairn Hill. Its door knows all five pieces.';
   }
 }
 
 export const NOTE_LINES: Readonly<Record<BossKind, string>> = {
-  hush: "The low note! It hums in your hands, warm as earth.|You feel hardier for holding it. Time to take it home.",
+  hush: 'The low note! It hums in your hands, warm as earth.|You feel hardier for holding it. Time to take it home.',
   gulp: 'The middle note! It ripples between your fingers.|You feel hardier for holding it. Time to take it home.',
   rime: 'The high note! It rings clear and cold as starlight.|You feel hardier for holding it. Time to take it home.',
+  slag: "The bell's clapper! There is an H stamped on the end, and it is still too hot to hold for long.|You feel hardier for carrying it. Time to take it home.",
+  skein: 'The bell rope! Every strand has been washed, and mended, and wound away like something precious.|You feel hardier for holding it. Time to take it home.',
   maro: 'The silence lifts. Beneath it is an old man, tired to the bone.|"I only wanted it to stop," he says. "Would you help me with the rope?"',
 };
 
-/** Shown over the vale each time a note comes home. */
+/** Shown over the vale each time a piece of the bell comes home. */
 export const HOMECOMING_LINES: Readonly<Record<Exclude<BossKind, 'maro'>, readonly string[]>> = {
   hush: ['Fenn hung the low note in the bell.', 'Deep down, the ground began to stir.'],
   gulp: ['Fenn hung the middle note in the bell.', 'The rivers remembered which way to run.'],
   rime: ['Fenn hung the high note in the bell.', 'The snow let go of the smallest branches.'],
+  slag: ['Fenn hung the clapper in the bell.', 'Far off, the furnace went to sleep at last.'],
+  skein: ['Fenn tied a new knot in the old rope.', 'Every web in the wood let go at once.'],
 };
 
-/** The closing line, by how many notes are home. */
-export const NOTES_HOME = ['', 'Two notes were still missing.', 'One note was still missing.', 'It should have rung. Somebody was holding it silent.'] as const;
+/** The closing line, by how many pieces are home. */
+export const PIECES_HOME = [
+  '',
+  'Two notes were still missing.',
+  'One note was still missing.',
+  'It should have rung. It had nothing to ring with.',
+  'It wanted only a rope.',
+  'It should have rung. Somebody was holding it silent.',
+] as const;
+/** For a piece that turns up after the bell has already been rung. */
+export const WHOLE_LINE = 'It had never sounded so much like itself.';
 
 export const ENDING_LINES = [
   'Maro and Fenn took hold of the rope together.',
@@ -135,4 +168,4 @@ export const ENDING_LINES = [
 ] as const;
 
 export const LOCKED_LINE = 'Locked tight. It needs a small key.';
-export const SEALED_LINE = 'No lock and no handle. Three hollows are carved in the door, each the shape of a note.';
+export const SEALED_LINE = 'No lock and no handle. Five hollows are carved in the door: three notes, a clapper and a coil of rope.';

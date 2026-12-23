@@ -1,0 +1,164 @@
+; The Cinderworks. Order of play: clinkergate > beltway > smelter (key) > beltway (west lock) > casting
+; (maul) > pourhouse (key, by grapple) > beltway (pegs open the north gate) > crusher (lock) > slagpool > forge.
+
+room clinkergate
+  area cinderworks 1 3
+  theme foundry
+  title The Cinderworks
+  1 portal quarry
+  2 sign Mind the belts. Mind the steam.|And whatever you do, don't let the furnace go out. It gets lonely.
+map
+#######..#######
+#p............p#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#......h.......#
+#>>>>>>..<<<<<<#
+#..............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#.2....@.......#
+#p............p#
+#######1########
+
+room beltway
+  area cinderworks 1 2
+  theme foundry
+  title The Cinderworks
+  1 sign Pegs hold the gate. It takes a real hammer to shift them.
+map
+#######GG#######
+#p............p#
+#..V...1....V..#
+#..............#
+#~~~~..vv..~~~~#
+#~~~~......~~~~#
+D<<<<<<..>>>>>>.
+#...............
+#~~~~......~~~~#
+#~~~~..vv..~~~~#
+#......h.......#
+#p............p#
+#######..#######
+
+room smelter
+  area cinderworks 2 2
+  theme foundry
+  title The Cinderworks
+  rules clear
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#.....h........#
+#..>>>>>>>>>}..#
+...{~~~~~~~~}..#
+...{~~~~~~~~}..#
+#..{<<<<<<<<<..#
+#..h......r....#
+#p............p#
+################
+################
+
+room casting
+  area cinderworks 0 2
+  theme foundry
+  title The Cinderworks
+  1 chest maul
+  2 sign Stamped into the wall:|Poured here, the clapper of the bell of Bellwick. Best thing I ever made. Hilde.
+map
+#######..#######
+#######QQ#######
+#p............p#
+#..v..v..v..v..#
+#~~~~......~~~~#
+#~~~~..1...~~~~#
+#~~~~...........
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..v..v..v..v..#
+#.....C........#
+#p....2.......p#
+################
+
+room pourhouse
+  area cinderworks 0 1
+  theme foundry
+  title The Cinderworks
+  1 chest key
+map
+################
+#p............p#
+#..~~~~~~~~~~..#
+#..~~~~~~~~~~..#
+#..~~~....~~~..#
+#..~~~.1P.~~~..#
+#..~~~....~~~..#
+#..~~~~~~~~~~..#
+#..~~~~~~~~~~..#
+#>>>>>>>>>>>>>>#
+#..C..P......C.#
+#p............p#
+#######..#######
+
+room crusher
+  area cinderworks 1 1
+  theme foundry
+  title The Cinderworks
+  1 chest coins 30
+map
+################
+#1Q..........Qe#
+####........####
+#..............#
+#~~~~<<<<<<~~~~#
+#~~~~..vv..~~~~#
+#..............D
+#..C........C..#
+#~~~~..vv..~~~~#
+#~~~~>>>>>>~~~~#
+#......@.......#
+#p............p#
+#######..#######
+
+room slagpool
+  area cinderworks 2 1
+  theme foundry
+  title The Cinderworks
+  1 sign It has put the clapper where its heart should be.|Break its fists, and it has to open the door to make more.
+map
+#######..#######
+#p.........1..p#
+#..v...P...v...#
+#....r.........#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+...~~~~~~~~~~~~#
+#..>>>>.>>>>}..#
+#..{~~~~P~~~}..#
+#..{~~~~~~~~}h.#
+#..{<<<<<<<<<..#
+#p............p#
+################
+
+room forge
+  area cinderworks 2 0
+  theme foundry
+  title The Heart of the Cinderworks
+map
+################
+#~~..........~~#
+#~............~#
+#......K.......#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######SS#######

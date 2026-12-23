@@ -51,6 +51,8 @@ const TRAITS: Record<ThingKind, Traits> = {
   plate: { flat: true },
   chime: { solid: true, fixed: true },
   torch: { solid: true, fixed: true },
+  peg: { solid: true },
+  vent: { flat: true },
   lock: { solid: true, tall: true, usable: true },
   seal: { solid: true, tall: true, usable: true },
   gate: { solid: true, tall: true },
@@ -79,6 +81,8 @@ export function isPresent({ when }: ThingDef, { flags, owned }: Pick<Progress, '
 function localArt(room: RoomDef, def: ThingDef): string | undefined {
   const beside = terrainAt(room, def.tx - 1, def.ty)?.art;
   if (def.kind === 'sign' && beside === 'shelf') return 'shelf'; // a book to read
+  if (def.kind === 'chest' && def.loot?.item === 'snowbell') return 'snowbell'; // still growing
+  if (def.kind === 'bramble' && THEMES[room.theme].webs) return 'web';
   if (def.kind !== 'portal') return undefined;
   if (beside === 'house') return ''; // the door is part of the house
   if (THEMES[room.theme].floor === 'boards') return 'doormat';

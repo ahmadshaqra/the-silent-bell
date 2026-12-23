@@ -9,12 +9,13 @@ room shop
   3 ware caps 5 for 15
   4 ware tonic 1 for 15
   5 ware vessel 1 for 70
+  6 ware darts 10 for 15
 map
 ################
 ################
 ###WWWWWWWWWW###
 ###..........###
-###----2-----###
+###----2---6-###
 ###..........###
 ###..3..4..5.###
 ###..........###
@@ -31,12 +32,14 @@ room smithy
   1 portal village
   2 npc hilde
   3 ware edge 1 for 60
+  4 ware temper 1 for 80 when iron
+  5 ware song 1 for 90 when moonsilver
 map
 ################
 ################
 ###tWWW--WWWt###
 ###..........###
-###...2..3...###
+###.5.2..3.4.###
 ###..........###
 ###.---..---.###
 ###..........###
@@ -80,7 +83,7 @@ map
 ################
 ####~~~~~~~~####
 ###~~~.23.~~~###
-###~~......~~###
+###~~e.....~~###
 ###~~......~~###
 ###~~~~==~~~~###
 ###~~~~==~~~~###
@@ -132,5 +135,116 @@ map
 ###..........###
 ###p........p###
 ####........####
+#######1########
+################
+
+room dojo
+  area dojo 0 1
+  theme house
+  title Bram's Hall
+  1 portal forest
+  2 npc bram
+  3 ware spin 1 for 30
+  4 ware lunge 1 for 60
+  5 sign The Proving Ring is through the far door.|Leave your manners here.
+map
+#######..#######
+#######..#######
+###WW5....WWW###
+###..........###
+###..2..3..4.###
+###..........###
+###..%%%%%%..###
+###..%%%%%%..###
+###..%%%%%%..###
+###p........p###
+###..........###
+#######1########
+################
+
+room ring
+  area dojo 0 0
+  theme house
+  title The Proving Ring
+  rules clear
+  1 chest coat
+map
+################
+######.1..######
+######....######
+#######GG#######
+#..............#
+#..o........o..#
+#...u......u...#
+#..............#
+#.....c..c.....#
+#r.o........o.r#
+#..............#
+#######..#######
+#######..#######
+
+room honeyhouse
+  area honeyhouse 0 0
+  theme house
+  title Ossie's Cottage
+  1 portal orchard
+  2 npc ossie
+  3 sign On the shelf, forty jars, all of them empty.
+map
+################
+################
+###WWW3--WWWW###
+###..........###
+###.....2....###
+###..........###
+###.---..%%%.###
+###......%%%.###
+###......%%%.###
+###p........p###
+###..........###
+#######1########
+################
+
+room mothhouse
+  area mothhouse 0 0
+  theme house
+  title Moth's House
+  1 portal mothwood
+  2 npc moth
+  3 sign A jar, stoppered with wax. Something inside it is humming the noon bell.
+map
+################
+################
+###W3WWWWWWWW###
+###..........###
+###...%%%%...###
+###...%2%%...###
+###...%%%%...###
+###..........###
+###WW......WW###
+###..........###
+###p........p###
+#######1########
+################
+
+room burrow
+  area burrow 0 0
+  theme cave
+  title Wyrm's Burrow
+  1 portal dunes
+  2 chest vessel
+  3 chest darts 10
+map
+################
+################
+####..2.3.######
+####......######
+####~~~~~~######
+####~~~~~~######
+###..........###
+###..d....d..###
+###..........###
+###..........###
+###p........p###
 #######1########
 ################

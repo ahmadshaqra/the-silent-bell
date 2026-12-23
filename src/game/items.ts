@@ -5,12 +5,11 @@ import { plantCap } from './caps';
 import { heal } from './combat';
 import { fireHook } from './grapple';
 import { breatheFlame } from './lantern';
-import { ROOMS } from './maps';
 import { burst } from './particles';
 import { noteFlag } from './save';
 import type { PlayerState, Progress, World } from './state';
 import { throwDart } from './shots';
-import { BOSSES, type Loot, type LootKind, type Supply, type Tool, type UsableItem } from './types';
+import { BOSSES, type BossKind, type Loot, type LootKind, type Supply, type Tool, type UsableItem } from './types';
 
 const ORDER: readonly UsableItem[] = ['boomerang', 'grapple', 'lantern', 'maul', 'caps', 'darts', 'tonic'];
 
@@ -22,11 +21,11 @@ export const capacity = (p: Progress, item: Supply): number => SUPPLIES[item] * 
 /** Everything that could go on the item button right now. */
 export const usableItems = (p: Progress): UsableItem[] => ORDER.filter((item) => (isSupply(item) ? p[item] > 0 : p.owned.has(item)));
 
-export const notesHeld = (p: Progress): number => BOSSES.filter((boss) => p.flags.has(noteFlag(boss))).length;
-
-/** Echoes hidden across the vale, for Moth to collect. */
-export const ECHOES = ROOMS.flatMap((r) => r.things).filter((t) => t.kind === 'echo').length;
-export const echoesFound = (p: Progress): number => [...p.flags].filter((flag) => flag.includes(':echo:')).length;
+/** The piece of the bell each boss guards. The last has nothing but the quiet. */
+export const PIECES: Readonly<Record<BossKind, string>> = { hush: 'note', gulp: 'note', rime: 'note', slag: 'clapper', skein: 'rope', maro: 'note' };
+const PARTS = BOSSES.filter((boss) => boss !== 'maro');
+export const piecesHeld = (p: Progress): BossKind[] => PARTS.filter((boss) => p.flags.has(noteFlag(boss)));
+export const hasEveryPiece = (p: Progress): boolean => piecesHeld(p).length === PARTS.length;
 
 /** Puts the next item in the player's hand. */
 export function cycleItem(p: Progress, step = 1): void {

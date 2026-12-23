@@ -73,7 +73,7 @@ export interface Shot extends Rect {
   life: number;
 }
 
-export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam';
+export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web';
 
 /** Something about to land on a spot, marked by a growing shadow. */
 export interface Hazard {

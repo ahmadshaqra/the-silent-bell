@@ -11,7 +11,10 @@ import { hurtPlayer } from '../player';
 import type { Enemy, World } from '../state';
 import type { EnemyKind } from '../types';
 import { charger } from './charger';
+import { clod } from './clod';
 import { setState, type EnemyType, type Hit } from './common';
+import { digger } from './digger';
+import { ember } from './ember';
 import { flitter } from './flitter';
 import { gulp } from './gulp';
 import { hush } from './hush';
@@ -20,36 +23,15 @@ import { lurker } from './lurker';
 import { maro } from './maro';
 import { rime } from './rime';
 import { shooter } from './shooter';
+import { skein } from './skein';
+import { skitter } from './skitter';
+import { fist, slag } from './slag';
 import { wanderer } from './wanderer';
 
 const TYPES: Record<EnemyKind, EnemyType> = {
-  wanderer, charger, shooter, lurker, flitter, husk, hush, gulp, rime, maro,
+  wanderer, charger, shooter, lurker, flitter, husk, ember, clod, digger, skitter, fist,
+  hush, gulp, rime, slag, skein, maro,
 };
-
-export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
-  const { w, h, hp } = ENEMY_STATS[kind];
-  return {
-    kind,
-    x: tx * 16 + 8 - w / 2,
-    y: ty * 16 + 8 - h / 2,
-    w,
-    h,
-    hp,
-    state: 'rest',
-    timer: 20 + Math.random() * 60,
-    dir: { x: 1, y: 0 },
-    facing: 'down',
-    flash: 0,
-    stun: 0,
-    knock: { x: 0, y: 0 },
-    knockTime: 0,
-    phase: 0,
-    combo: 0,
-    streak: 0,
-    z: 0,
-    shell: 0,
-  };
-}
 
 export function updateEnemies(w: World): void {
   for (const e of w.enemies) {
@@ -111,6 +93,9 @@ function hurtEnemy(w: World, e: Enemy, { damage, from }: Hit): void {
   w.shake = Math.max(w.shake, FEEL.shakeLight);
   w.sfx('kill');
 }
+
+/** Whether it has its feet on the floor, and so goes where the floor goes. */
+export const isWalking = (e: Enemy) => !TYPES[e.kind].free;
 
 export const castsShadow = (e: Enemy) => TYPES[e.kind].shadow?.(e) ?? true;
 

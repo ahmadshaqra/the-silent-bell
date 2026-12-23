@@ -1,8 +1,8 @@
 # The Silent Bell
 
-A top-down action-adventure in the style of 16-bit classics. The village bell has lost its voice, and three things have swallowed the pieces. Go and get them back, then find out who is still holding it silent.
+A top-down action-adventure in the style of 16-bit classics. The village bell has lost its voice, and five things have run off with the pieces. Go and get them back, then find out who is still holding it silent.
 
-There are four dungeons, four bosses, sixteen screens of vale to wander, shops, side paths and a handful of neighbours with something to say. Everything is original and made in code: the art is palette-indexed text, the music and sound are synthesised. There are no runtime dependencies.
+There are seven dungeons, six bosses, twenty-five screens of vale to wander, seven side quests, five blades, shops, and a dozen neighbours with something to say. Everything is original and made in code: the art is palette-indexed text, the music and sound are synthesised. There are no runtime dependencies.
 
 ## Running it
 
@@ -25,19 +25,25 @@ npm run preview    # serve the production build
 | Sword | Z | J |
 | Use item | X | K |
 | Next item | C | Q |
+| Pick an item | 1 to 7 | |
+| Roll | Space | L |
 | Talk, read, open | Enter | E |
 | Pause, map, items, settings | Esc | |
 | Mute | | M |
 
+Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to spin, or press it during a roll to lunge.
+
 Settings are on the title and pause screens: music and sound volume, text speed, screen shake, picture size and keys.
 
-The game saves by itself when you enter a room or change something for good. If you fall, you restart from the last checkpoint and keep what you found.
+There are three save files. The game saves by itself when you enter a room or change something for good. If you fall, you restart from the last checkpoint and keep what you found.
+
+Finishing the story doesn't clear the file. Open it again and you are back in the meadow with everything you had, the dungeons are quiet, the neighbours have something to say about it, and a new stair is open at the top of the Steeple.
 
 ## How the code is laid out
 
 - `src/engine`: loop, input, drawing, text, audio, music and collision. Knows nothing about this game.
 - `src/game`: the rules. `world.ts` ties one frame together, `enemies/` holds one file per enemy, and `scenes/` holds the screens the game moves between.
-- `src/data`: maps, sprites, palette, themes, items, sounds, music, the script, and `tuning.ts`, which holds the gameplay speeds, damage values and timings.
+- `src/data`: maps, sprites, palette, themes, items, sounds, music, quests, everything that is said (`script.ts` for the main story, `folk.ts` for the side quests), and `tuning.ts`, which holds the gameplay speeds, damage values and timings.
 - `tests`: collision, combat, saving, settings, music and maps. `tests/support/solver.ts` plays the quest on paper to prove it can be finished.
 
 ## Adding a room
@@ -59,31 +65,34 @@ TTTTTTTTTTTTTTTT
 
 - `area` is a map name and a grid position. Rooms next to each other in the same area connect wherever both edges are open. Keys are counted per area.
 - `theme` sets the colours, weather and music. They are listed in `src/data/themes.ts`.
-- `rules` is optional. `dark` puts the lights out, and `clear` opens the gates once every enemy is beaten.
+- `rules` is optional, and there can be more than one. `dark` puts the lights out, `clear` opens the gates once every enemy is beaten, and `echo` makes a boss a memory that leaves nothing behind.
 - Digits in the grid place the numbered objects from the header. `|` starts a new page of text.
 
   | Object | Example |
   | --- | --- |
   | `sign <text>` or `grave <text>` | `sign Mind the bell.` |
-  | `npc <name>` (lines are in `src/data/script.ts`) | `npc odda` |
+  | `npc <name>` (lines are in `src/data/script.ts` and `folk.ts`) | `npc odda` |
   | `portal <room>`, one at each end | `portal grotto` |
   | `chest <item> <count>` | `chest key`, `chest coins 10` |
   | `ware <item> <count> for <price>` | `ware caps 5 for 15` |
 
+  Add `when <name>` to any of them to have it appear only once the player owns something or a save flag is set, as in `portal stairfoot when restored`. `when !<name>` is the opposite. A ware with a `when` uses up the item it names.
+
 - `src/data/legend.ts` lists every other character, for scenery, objects and enemies.
 - `@` marks a spawn point and makes the room a checkpoint.
-- Gates (`G`) open when every floor switch (`s`), chime (`*`) and torch (`t`) in the room is on. Use one kind of puzzle per room.
+- Gates (`G`) open when every floor switch (`s`), chime (`*`), torch (`t`) and peg (`V`) in the room is on. Use one kind of puzzle per room.
+- The cape clears two tiles of water or empty air (`~`), never three. Belts (`<`, `>`, `{`, `}`) carry whoever stands on them, and vents (`v`) take turns to burn.
 
-A new map file also needs importing into `ROOMS` in `src/game/maps.ts`.
+The vale is drawn out at the top of `overworld.txt` and `southlands.txt`. A new map file also needs importing into `ROOMS` in `src/game/maps.ts`.
 
 Run `npm test` afterwards. It checks that open edges and portals lead somewhere, that no block can trap the player, that every room and chest can be reached, and that the story can be finished however the keys are spent.
 
-If you move chests, locks or puzzles, raise `VERSION` in `src/game/save.ts` so old saves are dropped.
+Saves remember chests, locks and wares by room and position. If you move one, raise `VERSION` in `src/game/save.ts` and carry old saves over in `upgrade`, or they will be dropped.
 
 ## Adding an enemy
 
 1. Add its name to `EnemyKind` in `src/game/types.ts`. The type checker then points out most of what is missing.
 2. Give it a body, health and touch damage in `ENEMY_STATS`, and its own timings, in `src/data/tuning.ts`.
-3. Draw at least two frames named `<kind>0` and `<kind>1` in `src/data/sprites/enemies.ts`.
+3. Draw at least two frames named `<kind>0` and `<kind>1` in one of the files in `src/data/sprites`.
 4. Write `src/game/enemies/<kind>.ts`, exporting an `EnemyType`. Only `update` is required; the rest lets it block blows, fly or draw itself. `wanderer.ts` is the simplest example and `husk.ts` shows a custom reaction.
 5. Register it in `TYPES` in `src/game/enemies/index.ts`, and pick a map character in `src/data/legend.ts`.

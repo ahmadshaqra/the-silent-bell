@@ -1,8 +1,9 @@
 import { TERRAIN } from '../../src/data/legend';
 import { BOOMERANG, GRAPPLE } from '../../src/data/tuning';
 import { doorstep, neighbour, START_ROOM } from '../../src/game/maps';
-import { createThing, isSolid, stopsShots } from '../../src/game/things';
-import { COLS, DIRS, isBoss, ROWS, type Dir, type RoomDef, type ThingDef } from '../../src/game/types';
+import { RESTORED } from '../../src/game/save';
+import { createThing, isPresent, isSolid, stopsShots } from '../../src/game/things';
+import { BOSSES, COLS, DIRS, isBoss, ROWS, type Belonging, type Dir, type RoomDef, type ThingDef } from '../../src/game/types';
 import { blockPuzzle } from './blocks';
 
 /** What the player has achieved. `done` holds things taken, opened or cleared, and solved rooms. */
@@ -32,6 +33,12 @@ const STEPS = Object.entries(DIRS) as [Dir, { x: number; y: number }][];
 const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 export const spotKey = (room: RoomDef, x: number, y: number) => `${room.id}:${x},${y}`;
 const thingKey = (room: RoomDef, t: ThingDef) => spotKey(room, t.tx, t.ty);
+/** With the cape, a roll carries this many tiles of water or empty air. */
+const LEAP = 2;
+
+/** Whether the story has reached the point where this thing is in the room. */
+const present = (t: ThingDef, { has }: State) =>
+  isPresent(t, { flags: has.has('maro') ? new Set([RESTORED]) : new Set(), owned: has as ReadonlySet<Belonging> as Set<Belonging> });
 
 const cells = new Map<RoomDef, Map<number, ThingDef>>();
 export function thingAt(room: RoomDef, x: number, y: number): ThingDef | undefined {
@@ -57,6 +64,7 @@ export class Solver {
     if (t.kind === 'gate') return s.done.has(room.id);
     if (t.kind === 'ice' || t.kind === 'bramble') return s.has.has('lantern');
     if (t.kind === 'crack') return !!this.options.caps;
+    if (t.kind === 'boulder' || t.kind === 'peg') return s.has.has('maul');
     // Pots break, and moving blocks are covered separately by `blockPuzzle`.
     return t.kind === 'pot' || t.kind === 'block' || !isSolid(createThing(room, t, new Set()));
   }
@@ -64,7 +72,17 @@ export class Solver {
   walkable(s: State, room: RoomDef, x: number, y: number): boolean {
     if (!inside(x, y) || !TERRAIN[room.terrain[y][x]].walk) return false;
     const t = thingAt(room, x, y);
-    return !t || this.cleared(room, t, s);
+    return !t || !present(t, s) || this.cleared(room, t, s);
+  }
+
+  /** Where a leap from here comes down, if there is a gap small enough to clear. */
+  private leap(room: RoomDef, x: number, y: number, d: { x: number; y: number }): { x: number; y: number } | null {
+    for (let i = 1; i <= LEAP + 1; i++) {
+      const [nx, ny] = [x + d.x * i, y + d.y * i];
+      if (!inside(nx, ny)) return null;
+      if (TERRAIN[room.terrain[ny][nx]].art !== 'water') return i > 1 ? { x: nx, y: ny } : null;
+    }
+    return null;
   }
 
   /** Tiles passed by something flying straight, up to and including the first thing that stops it. */
@@ -83,7 +101,7 @@ export class Solver {
     const result: Spot[] = [];
     const add = (r: RoomDef, nx: number, ny: number) => this.walkable(s, r, nx, ny) && result.push({ room: r, x: nx, y: ny });
     const here = thingAt(room, x, y);
-    if (leaveRoom && here?.kind === 'portal') {
+    if (leaveRoom && here?.kind === 'portal' && present(here, s)) {
       const target = this.rooms.find((r) => r.id === here.text)!;
       const step = doorstep(target, target.things.find((t) => t.kind === 'portal' && t.text === room.id)!);
       add(target, step.tx, step.ty);
@@ -94,6 +112,8 @@ export class Solver {
         const beyond = neighbour(room, dir, this.rooms);
         if (beyond) add(beyond, (x + d.x + COLS) % COLS, (y + d.y + ROWS) % ROWS);
       }
+      const landing = s.has.has('cape') && this.leap(room, x, y, d);
+      if (landing) add(room, landing.x, landing.y);
       if (!s.has.has('grapple')) continue;
       const path = [...this.line(s, room, x, y, d, GRAPPLE.range)];
       const post = path.at(-1);
@@ -152,7 +172,7 @@ export class Solver {
   /** Whether some tile in `at` is beside a thing, or lined up to hit it with a tool the player has. */
   private canTouch(s: State, room: RoomDef, t: ThingDef, at: ReadonlySet<string>): boolean {
     if (STEPS.some(([, d]) => at.has(spotKey(room, t.tx + d.x, t.ty + d.y)))) return true;
-    if (t.kind === 'torch') return false;
+    if (t.kind === 'torch' || t.kind === 'peg') return false;
     // One tile of range is kept spare, so no shot has to be perfect.
     const range = Math.max(s.has.has('boomerang') ? BOOMERANG.range - 16 : 0, s.has.has('grapple') ? GRAPPLE.range - 16 : 0);
     return STEPS.some(([, d]) => [...this.line(s, room, t.tx, t.ty, d, range)].some(({ x, y }) => at.has(spotKey(room, x, y))));
@@ -160,9 +180,10 @@ export class Solver {
 
   /** Whether everything that opens a room's gates can be done in one visit. */
   private canSolve(s: State, room: RoomDef, reach: ReadonlyMap<string, Spot>): boolean {
-    const parts = room.things.filter((t) => ['plate', 'chime', 'torch'].includes(t.kind));
+    const parts = room.things.filter((t) => ['plate', 'chime', 'torch', 'peg'].includes(t.kind));
     if (parts.length === 0 && !room.rules.has('clear')) return false;
     if (parts.some((t) => t.kind === 'torch') && !s.has.has('lantern')) return false;
+    if (parts.some((t) => t.kind === 'peg') && !s.has.has('maul')) return false;
     const tried = new Set<string>();
     for (const [key, spot] of reach) {
       if (spot.room !== room || tried.has(key)) continue;
@@ -187,15 +208,16 @@ export class Solver {
       for (const room of new Set([...reach.values()].map((spot) => spot.room))) {
         for (const t of room.things) {
           const id = thingKey(room, t);
-          if (done.has(id)) continue;
-          const taken = (t.kind === 'chest' || t.kind === 'key') && (at.has(id) || (t.kind === 'chest' ? this.beside(room, t, at) : this.canTouch(s, room, t, at)));
-          const item = t.kind === 'key' ? 'key' : t.loot?.item;
+          if (done.has(id) || !present(t, s)) continue;
+          const loose = t.kind === 'key' || t.kind === 'echo';
+          const taken = (t.kind === 'chest' || loose) && (at.has(id) || (t.kind === 'chest' ? this.beside(room, t, at) : this.canTouch(s, room, t, at)));
+          const item = loose ? t.kind : t.loot?.item;
           if (taken && item) {
             done.add(id);
             if (item === 'key') keys[room.area] = (keys[room.area] ?? 0) + 1;
             else if (item !== this.options.without) has.add(item);
           }
-          if (t.kind === 'seal' && has.has('hush') && has.has('gulp') && has.has('rime') && this.beside(room, t, at)) done.add(id);
+          if (t.kind === 'seal' && BOSSES.every((boss) => boss === 'maro' || has.has(boss)) && this.beside(room, t, at)) done.add(id);
         }
         if (!done.has(room.id) && this.canSolve(s, room, reach)) done.add(room.id);
         for (const e of room.enemies) if (isBoss(e.kind) && at.has(spotKey(room, e.tx, e.ty))) has.add(e.kind);
@@ -209,14 +231,33 @@ export class Solver {
     return STEPS.some(([, d]) => at.has(spotKey(room, t.tx + d.x, t.ty + d.y)));
   }
 
-  /** The states that follow from spending a key on each lock in reach. */
+  /**
+   * The states that follow from spending a key. Dungeons don't share keys, so if nothing else in a
+   * dungeon could ever compete for the key, opening the lock is the only thing to do with it, and
+   * the order makes no difference. Every choice is followed only where there is one.
+   */
   unlocks(s: State): State[] {
     const at = new Set(this.explore(s).keys());
-    return this.rooms.flatMap((room) =>
-      room.things
-        .filter((t) => t.kind === 'lock' && !s.done.has(thingKey(room, t)) && s.keys[room.area] > 0 && this.beside(room, t, at))
-        .map((t) => this.settle({ ...s, keys: { ...s.keys, [room.area]: s.keys[room.area] - 1 }, done: new Set([...s.done, thingKey(room, t)]) })),
-    );
+    const open = (room: RoomDef, t: ThingDef) =>
+      this.settle({ ...s, keys: { ...s.keys, [room.area]: s.keys[room.area] - 1 }, done: new Set([...s.done, thingKey(room, t)]) });
+    const choices = this.locks(s).filter(({ room, t }) => s.keys[room.area] > 0 && this.beside(room, t, at));
+    const forced = choices.find(({ room }) => this.rivals(s, room.area) <= s.keys[room.area]);
+    return (forced ? [forced] : choices).map(({ room, t }) => open(room, t));
+  }
+
+  /** Doors that are still locked. */
+  private locks(s: State): { room: RoomDef; t: ThingDef }[] {
+    return this.rooms.flatMap((room) => room.things.filter((t) => t.kind === 'lock' && !s.done.has(thingKey(room, t))).map((t) => ({ room, t })));
+  }
+
+  /** How many locks in a dungeon could be reached before opening any of them, with everything else done. */
+  private rivals(s: State, area: string): number {
+    const mine = this.locks(s).filter(({ room }) => room.area === area);
+    const done = new Set(this.rooms.flatMap((room) => [room.id, ...room.things.map((t) => thingKey(room, t))]));
+    for (const { room, t } of mine) done.delete(thingKey(room, t));
+    const has = new Set<string>([...BOSSES, ...this.rooms.flatMap((room) => room.things.flatMap((t) => t.loot?.item ?? []))]);
+    const at = new Set(this.explore({ keys: {}, has, done }).keys());
+    return mine.filter(({ room, t }) => this.beside(room, t, at)).length;
   }
 
   /** Every settled situation the player can reach, however they spend their keys. `dead` ones can go no further. */

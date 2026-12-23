@@ -1,7 +1,7 @@
 import { centerX, centerY } from '../../engine/collision';
 import { BOSS as T, FEEL } from '../../data/tuning';
 import { burst } from '../particles';
-import { dropNote } from '../pickups';
+import { dropLoot, dropNote } from '../pickups';
 import { beatenFlag } from '../save';
 import type { Enemy, World } from '../state';
 import { isBoss, ROOM_H, ROOM_W } from '../types';
@@ -46,7 +46,7 @@ export function hurtBoss(w: World, e: Enemy, damage: number, phases: readonly nu
   }
 }
 
-/** Runs the death animation, then opens the doors and leaves the note behind. */
+/** Runs the death animation, then opens the doors and leaves its piece of the bell behind. */
 export function die(w: World, e: Enemy): void {
   if (e.timer % 9 === 0) {
     burst(w, 'puff', centerX(e) + (Math.random() - 0.5) * 40, centerY(e) + (Math.random() - 0.5) * 28);
@@ -57,11 +57,14 @@ export function die(w: World, e: Enemy): void {
   if (e.timer > 0 || !isBoss(e.kind)) return;
   for (const name of ['puff', 'spark', 'leaf'] as const) burst(w, name, centerX(e), centerY(e));
   e.hp = 0;
-  w.progress.flags.add(beatenFlag(e.kind));
+  // Only the real thing has anything to give up.
+  const memory = w.room.def.rules.has('echo');
+  if (!memory) w.progress.flags.add(beatenFlag(e.kind));
   w.shake = FEEL.shakeHeavy;
   w.sfx('bossDie');
   setShutters(w, true);
-  dropNote(w);
+  if (memory) for (let i = -2; i <= 2; i++) dropLoot(w, 'boss', centerX(e) + i * 12, centerY(e) + 8);
+  else dropNote(w);
 }
 
 function setShutters(w: World, open: boolean): void {

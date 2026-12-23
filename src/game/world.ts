@@ -8,7 +8,8 @@ import { font, silhouette, sprite } from './assets';
 import { drawBoomerang, updateBoomerang } from './boomerang';
 import { drawCap, updateCaps } from './caps';
 import { drawDialogue, updateDialogue } from './dialogue';
-import { castsShadow, createEnemy, drawEnemy, updateEnemies } from './enemies';
+import { castsShadow, drawEnemy, updateEnemies } from './enemies';
+import { createEnemy } from './enemies/common';
 import { drawHook, updateHook } from './grapple';
 import { drawHazard, updateHazards } from './hazards';
 import { usableThing } from './interact';
@@ -19,13 +20,14 @@ import { drawPickup, placedPickups, updatePickups } from './pickups';
 import { createPlayer, drawPlayer, updatePlayer } from './player';
 import { updatePuzzles } from './puzzles';
 import { Room } from './room';
+import { drawBelts, jets, updateMachines } from './machines';
 import { beatenFlag } from './save';
 import { keyName } from './settings';
 import { drawShot, updateShots } from './shots';
 import type { Game, Progress, World } from './state';
 import { drawThing } from './thingArt';
 import { isFlat } from './things';
-import { isBoss, SLOT_KEYS, type RoomDef } from './types';
+import { isBoss, SLOT_KEYS, type BossKind, type RoomDef } from './types';
 
 /** Set once a room has been visited, which puts it on the map. */
 export const seenFlag = (room: string) => `seen:${room}`;
@@ -46,9 +48,12 @@ export function enterRoom(w: World, def: RoomDef): void {
 function populate(def: RoomDef, progress: Progress) {
   const { flags } = progress;
   flags.add(seenFlag(def.id));
+  const room = new Room(def, progress);
+  // An echo of a boss stays quiet once its own room has been cleared.
+  const isBeaten = (boss: BossKind) => flags.has(def.rules.has('echo') ? room.solvedFlag : beatenFlag(boss));
   return {
-    room: new Room(def, progress),
-    enemies: def.enemies.filter((e) => !isBoss(e.kind) || !flags.has(beatenFlag(e.kind))).map((e) => createEnemy(e.kind, e.tx, e.ty)),
+    room,
+    enemies: def.enemies.filter((e) => !isBoss(e.kind) || !isBeaten(e.kind)).map((e) => createEnemy(e.kind, e.tx, e.ty)),
     shots: [],
     pickups: placedPickups(def, flags),
     boomerang: null,
@@ -80,6 +85,7 @@ export function updateWorld(w: World): void {
   updatePlayer(w);
   // Once the player falls, the room holds its breath.
   if (w.player.state !== 'dead') {
+    updateMachines(w);
     updateHook(w);
     updateCaps(w);
     updateEnemies(w);
@@ -99,6 +105,7 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   if (w.shake > 0 && w.settings.shake) ctx.translate(shakeOffset(w.shake), shakeOffset(w.shake + 2));
   ctx.drawImage(room.background, 0, 0);
   drawRipples(ctx, w);
+  drawBelts(ctx, w);
   for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
 
   const shadow = (r: Rect, name = 'shadow') => {
@@ -111,9 +118,10 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   // Whatever stands lower on the screen is nearer, so it is drawn later.
   const upright = [
     ...room.things.filter((t) => !isFlat(t)).map((t) => ({ y: t.y + t.h - 4, draw: () => drawThing(ctx, t, w.time) })),
-    ...w.pickups.map((p) => ({ y: p.y + p.h, draw: () => drawPickup(ctx, p) })),
+    ...w.pickups.map((p) => ({ y: p.y + p.h, draw: () => drawPickup(ctx, w, p) })),
     ...w.caps.map((c) => ({ y: c.y + c.h, draw: () => drawCap(ctx, c) })),
     ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w.time) })),
+    ...jets(w).map(({ y, draw }) => ({ y, draw: () => draw(ctx) })),
   ];
   if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player, w.progress) });
   upright.sort((a, b) => a.y - b.y);

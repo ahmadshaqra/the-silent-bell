@@ -131,7 +131,7 @@ room overflow
   1 sign The Gulp swallows whatever moves.|It keeps its mouth shut, mostly.
 map
 #######..#######
-#p...P........p#
+#p...P.......ep#
 #..............#
 #~~~~~~~~~~~~~~#
 #~~l~~~~~~~~l~~#
