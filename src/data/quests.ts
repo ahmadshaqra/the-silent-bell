@@ -1,7 +1,7 @@
 import { ECHOES, echoesFound } from '../game/echoes';
 import { RESTORED } from '../game/save';
 import type { Progress } from '../game/state';
-import type { Keepsake } from '../game/types';
+import { CRESTS, type Keepsake } from '../game/types';
 
 /** A favour for somebody, listed in the journal from when it starts. */
 export interface Quest {
@@ -58,6 +58,24 @@ export const QUESTS: readonly Quest[] = [
     started: (p) => p.flags.has('found:cinder'),
     done: (p) => p.owned.has('clinker'),
     hint: (p) => `Hilde can cast armour out of live cinders. Clods and cindlings leave them behind, out past Deepwood. You have ${p.cinder}.`,
+  },
+  {
+    title: 'Eight Hanks of Silk',
+    started: (p) => met('merrin')(p) || p.flags.has('found:silk'),
+    done: (p) => p.owned.has('nightsilk'),
+    hint: (p) => `Skitters leave silk behind, in the woods to the south. ${met('merrin')(p) ? 'Merrin' : 'Somebody past the orchard'} could weave eight hanks into something. You have ${p.silk}.`,
+  },
+  {
+    title: "The Warden's Watch",
+    started: (p) => met('ysolde')(p) || CRESTS.some((crest) => p.owned.has(crest)),
+    done: (p) => p.owned.has('warden'),
+    hint: (p) => {
+      const found = CRESTS.filter((crest) => p.owned.has(crest)).length;
+      if (!met('ysolde')(p)) return 'These crests belonged to somebody. The oldest graves in the vale are in the barrow on Cairn Hill.';
+      return found === CRESTS.length
+        ? 'Take the three crests to Ysolde, in the barrow on Cairn Hill.'
+        : `Three wardens never came home: from a hollow oak, a star's grave and a wreck. You have ${found} of their crests.`;
+    },
   },
   {
     title: 'A Flower for Linn',

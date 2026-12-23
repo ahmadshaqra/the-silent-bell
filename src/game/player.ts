@@ -7,12 +7,12 @@ import { usableThing, useThing } from './interact';
 import { useItem } from './items';
 import { terrainAt } from './maps';
 import { pound } from './maul';
-import { dash, isCharging, lunge, spin, tryMove } from './moves';
+import { dash, isCharging, lunge, markFooting, spin, tryMove } from './moves';
 import { burst } from './particles';
 import { pushThing } from './puzzles';
 import type { Room } from './room';
 import { SWING_FRAMES, updateSwing } from './sword';
-import type { Player, PlayerState, World } from './state';
+import type { Player, PlayerState, Progress, World } from './state';
 import { DIRS, type Dir } from './types';
 
 export function createPlayer(tx: number, ty: number, maxHp: number): Player {
@@ -57,6 +57,7 @@ export function updatePlayer(w: World): void {
   tickInvuln(p);
   tendArmour(w);
   p.timer++;
+  if (p.state === 'walk') markFooting(w, p);
   STATES[p.state](w, p);
   if (p.state === 'dash') p.trail.push({ x: p.x, y: p.y });
   if (p.state !== 'dash' || p.trail.length > DASH.trail) p.trail.shift();
@@ -118,6 +119,8 @@ function startSwing(w: World, p: Player): void {
   w.sfx('swing');
 }
 
+const paceOf = ({ owned }: Progress) => (owned.has('windboots') ? T.windSpeed : owned.has('boots') ? T.bootSpeed : T.speed);
+
 /** Walks under player control. `pace` is a share of full speed. */
 function walk(w: World, p: Player, pace: number, turn: boolean): void {
   const { input, room } = w;
@@ -125,7 +128,7 @@ function walk(w: World, p: Player, pace: number, turn: boolean): void {
   const dy = input.axis('up', 'down');
   const moving = dx !== 0 || dy !== 0;
   const step = normalize(dx, dy);
-  const speed = pace * (w.progress.owned.has('boots') ? T.bootSpeed : T.speed);
+  const speed = pace * paceOf(w.progress);
   const slick = terrainAt(room.def, Math.floor(centerX(p) / 16), Math.floor(centerY(p) / 16))?.slick;
   const grip = slick && !wears(w.progress, 'rimeguard') ? T.iceGrip : Infinity;
   p.vel.x = approach(p.vel.x, step.x * speed, grip);

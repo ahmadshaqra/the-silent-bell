@@ -124,11 +124,12 @@ room barrow
   2 chest coins 30
   3 chest caps 5
   4 grave Maro, ringer of Bellwick.|The stone is ready. The date is not.
+  5 npc ysolde
 map
 ################
 ################
 ####p2.4..3p####
-###..........###
+###.....5....###
 ###.o......o.###
 ###..........###
 ###.u......u.###
@@ -247,5 +248,28 @@ map
 ###..........###
 ###..........###
 ###p........p###
+#######1########
+################
+
+room weavery
+  area weavery 0 0
+  theme house
+  title Merrin's Weavery
+  1 portal tenterfield
+  2 npc merrin
+  3 ware nightsilk for 60 with silk 8
+  4 sign Skitter silk. Gather it at night, wind it by day, and never let it hear you call it cobweb.
+map
+################
+################
+###WWW4--WWWW###
+###..........###
+###...2..3...###
+###..........###
+###.----.....###
+###....%%%%..###
+###....%%%%..###
+###p...%%%%..###
+###..........###
 #######1########
 ################

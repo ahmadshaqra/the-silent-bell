@@ -75,6 +75,11 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     about: 'Strike in the middle of a dash, and go in like an arrow.',
   },
   boots: { name: 'Swift boots', found: () => 'Swift boots! You will walk faster from now on.', about: 'Light as a feather, and quicker.' },
+  windboots: {
+    name: 'Windrunners',
+    found: () => 'The windrunners! Your feet are hardly touching the ground. Nobody in the vale can keep up with you now.',
+    about: 'Quicker than swift boots. Quicker than most things.',
+  },
   cape: {
     name: 'Skimmer cape',
     found: () => 'You found the skimmer cape! Dash with Space, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',
@@ -84,6 +89,11 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     name: 'Buckler',
     found: () => 'A buckler! Face whatever is thrown at you, and it will bounce off.',
     about: 'Face what is thrown at you and it bounces off.',
+  },
+  mirror: {
+    name: 'Mirror shield',
+    found: () => 'The mirror shield! Face whatever is thrown at you, and it goes back twice as hard.',
+    about: 'Face what is thrown at you and it goes back twice as hard.',
   },
   lodestone: { name: 'Lodestone', found: () => 'A lodestone! Coins and hearts will come to you.', about: 'Coins and hearts will come to you.' },
   satchel: {
@@ -163,5 +173,8 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     found: () => 'A lump of star iron, still warm! A good smith could fold it into a blade.',
     about: 'Still warm. A smith could fold it into a blade.',
   },
+  oakcrest: { name: 'Oak crest', found: () => 'A badge with an oak leaf on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
+  starcrest: { name: 'Star crest', found: () => 'A badge with a star on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
+  tidecrest: { name: 'Tide crest', found: () => 'A badge with a wave on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
   snowbell: { name: 'Snowbell', found: () => 'A snowbell, growing where nothing should. Somebody used to love these.', about: 'Somebody used to love these.' },
 };

@@ -3,7 +3,7 @@ import { createCanvas } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { TERRAIN, type Terrain } from '../data/legend';
 import { THEMES } from '../data/themes';
-import { tintedSprite } from './assets';
+import { sprite, tintedSprite } from './assets';
 import { drawBridge, drawGrass, drawIce, drawPath, drawWater, fill, type Tile } from './groundArt';
 import { drawBoards, drawChasm, drawCliff, drawCounter, drawFlagstones, drawRug, drawWall } from './stoneArt';
 import { COLS, ROOM_H, ROOM_W, ROWS, type RoomDef } from './types';
@@ -34,7 +34,9 @@ export function bakeRoom(def: RoomDef): HTMLCanvasElement {
     const [cx, cy] = [clamp(tx, 0, COLS - 1), clamp(ty, 0, ROWS - 1)];
     // Doorways are set into walls, so whatever is beside them should draw as if unbroken.
     const portal = def.things.some((t) => t.kind === 'portal' && t.tx === cx && t.ty === cy);
-    return TERRAIN[def.terrain[cy][portal && cx > 0 ? cx - 1 : cx]].art;
+    const { art, brittle } = TERRAIN[def.terrain[cy][portal && cx > 0 ? cx - 1 : cx]];
+    // Glass comes and goes, so only the drop beneath it is painted here.
+    return brittle ? 'water' : art;
   };
 
   eachTile((tx, ty) => {
@@ -47,10 +49,11 @@ export function bakeRoom(def: RoomDef): HTMLCanvasElement {
     if (['wall', 'cliff'].includes(at(tx, ty - 1))) fill(ctx, theme.floor === 'grass' ? theme.ground[1] : theme.stone[1], tile.x, tile.y, 16, 3);
     if (art === 'rug') drawRug(tile);
     if (art === 'counter') drawCounter(tile);
-    if (art === 'flowers' || art === 'pillar' || art === 'fence' || art === 'shelf') drawSprite(ctx, tintedSprite(art, def.theme), tile.x, tile.y);
+    if (art === 'flowers' || art === 'pillar' || art === 'fence' || art === 'shelf' || art === 'cloth') drawSprite(ctx, tintedSprite(art, def.theme), tile.x, tile.y);
   });
   stampLarge(at, 'belfry', 2, (x, y) => drawBelfry(ctx, x, y));
   stampLarge(at, 'house', 3, (x, y) => drawSprite(ctx, tintedSprite('house', def.theme), x, y));
+  for (const art of ['hollowOak', 'hull'] as const) stampLarge(at, art, 3, (x, y) => drawSprite(ctx, sprite(art), x, y));
   stampLarge(
     at,
     'tree',

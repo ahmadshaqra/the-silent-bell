@@ -8,13 +8,15 @@ import { font, sprite } from '../assets';
 import { isSupply, usableItems } from '../items';
 import type { Progress, World } from '../state';
 import { BLADES } from '../sword';
-import { ARMOURS, type Armour, type Belonging } from '../types';
+import { ARMOURS, CRESTS, type Armour, type Belonging } from '../types';
 import type { Page, Turn } from './index';
 
 const KEPT: readonly Belonging[] = [
-  'boots', 'cape', 'buckler', 'lodestone', 'satchel', 'spin', 'lunge',
-  'whistle', 'feather', 'herring', 'coal', 'honey', 'moonsilver', 'iron', 'snowbell',
+  'boots', 'windboots', 'cape', 'buckler', 'mirror', 'lodestone', 'satchel', 'spin', 'lunge',
+  'whistle', 'feather', 'herring', 'coal', 'honey', 'moonsilver', 'iron', 'snowbell', ...CRESTS,
 ];
+/** Not worth showing beside something that does the same job better. */
+const BETTERED: Partial<Record<Belonging, Belonging>> = { boots: 'windboots', buckler: 'mirror' };
 const LEFT = 86;
 const PER_ROW = 9;
 const MOST_GUARD = 5;
@@ -115,7 +117,7 @@ function cells(w: World): Cell[][] {
     return { ...place, icon: suit ?? 'hero', name: info.name, about: info.about, suit: suit ?? 'none', chosen, note: chosen ? 'Wearing' : 'Enter: put on', choose: () => !chosen && wear(w, suit) };
   });
   const blade = BLADES.filter((b) => p.owned.has(b)).at(-1);
-  const owned = [...(blade ? [blade] : []), ...KEPT.filter((item) => p.owned.has(item))];
+  const owned = [...(blade ? [blade] : []), ...KEPT.filter((item) => p.owned.has(item) && !p.owned.has(BETTERED[item]!))];
   const kept = owned.map((item, i): Cell => ({ x: LEFT + (i % PER_ROW) * 17, y: 127 + Math.floor(i / PER_ROW) * 17, w: 17, h: 17, icon: item, ...ITEMS[item] }));
   return [hand, armour, kept.slice(0, PER_ROW), kept.slice(PER_ROW)].filter((r) => r.length > 0);
 }

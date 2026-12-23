@@ -13,7 +13,7 @@ import { gainLoot, PIECES } from './items';
 import { burst } from './particles';
 import { beatenFlag, noteFlag } from './save';
 import type { Pickup, World } from './state';
-import { isBoss, type BossKind, type EnemyKind, type Material, type RoomDef } from './types';
+import { isStoryBoss, type BossKind, type EnemyKind, type Material, type RoomDef } from './types';
 
 /** Rolls a drop table and pops the result out at a point. */
 export function dropLoot(w: World, table: keyof typeof DROPS, x: number, y: number): void {
@@ -33,7 +33,7 @@ export function dropSpoils(w: World, kind: EnemyKind, x: number, y: number): boo
   return true;
 }
 
-function spawnPickup(w: World, kind: Pickup['kind'], x: number, y: number): void {
+export function spawnPickup(w: World, kind: Pickup['kind'], x: number, y: number): void {
   w.pickups.push({ kind, x: x - 5, y: y - 4, w: 10, h: 9, z: 4, vz: T.hop, age: 0 });
 }
 
@@ -47,7 +47,7 @@ export function placedPickups(def: RoomDef, flags: ReadonlySet<string>): Pickup[
   );
   // If the player beat a boss but left without its note, it is still there waiting.
   const notes = def.enemies.flatMap((e) =>
-    isBoss(e.kind) && !def.rules.has('echo') && flags.has(beatenFlag(e.kind)) ? [placed('note', noteFlag(e.kind), e.tx, e.ty)] : [],
+    isStoryBoss(e.kind) && !def.rules.has('echo') && flags.has(beatenFlag(e.kind)) ? [placed('note', noteFlag(e.kind), e.tx, e.ty)] : [],
   );
   return [...loose, ...notes].filter((p) => !flags.has(p.flag!));
 }
@@ -110,7 +110,7 @@ function catchEcho(w: World): void {
   say(w, `You caught an echo of the bell! That makes ${echoesFound(w.progress)} of ${ECHOES}.`);
 }
 
-const bossOf = (def: RoomDef): BossKind | undefined => def.enemies.map((e) => e.kind).find(isBoss);
+const bossOf = (def: RoomDef): BossKind | undefined => def.enemies.map((e) => e.kind).find(isStoryBoss);
 
 /** A piece of the bell makes the player hardier, and is the cue to head home. */
 function takeNote(w: World): void {

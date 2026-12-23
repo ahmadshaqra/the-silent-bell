@@ -1,7 +1,9 @@
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { PALETTE as P } from '../data/palette';
+import { CANNON, CREEPER } from '../data/tuning';
 import { font, sprite, tintedSprite } from './assets';
+import { fuse } from './machines';
 import type { Thing } from './things';
 
 function artFor(t: Thing, time: number): string {
@@ -18,6 +20,12 @@ function artFor(t: Thing, time: number): string {
       return t.on ? 'pegDown' : 'peg';
     case 'torch':
       return t.on ? `torchLit${(time >> 3) & 1}` : 'torch';
+    case 'creeper':
+      return !t.on ? 'creeper' : (t.timer ?? 0) < CREEPER.sprout ? 'creeperSprout' : '';
+    case 'cannon': {
+      const lit = fuse(t, time) < CANNON.fuse && (time >> 2) & 1 ? 'Lit' : '';
+      return (t.def.text === 'down' || t.def.text === 'up' ? 'cannonDown' : 'cannonSide') + lit;
+    }
     case 'sign':
       return t.art ?? 'sign';
     case 'ware':
@@ -42,7 +50,7 @@ export function drawThing(ctx: Ctx, t: Thing, time: number): void {
   const name = artFor(t, time);
   if (!name) return;
   const img = t.kind === 'grass' ? tintedSprite(name, t.theme) : sprite(name);
-  drawSprite(ctx, img, t.x + (t.w - img.w) / 2, t.y + t.h - img.h);
+  drawSprite(ctx, img, t.x + (t.w - img.w) / 2, t.y + t.h - img.h, { flip: t.def.text === 'left' });
   if (t.kind === 'ware' && !t.on && t.def.loot) {
     const icon = sprite(t.def.loot.item);
     drawSprite(ctx, icon, t.x + (t.w - icon.w) / 2, t.y + 5 - icon.h / 2 - 1);

@@ -2,6 +2,7 @@ import type { Vec } from '../engine/math';
 import { TERRAIN } from '../data/legend';
 import { THEMES, type Theme } from '../data/themes';
 import { tintedSprite } from './assets';
+import { findGlass, type Pane } from './glass';
 import { bakeRoom } from './roomArt';
 import type { Progress } from './state';
 import { createThing, isPresent, isSolid, stopsShots, type Thing } from './things';
@@ -12,6 +13,8 @@ export class Room {
   readonly background: HTMLCanvasElement;
   readonly water: readonly { x: number; y: number }[];
   readonly theme: Theme;
+  /** Floor that gives way. */
+  readonly glass: Pane[];
   things: Thing[];
   /** Things by tile, so collision checks don't have to search. */
   private readonly cells: (Thing | undefined)[] = [];
@@ -28,6 +31,7 @@ export class Room {
     const { flags } = progress;
     this.background = bakeRoom(def);
     this.theme = THEMES[def.theme];
+    this.glass = findGlass(def);
     this.water = this.theme.chasm ? [] : findWater(def);
     this.solvedFlag = `${def.id}:solved`;
     this.powered = flags.has(this.solvedFlag);
@@ -89,9 +93,9 @@ export class Room {
   readonly leapSolid = (tx: number, ty: number): boolean =>
     !(inside(tx, ty) && this.terrain(tx, ty).art === 'water') && this.solid(tx, ty);
 
-  /** Blocks enemies, which also keep off the border so nobody ambushes a doorway. */
+  /** Blocks enemies, which know better than to walk on glass, and keep off the border so nobody ambushes a doorway. */
   readonly enemySolid = (tx: number, ty: number): boolean =>
-    tx <= 0 || ty <= 0 || tx >= COLS - 1 || ty >= ROWS - 1 || this.solid(tx, ty);
+    tx <= 0 || ty <= 0 || tx >= COLS - 1 || ty >= ROWS - 1 || !!this.terrain(tx, ty).brittle || this.solid(tx, ty);
 
   /** Blocks shots and the boomerang. */
   readonly shotSolid = (tx: number, ty: number): boolean => {

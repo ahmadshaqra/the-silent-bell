@@ -30,6 +30,8 @@ export interface EnemyType {
    * through, and undefined that the usual rules apply.
    */
   react?(w: World, e: Enemy, hit: Hit): boolean | undefined;
+  /** What it leaves behind when it is beaten, in place of the usual. */
+  drop?(w: World, e: Enemy): void;
   /** Sprite to show. `step` flips between 0 and 1. */
   art?(e: Enemy, step: number): string;
   /** Height above its shadow. */
@@ -56,6 +58,7 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     facing: 'down',
     flash: 0,
     stun: 0,
+    home: { x: tx * 16 + 8 - w / 2, y: ty * 16 + 8 - h / 2 },
     knock: { x: 0, y: 0 },
     knockTime: 0,
     phase: 0,
@@ -63,6 +66,7 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     streak: 0,
     z: 0,
     shell: 0,
+    angle: 0,
   };
 }
 

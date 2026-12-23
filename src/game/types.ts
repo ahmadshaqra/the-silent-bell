@@ -21,22 +21,29 @@ export type Action = Dir | 'sword' | 'item' | 'swap' | 'dash' | 'interact' | 'pa
 export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'
   | 'orchard' | 'ash' | 'dunes'
+  | 'oak' | 'star' | 'wreck'
   | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'foundry' | 'loom' | 'steeple' | 'stair' | 'house';
 
 /** Bosses in the order they are met. Each guards one piece of the bell; the last one guards the ending. */
 export const BOSSES = ['hush', 'gulp', 'rime', 'slag', 'skein', 'maro'] as const;
 export type BossKind = (typeof BOSSES)[number];
+/** What waits at the end of the dungeons that nobody has to visit. */
+export const GUARDIANS = ['briar', 'glimmer', 'hoard'] as const;
+export type GuardianKind = (typeof GUARDIANS)[number];
 export type EnemyKind =
   | 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk'
-  | 'ember' | 'clod' | 'digger' | 'skitter' | 'fist' | BossKind;
+  | 'ember' | 'clod' | 'digger' | 'skitter' | 'fist'
+  | 'snapper' | 'geode' | 'filcher' | 'image' | BossKind | GuardianKind;
 
-export const isBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
+export const isStoryBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
+/** Anything that shuts the doors behind the player and only has to be beaten once. */
+export const isBoss = (kind: EnemyKind): kind is BossKind | GuardianKind => isStoryBoss(kind) || (GUARDIANS as readonly string[]).includes(kind);
 
 export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart' | 'armour' | 'frost';
 
 export type ThingKind =
-  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' // numbered in the map, with parameters
-  | 'grass' | 'pot' | 'bramble' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
+  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' | 'cannon' // numbered in the map, with parameters
+  | 'grass' | 'pot' | 'bramble' | 'creeper' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
   | 'block' | 'plate' | 'chime' | 'torch' | 'peg' | 'gate' // puzzles
   | 'vent' | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
 
@@ -47,14 +54,17 @@ export type UsableItem = Tool | Supply;
 /** Each one makes the sword stronger. */
 export type Blade = 'edge' | 'temper' | 'song' | 'dawn';
 /** Things that always work once you have them. */
-export type Perk = 'boots' | 'cape' | 'buckler' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+export type Perk = 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
 /** Each suit covers Fenn from head to foot, and only one can be worn at a time. From lightest to heaviest. */
 export const ARMOURS = ['coat', 'magpie', 'thorns', 'nightsilk', 'clinker', 'rimeguard', 'tide', 'warden'] as const;
 export type Armour = (typeof ARMOURS)[number];
 /** What enemies leave behind that somebody could make armour from. */
 export type Material = 'silk' | 'cinder';
 /** Things that matter to somebody, and get handed over. */
-export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell';
+export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell' | Crest;
+/** One from each guardian. */
+export const CRESTS = ['oakcrest', 'starcrest', 'tidecrest'] as const;
+export type Crest = (typeof CRESTS)[number];
 export type Belonging = Tool | Blade | Perk | Armour | Keepsake;
 
 export type LootKind = 'key' | 'coins' | 'vessel' | Supply | Material | Belonging;
@@ -69,7 +79,7 @@ export interface ThingDef {
   kind: ThingKind;
   tx: number;
   ty: number;
-  /** Sign text, NPC name or portal destination. */
+  /** Sign text, NPC name, portal destination or the way a cannon points. */
   text?: string;
   loot?: Loot;
   price?: number;

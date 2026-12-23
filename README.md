@@ -2,7 +2,7 @@
 
 A top-down action-adventure in the style of 16-bit classics. The village bell has lost its voice, and five things have run off with the pieces. Go and get them back, then find out who is still holding it silent.
 
-There are seven dungeons, six bosses, twenty-five screens of vale to wander, seven side quests, five blades, shops, and a dozen neighbours with something to say. Everything is original and made in code: the art is palette-indexed text, the music and sound are synthesised. There are no runtime dependencies.
+There are ten dungeons, three of which nobody has to visit, nine bosses, thirty screens of vale to wander, ten side quests, five blades, eight suits of armour, shops, and more than a dozen neighbours with something to say. Everything is original and made in code: the art is palette-indexed text, the music and sound are synthesised. There are no runtime dependencies.
 
 ## Running it
 
@@ -28,10 +28,14 @@ npm run preview    # serve the production build
 | Pick an item | 1 to 7 | |
 | Dash | Space | L |
 | Talk, read, open | Enter | E |
-| Pause, map, items, settings | Esc | |
+| Pack, map, journal, options | Esc | |
 | Mute | | M |
 
 Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to spin, or press it during a dash to lunge.
+
+Esc opens the pack, where you choose the item in your hand and the armour you wear. Next item (C or Q), or going off the side of a page, turns to the map, the journal and the options.
+
+Each suit of armour covers Fenn from head to foot and does something no other suit does. Some are sold, some are made from what enemies leave behind, and the best are at the bottom of the optional dungeons. The pack hints at where to look for the ones you are missing.
 
 Settings are on the title and pause screens: music and sound volume, text speed, screen shake, picture size and keys.
 
@@ -74,16 +78,17 @@ TTTTTTTTTTTTTTTT
   | `npc <name>` (lines are in `src/data/script.ts` and `folk.ts`) | `npc odda` |
   | `portal <room>`, one at each end | `portal grotto` |
   | `chest <item> <count>` | `chest key`, `chest coins 10` |
-  | `ware <item> <count> for <price>` | `ware caps 5 for 15` |
+  | `ware <item> <count> for <price>`, with materials if it is made to order | `ware caps 5 for 15`, `ware clinker for 120 with cinder 10` |
+  | `cannon <way it points>` | `cannon left` |
 
   Add `when <name>` to any of them to have it appear only once the player owns something or a save flag is set, as in `portal stairfoot when restored`. `when !<name>` is the opposite. A ware with a `when` uses up the item it names.
 
 - `src/data/legend.ts` lists every other character, for scenery, objects and enemies.
 - `@` marks a spawn point and makes the room a checkpoint.
 - Gates (`G`) open when every floor switch (`s`), chime (`*`), torch (`t`) and peg (`V`) in the room is on. Use one kind of puzzle per room.
-- The cape clears two tiles of water or empty air (`~`), never three. Belts (`<`, `>`, `{`, `}`) carry whoever stands on them, and vents (`v`) take turns to burn.
+- The cape clears two tiles of water or empty air (`~`), never three. Belts (`<`, `>`, `{`, `}`) carry whoever stands on them, vents (`v`) take turns to burn, glass (`g`) gives way underfoot and grows back, and creepers (`a`) grow back after they are burnt.
 
-The vale is drawn out at the top of `overworld.txt` and `southlands.txt`. A new map file also needs importing into `ROOMS` in `src/game/maps.ts`.
+The vale is drawn out at the top of `overworld.txt`, `southlands.txt` and `farlands.txt`. A new map file also needs importing into `ROOMS` in `src/game/maps.ts`.
 
 Run `npm test` afterwards. It checks that open edges and portals lead somewhere, that no block can trap the player, that every room and chest can be reached, and that the story can be finished however the keys are spent.
 
@@ -94,5 +99,15 @@ Saves remember chests, locks and wares by room and position. If you move one, ra
 1. Add its name to `EnemyKind` in `src/game/types.ts`. The type checker then points out most of what is missing.
 2. Give it a body, health and touch damage in `ENEMY_STATS`, and its own timings, in `src/data/tuning.ts`.
 3. Draw at least two frames named `<kind>0` and `<kind>1` in one of the files in `src/data/sprites`.
-4. Write `src/game/enemies/<kind>.ts`, exporting an `EnemyType`. Only `update` is required; the rest lets it block blows, fly or draw itself. `wanderer.ts` is the simplest example and `husk.ts` shows a custom reaction.
+4. Write `src/game/enemies/<kind>.ts`, exporting an `EnemyType`. Only `update` is required; the rest lets it block blows, fly, draw itself or leave something of its own behind. `wanderer.ts` is the simplest example and `husk.ts` shows a custom reaction.
 5. Register it in `TYPES` in `src/game/enemies/index.ts`, and pick a map character in `src/data/legend.ts`.
+
+A boss that guards a piece of the bell goes in `BOSSES`, and one that only guards treasure goes in `GUARDIANS`, both in `src/game/types.ts`. `src/game/enemies/boss.ts` has what they all share.
+
+## Adding armour
+
+1. Add its name to `ARMOURS` in `src/game/types.ts`. That gives it a place in the pack.
+2. Describe it in `src/data/items.ts`, and give it a hint for when it hasn't been found, and a colour for its dash, in `src/data/armour.ts`.
+3. Draw it in every pose in `cloth.ts` or `plate.ts`, in `src/data/sprites`.
+4. Set how much harm it turns aside in `ARMOUR.guard` in `src/data/tuning.ts`. For what it does, check `wears(progress, '<name>')` where the rule belongs.
+5. Put it in a chest, on a counter or in somebody's hands.

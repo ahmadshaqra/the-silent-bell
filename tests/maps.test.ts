@@ -106,6 +106,12 @@ describe('parseMaps', () => {
     ]);
   });
 
+  it('points cannons', () => {
+    const [def] = parseMaps(room(['#3..............', ...blank.slice(1)], '  3 cannon right'));
+    expect(def.things).toEqual([{ kind: 'cannon', text: 'right', tx: 1, ty: 0 }]);
+    expect(() => parseMaps(room(['3...............', ...blank.slice(1)], '  3 cannon sideways'))).toThrow('unknown object');
+  });
+
   it('explains mistakes', () => {
     expect(() => parseMaps(room(blank.slice(1)))).toThrow('must be 16x13');
     expect(() => parseMaps(room(['?...............', ...blank.slice(1)]))).toThrow('unknown map character "?"');

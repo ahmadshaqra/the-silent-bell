@@ -1,6 +1,6 @@
 import { ECHOES, echoesFound } from '../game/echoes';
 import type { Progress } from '../game/state';
-import type { Belonging, Loot } from '../game/types';
+import { CRESTS, type Belonging, type Crest, type Loot } from '../game/types';
 import { PLANTED } from './quests';
 
 /** What an NPC says. "|" starts a new page. */
@@ -10,13 +10,13 @@ export interface Talk {
   flag?: string;
   /** Handed over, each way, once the conversation is over. */
   give?: Loot;
-  take?: Belonging;
+  take?: readonly Belonging[];
   /** There is still something to do for them, so this gets said even after the ending. */
   errand?: boolean;
 }
 
 /** One link in the Long Swap: hands over `give` for `take`. */
-export const swap = (take: Belonging, give: Belonging, text: string): Talk => ({ text, take, give: { item: give, amount: 1 }, errand: true });
+export const swap = (take: Belonging, give: Belonging, text: string): Talk => ({ text, take: [take], give: { item: give, amount: 1 }, errand: true });
 
 /** What Moth gives for echoes, and how many each one takes. */
 const REWARDS: readonly { at: number; give: Loot; text: string }[] = [
@@ -24,6 +24,12 @@ const REWARDS: readonly { at: number; give: Loot; text: string }[] = [
   { at: 8, give: { item: 'coins', amount: 80 }, text: 'Eight! I can hear the wedding at the mill, and somebody crying, and somebody being told it would be all right.|I never spend these. You should.' },
   { at: ECHOES, give: { item: 'satchel', amount: 1 }, text: 'That is all of them. Every one. Shh.|...|There. That was the day the bell was hung. I was four.|I carried my jars in this for thirty years. I shan\'t need it now.' },
 ];
+
+const CREST_PLACES: Readonly<Record<Crest, string>> = {
+  oakcrest: 'There is a tree with a hollow in it, east of the orchard.',
+  starcrest: 'There is a hole that a star made, east of the ridge it fell on.',
+  tidecrest: 'There is a ship on the sand, past the western dunes.',
+};
 
 /** The people of the outer vale, and anyone whose business is mostly a side quest. */
 export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
@@ -60,12 +66,44 @@ export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       ? 'It suits you. Face what is coming, and keep your hands free. That is all a shield asks.'
       : 'Sit, sit. The sand gets into everything, but the prices are honest.|The buckler is the one to have. Look straight at whatever is thrown at you, and it goes back where it came from.',
   }),
+  merrin: (p) => ({
+    text: p.owned.has('nightsilk')
+      ? 'Never seen it move so well. Mind the hem, it is sharper than it looks.'
+      : p.silk > 0
+        ? "Is that skitter silk? Real skitter silk? Give it here. No, don't, I'll only cry on it.|Eight hanks makes a suit. Wound right, it takes an edge, and it cuts when you move. I'd ask sixty for the winding."
+        : "Nobody brings me anything but wool. Good wool. Honest wool. I could weep.|I trained on skitter silk. They leave it behind in the woods, down south where the webs are. Eight hanks and I'd make you something to be frightened of.",
+    errand: !p.owned.has('nightsilk'),
+  }),
+  quill: (p) => ({
+    text: p.owned.has('magpie')
+      ? 'Oh, that is MUCH better on you. Hear that? That is the sound of coins making up their minds.'
+      : "Darling! A customer! Do you know how long I've been on this rock? The gulls have started giving me advice.|The finery is the real thing, one careful owner. Coins are drawn to it. They bring friends. It has very nearly paid for itself, and it will again.",
+    errand: !p.owned.has('magpie'),
+  }),
+  ysolde: (p) => {
+    if (p.owned.has('warden')) return { text: 'It fits. I thought that it might.|The watch is yours. I believe I shall sit down.' };
+    const missing = CRESTS.filter((crest) => !p.owned.has(crest));
+    if (missing.length === 0) {
+      return {
+        text: 'The oak. The star. The tide. All three, and all of them quiet.|I was the first to stand watch over that bell. We were four, once, and I buried the others in the places they had held.|I have been waiting for somebody to hand this to. Stand up straight.',
+        take: CRESTS,
+        give: { item: 'warden', amount: 1 },
+        errand: true,
+      };
+    }
+    return {
+      text: missing.length === 3
+        ? "You can see me. That's new.|Ysolde. I kept the watch here when the bell was young. Four of us did. The others went out to hold three bad places, and never came home.|A tree with a hollow in it. A hole that a star made. A ship on the sand. Bring me the crests they wore, and I'll give you what I was buried in."
+        : `You have been busy. I can feel it. It's quieter.|${missing.length === 2 ? 'Two crests' : 'One crest'} still to come. ${CREST_PLACES[missing[0]]}`,
+      errand: true,
+    };
+  },
   linn: (p) => {
     if (p.flags.has(PLANTED)) return { text: 'Linn, daughter of Maro.|The snowbell has taken. There are two of them now.' };
     if (!p.owned.has('snowbell')) return { text: 'Linn, daughter of Maro.|She went out to meet the first snow.|Snowbells used to grow all round this stone. There are none now.' };
     return {
       text: 'You plant the snowbell beside the stone.|Something is tucked behind it, wrapped in oilcloth. The writing is an old man\'s. "For whoever still thinks of her."',
-      take: 'snowbell',
+      take: ['snowbell'],
       give: { item: 'vessel', amount: 1 },
       flag: PLANTED,
       errand: true,
@@ -74,6 +112,9 @@ export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
 };
 
 export const FOLK_THANKS: Readonly<Record<string, string>> = {
+  merrin: 'I heard it over the loom. Over the LOOM. I had to stop and hold on to something.|Thank you, Fenn. I had the same thread in my fingers all day, and I never minded once.',
+  quill: 'Bong! Right across the water! Every gull on the rock got up at once, and for a moment it was positively grand.|Thank you, Fenn. I have been telling them I taught you everything.',
+  ysolde: "There it is. I had thought I only remembered it.|Thank you, Fenn. It is a long time to listen for something.",
   bram: 'I stopped mid-swing when I heard it. First time in forty years.|Thank you, Fenn. You did that. I only taught you which end to hold.',
   juno: 'I set my kilns by it now, same as my mother did. Not a batch burnt since.|Thank you, Fenn. And for seeing to the furnace. I sleep better.',
   ossie: 'Noon, and every bee in the orchard turned round and came home. I wept into my veil.|Thank you, Fenn. There will be honey for the whole vale this year.',

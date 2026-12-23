@@ -21,6 +21,7 @@ import { createPlayer, updatePlayer } from './player';
 import { drawPlayer } from './playerArt';
 import { updatePuzzles } from './puzzles';
 import { Room } from './room';
+import { drawGlass, updateGlass } from './glass';
 import { drawBelts, jets, updateMachines } from './machines';
 import { beatenFlag } from './save';
 import { keyName } from './settings';
@@ -28,7 +29,7 @@ import { drawShot, updateShots } from './shots';
 import type { Game, Progress, World } from './state';
 import { drawThing } from './thingArt';
 import { isFlat } from './things';
-import { isBoss, SLOT_KEYS, type BossKind, type RoomDef } from './types';
+import { isBoss, SLOT_KEYS, type BossKind, type GuardianKind, type RoomDef } from './types';
 
 /** Set once a room has been visited, which puts it on the map. */
 export const seenFlag = (room: string) => `seen:${room}`;
@@ -51,7 +52,7 @@ function populate(def: RoomDef, progress: Progress) {
   flags.add(seenFlag(def.id));
   const room = new Room(def, progress);
   // An echo of a boss stays quiet once its own room has been cleared.
-  const isBeaten = (boss: BossKind) => flags.has(def.rules.has('echo') ? room.solvedFlag : beatenFlag(boss));
+  const isBeaten = (boss: BossKind | GuardianKind) => flags.has(def.rules.has('echo') ? room.solvedFlag : beatenFlag(boss));
   return {
     room,
     enemies: def.enemies.filter((e) => !isBoss(e.kind) || !isBeaten(e.kind)).map((e) => createEnemy(e.kind, e.tx, e.ty)),
@@ -87,6 +88,7 @@ export function updateWorld(w: World): void {
   // Once the player falls, the room holds its breath.
   if (w.player.state !== 'dead') {
     updateMachines(w);
+    updateGlass(w);
     updateHook(w);
     updateCaps(w);
     updateEnemies(w);
@@ -107,6 +109,7 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   ctx.drawImage(room.background, 0, 0);
   drawRipples(ctx, w);
   drawBelts(ctx, w);
+  drawGlass(ctx, w);
   for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
 
   const shadow = (r: Rect, name = 'shadow') => {

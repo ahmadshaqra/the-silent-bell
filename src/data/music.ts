@@ -144,6 +144,19 @@ export const SONGS = {
       { wave: 'noise', vol: 0.03, ring: 0.5, notes: times(16, 'h:2 h h') },
     ],
   },
+  // For the places nobody has to go: a slow dare, in F sharp minor.
+  delve: {
+    step: 0.24,
+    voices: [
+      { wave: 'triangle', vol: 0.13, ring: 1.2, notes: times(2, 'f#2:3 f#2 c#3:2 f#2:2  d2:3 d2 a2:2 d3:2  e2:3 e2 b2:2 e2:2  c#2:3 c#2 g#2:2 c#3:2') },
+      {
+        wave: 'square', vol: 0.028, ring: 1.4,
+        notes: 'c#5:3 f#5 e5:2 c#5:2  a4:6 -:2  b4:3 c#5 b4:2 g#4:2  c#5:6 -:2   f#5:3 g#5 a5:2 f#5:2  e5:3 d5 c#5:4  b4:2 g#4:2 e4:2 b4:2  c#5:6 -:2',
+      },
+      { wave: 'sine', vol: 0.045, ring: 1.6, notes: roll('f#4 a4 c#5', 'd4 f#4 a4', 'e4 g#4 b4', 'c#4 f4 g#4', 'f#4 a4 c#5', 'd4 f#4 a4', 'e4 g#4 b4', 'c#4 f4 g#4') },
+      { wave: 'noise', vol: 0.03, ring: 0.4, notes: times(16, 'h:3 h') },
+    ],
+  },
   // Quick and driving, in D minor.
   boss: {
     step: 0.13,

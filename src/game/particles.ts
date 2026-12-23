@@ -14,6 +14,8 @@ const BURSTS = {
   shard: { count: 9, speed: 1.9, lift: 0.8, gravity: 0.1, life: 22, size: 3, colours: [P.g, P.h, P.i, P.m] },
   ember: { count: 9, speed: 1.4, lift: 0.8, gravity: -0.03, life: 24, size: 2, colours: [P.m, P.n, P.o, P.l] },
   steam: { count: 12, speed: 0.9, lift: 0.9, gravity: -0.03, life: 32, size: 3, colours: [P[5], P.e, P.d] },
+  glass: { count: 10, speed: 1.6, lift: 0.2, gravity: 0.1, life: 26, size: 2, colours: [P[5], P.e, P.r] },
+  petal: { count: 12, speed: 1.6, lift: 0.8, gravity: 0.04, life: 34, size: 3, colours: [P.r, P.m, P[5]] },
   rubble: { count: 12, speed: 2.4, lift: 1.2, gravity: 0.12, life: 28, size: 3, colours: [P[1], P[2], P[3], P[4]] },
 } as const;
 

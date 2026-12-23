@@ -62,7 +62,7 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       text: "My whistle! You found it!|TWEET! Oh, he'll be so pleased. Here. Gran says this is for somebody brave, and that's you.",
       flag: THANKED,
       give: { item: 'vessel', amount: 1 },
-      take: 'whistle',
+      take: ['whistle'],
       errand: true,
     };
   },

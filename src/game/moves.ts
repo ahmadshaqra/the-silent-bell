@@ -5,7 +5,8 @@ import { wears } from './armour';
 import { hitEnemy } from './enemies';
 import { burst } from './particles';
 import { hurtPlayer } from './harm';
-import { throwWave } from './shots';
+import { terrainAt } from './maps';
+import { fireRing } from './shots';
 import type { Player, PlayerState, World } from './state';
 import { SWING_FRAMES, swordDamage, updateSwing } from './sword';
 import { DIRS } from './types';
@@ -34,9 +35,15 @@ export function tryMove(w: World, p: Player): boolean {
   if (!ready) return false;
   setState(p, 'spin');
   p.struck.clear();
-  if (wears(w.progress, 'tide')) throwWave(w, Math.ceil(swordDamage(w.progress) * ARMOUR.waveShare));
+  if (wears(w.progress, 'tide')) callWave(w);
   w.sfx('spin');
   return true;
+}
+
+/** The tidecaller throws a ring of water off every spin. */
+function callWave(w: World): void {
+  const damage = Math.ceil(swordDamage(w.progress) * ARMOUR.waveShare);
+  fireRing(w, w.player, ARMOUR.waveShots, { speed: ARMOUR.waveSpeed, damage, art: 'wave', life: ARMOUR.waveLife, friendly: true });
 }
 
 export const isCharging = (p: Player) => p.charge > SWING_FRAMES;
@@ -48,7 +55,6 @@ function startDash(w: World, p: Player): boolean {
   p.vel = { x: 0, y: 0 };
   p.charge = 0;
   p.aloft = 0;
-  p.footing = { x: p.x, y: p.y };
   p.struck.clear();
   setState(p, 'dash');
   burst(w, 'dust', centerX(p), p.y + p.h);
@@ -68,7 +74,7 @@ export function dash(w: World, p: Player): void {
   }
   // Gaps crossed one after another each count on their own.
   p.aloft = 0;
-  p.footing = { x: p.x, y: p.y };
+  markFooting(w, p);
   if (owned.has('lunge') && p.timer > 3 && w.input.consume('sword', PLAYER.inputBuffer)) {
     setState(p, 'lunge');
     p.struck.clear();
@@ -90,8 +96,14 @@ function cutThrough(w: World, p: Player): void {
   }
 }
 
+/** Remembers where the player last stood on something that can be relied on. */
+export function markFooting(w: World, p: Player): void {
+  const under = terrainAt(w.room.def, Math.floor(centerX(p) / 16), Math.floor(centerY(p) / 16));
+  if (!under?.brittle) p.footing = { x: p.x, y: p.y };
+}
+
 /** Back to where the ground ran out, a little worse for it. */
-function fallShort(w: World, p: Player): void {
+export function fallShort(w: World, p: Player): void {
   burst(w, w.room.theme.chasm ? 'puff' : 'steam', centerX(p), centerY(p));
   Object.assign(p, p.footing);
   p.rest = DASH.rest;

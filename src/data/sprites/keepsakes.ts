@@ -10,6 +10,10 @@ export const KEEPSAKE_ART: Record<string, Pixels> = {
   iron: ['....0000....', '..003u330...', '.03u33m330..', '03333mno330.', '0u33mno5m3u0', '0333mnom33u0', '0uu33mm33u10', '.0u3u33uu10.', '..0uuuu110..', '...000000...'],
   snowbell: ['....000....', '...05550...', '..0555550..', '..05e5e50..', '..0e0e0e0..', '...07070...', '..000700...', '.0890700...', '.0998780...', '..000780...', '....070....', '....000....'],
   echo: mirrored(['....00', '...0ee', '..0e55', '.00e5e', '0e0e5e', '0ed0ee', '.00ee5', '..0dee', '.00000', '....0d', '.....0']),
+  // One from each guardian of the far dungeons.
+  oakcrest: ['....00000....', '...0ooooo0...', '..0ooo7oon0..', '.0oo77a76nn0.', '0oo77aa966nn0', '0oo7aa7996nh0', '0o776a79666h0', '0on6aa7996hh0', '0nn66a7966hh0', '.0nn66766hh0.', '..0nhh7hhh0..', '...0hhhhh0...', '....00000....'],
+  starcrest: ['....00000....', '...0ooooo0...', '..0ooo5oon0..', '.0oott5tsnn0.', '0oottt5sssnn0', '0oott555ssnh0', '0o5555e5555h0', '0onss555sshh0', '0nnsss5ssshh0', '.0nnss5sshh0.', '..0nhh5hhh0..', '...0hhhhh0...', '....00000....'],
+  tidecrest: ['....00000....', '...0ooooo0...', '..0ooocoon0..', '.0ooccccbnn0.', '0ooccc55bbnn0', '0oocc5eb5bnh0', '0occeedeebbh0', '0ondeedddbhh0', '0nnedde5edhh0', '.0nnbeedbhh0.', '..0nhhbhhh0..', '...0hhhhh0...', '....00000....'],
   clapper: mirrored(['..000', '.0n00', '.0n0.', '..00n', '...0n', '...0n', '...0n', '..0hn', '.0hnn', '.0hno', '.0hnn', '..000']),
   rope: ['...00000....', '..0ijiji0...', '.0ij000ji0..', '.0j0...0i0..', '.0ij000ji00.', '..0ijijiji0.', '..00000ijh0.', '.0ijijijh0..', '.0hihihh0...', '..00000i0...', '......0jh0..', '.......00...'],
 };

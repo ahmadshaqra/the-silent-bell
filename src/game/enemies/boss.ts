@@ -1,10 +1,11 @@
 import { centerX, centerY } from '../../engine/collision';
+import { clamp } from '../../engine/math';
 import { BOSS as T, FEEL } from '../../data/tuning';
 import { burst } from '../particles';
 import { dropLoot, dropNote } from '../pickups';
 import { beatenFlag } from '../save';
 import type { Enemy, World } from '../state';
-import { isBoss, ROOM_H, ROOM_W } from '../types';
+import { isBoss, isStoryBoss, ROOM_H, ROOM_W } from '../types';
 import { setState } from './common';
 
 /** Behaviour every boss shares: waking up, taking damage in phases, and dying loudly. */
@@ -63,8 +64,24 @@ export function die(w: World, e: Enemy): void {
   w.shake = FEEL.shakeHeavy;
   w.sfx('bossDie');
   setShutters(w, true);
-  if (memory) for (let i = -2; i <= 2; i++) dropLoot(w, 'boss', centerX(e) + i * 12, centerY(e) + 8);
+  if (memory || !isStoryBoss(e.kind)) for (let i = -2; i <= 2; i++) dropLoot(w, 'boss', centerX(e) + i * 12, centerY(e) + 8);
   else dropNote(w);
+}
+
+/** Sets off for wherever the player is standing now, so moving away is the answer. */
+export function leapAt(w: World, e: Enemy, frames: number): void {
+  const land = (at: number, size: number, limit: number) => clamp(at - size / 2, T.leapMargin, limit - T.leapMargin - size);
+  e.dir = { x: (land(centerX(w.player), e.w, ROOM_W) - e.x) / frames, y: (land(centerY(w.player), e.h, ROOM_H) - e.y) / frames };
+  w.sfx('swoop');
+  setState(e, 'rush', frames);
+}
+
+/** Carries a leap on by one frame. Returns true as it lands. */
+export function soar(e: Enemy, frames: number, height: number): boolean {
+  e.x += e.dir.x;
+  e.y += e.dir.y;
+  e.z = e.timer > 0 ? Math.sin((1 - e.timer / frames) * Math.PI) * height : 0;
+  return e.timer <= 0;
 }
 
 function setShutters(w: World, open: boolean): void {

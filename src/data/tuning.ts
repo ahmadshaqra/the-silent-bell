@@ -10,13 +10,15 @@ export const PLAYER = {
   speed: 1.45,
   /** With the swift boots on. */
   bootSpeed: 1.7,
+  /** With the windrunners on instead. */
+  windSpeed: 1.95,
   /** How quickly you can change course on ice. */
   iceGrip: 0.05,
   /** How far off a gap you can be and still slide into it. */
   cornerReach: 7,
   cornerSpeed: 1,
   health: 6,
-  maxHealth: 28,
+  maxHealth: 32,
   invulnFrames: 60,
   knockSpeed: 3,
   hurtFrames: 9,
@@ -104,7 +106,19 @@ export const DARTS = { speed: 5, life: 26, damage: 2 } as const;
 /** Coins and hearts this close come to whoever carries the lodestone. */
 export const LODESTONE = { range: 60, speed: 2.6 } as const;
 
+/** How far out a ring of shots begins, and what a mirror does to a shot: how much harder it hits, and for how long. */
+export const SHOT = { ringStart: 12, mirrored: 2, mirrorLife: 80 } as const;
+
 export const BELT = { speed: 0.7 } as const;
+
+/** Burnt back, a creeper is gone for this long. For the last of it, there are shoots to see. */
+export const CREEPER = { regrow: 260, sprout: 50 } as const;
+
+/** Each cannon fires once in this many frames, after its fuse has burned. */
+export const CANNON = { every: 130, fuse: 34, speed: 2.4, damage: 2 } as const;
+
+/** Glass holds for a moment, is gone for a while, and then grows back. */
+export const GLASS = { hold: 34, gone: 200 } as const;
 
 /** Each vent blows once in this many frames, after a hiss. */
 export const VENT = { every: 160, hiss: 26, blow: 44, damage: 1 } as const;
@@ -145,12 +159,19 @@ export const ENEMY_STATS = {
   digger: { w: 12, h: 11, hp: 3, touch: 2 },
   skitter: { w: 13, h: 9, hp: 2, touch: 1 },
   fist: { w: 18, h: 13, hp: 1, touch: 0 },
+  snapper: { w: 12, h: 11, hp: 4, touch: 1 },
+  geode: { w: 13, h: 12, hp: 3, touch: 1 },
+  filcher: { w: 11, h: 9, hp: 3, touch: 0 },
+  image: { w: 18, h: 22, hp: 1, touch: 1 },
   hush: { w: 28, h: 24, hp: 18, touch: 1 },
   gulp: { w: 32, h: 20, hp: 22, touch: 1 },
   rime: { w: 26, h: 22, hp: 24, touch: 1 },
   slag: { w: 38, h: 24, hp: 30, touch: 1 },
   skein: { w: 26, h: 20, hp: 32, touch: 1 },
   maro: { w: 14, h: 16, hp: 48, touch: 1 },
+  briar: { w: 32, h: 26, hp: 30, touch: 1 },
+  glimmer: { w: 18, h: 22, hp: 46, touch: 1 },
+  hoard: { w: 34, h: 22, hp: 48, touch: 1 },
 } as const;
 
 /** Pause after being hit or stunned before an enemy acts again. */
@@ -260,6 +281,33 @@ export const SKITTER = {
   veer: [0.1, 1.1],
 } as const;
 
+export const SNAPPER = {
+  /** How near the player must come to wake it, and how far its neck stretches. */
+  sight: 58,
+  windup: 26,
+  aimLock: 8,
+  lungeSpeed: 3.4,
+  reach: 48,
+  /** Drawing back in, and lying there out of breath. */
+  backSpeed: 1.1,
+  tired: 46,
+  rest: [16, 40],
+  bite: 2,
+} as const;
+
+export const GEODE = { speed: 1.05, small: { size: 8, hp: 1, speed: 1.6 } } as const;
+
+export const FILCHER = {
+  speed: 1.15,
+  /** How far it weaves from side to side on its way over, and how quickly. */
+  weave: 0.9,
+  weaveFrames: 11,
+  takes: 5,
+  /** With nothing to take, it bites. */
+  bite: 1,
+  fleeSpeed: 1.35,
+} as const;
+
 /** Icicles and falling stones: how long the shadow warns, and how much of that is the drop itself. */
 export const HAZARD = { warning: 52, fall: 13, size: 15, damage: 1 } as const;
 
@@ -267,6 +315,8 @@ export const HAZARD = { warning: 52, fall: 13, size: 15, damage: 1 } as const;
 export const BOSS = {
   /** It wakes, and the doors shut, once the player is this far from every wall. */
   wakeMargin: 34,
+  /** How close to the walls a leap can come down. */
+  leapMargin: 18,
   shriek: 75,
   dying: 130,
 } as const;
@@ -439,6 +489,74 @@ export const MARO = {
   dashDamage: 2,
   /** Stones brought down with each attack. */
   stones: [0, 3, 4],
+} as const;
+
+export const BRIAR = {
+  phases: [16],
+  /** Arms: how many, how fast they turn in radians a frame, and how far they reach. */
+  arms: [2, 3],
+  spin: [0.0125, 0.0145],
+  reach: 88,
+  inner: 24,
+  thorn: 9,
+  armDamage: 1,
+  /** How long a sweep lasts, and how much of each end of it goes on reaching out and drawing in. */
+  sweep: [300, 280],
+  grow: 46,
+  /** Petals thrown between the arms while they turn. */
+  spitEvery: [96, 62],
+  fanGap: 0.3,
+  /** The bloom: a shiver of warning, how long it lies open, and when it scatters petals. */
+  windup: 40,
+  bloom: 170,
+  scatter: [[168], [168, 90]],
+  ringShots: 12,
+  petalSpeed: 1.5,
+  petalDamage: 1,
+  stunned: 150,
+} as const;
+
+export const GLIMMER = {
+  phases: [26],
+  vanish: 40,
+  /** False images at a time. */
+  images: [2, 4],
+  /** They ring the room, this far out from the middle, and turn. */
+  ring: { x: 74, y: 52 },
+  drift: [0.007, 0.01],
+  shown: [116, 88],
+  /** The first part of that, while they can't hurt anybody yet. */
+  form: 26,
+  windup: 34,
+  shardSpeed: 1.8,
+  shardDamage: 1,
+  fanGap: 0.3,
+  /** How many splinters fly when a false image breaks, or when the real one gets its breath back. */
+  spite: 8,
+  exposed: [96, 84],
+} as const;
+
+export const HOARD = {
+  phases: [26],
+  sit: [48, 32],
+  leaps: [2, 3],
+  windup: 28,
+  rewindup: 14,
+  airFrames: 32,
+  height: 34,
+  landDamage: 2,
+  ringShots: 8,
+  ringLife: [30, 38],
+  /** Lid open: how long, how often a coin flies out, and how far round the next one goes. */
+  open: [150, 150],
+  every: [6, 4],
+  turn: 0.62,
+  coinSpeed: 1.7,
+  coinDamage: 1,
+  jammed: 130,
+  tired: 60,
+  /** Thieves called in as the second phase starts. */
+  thieves: 2,
 } as const;
 
 export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter: 120 } as const;

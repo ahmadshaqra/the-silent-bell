@@ -1,9 +1,9 @@
 import { PLAYER } from '../data/tuning';
 import type { Progress } from './state';
-import type { Armour, Belonging, BossKind, UsableItem } from './types';
+import type { Armour, Belonging, BossKind, GuardianKind, UsableItem } from './types';
 
 /** Set for good once a boss is beaten, and once its note has been taken. */
-export const beatenFlag = (boss: BossKind) => `${boss}-beaten`;
+export const beatenFlag = (boss: BossKind | GuardianKind) => `${boss}-beaten`;
 export const noteFlag = (boss: BossKind) => `${boss}-note`;
 
 /** Set once the bell has been rung again. The file lives on, in a vale that is awake. */

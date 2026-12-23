@@ -4,6 +4,7 @@ import { dropLoot } from './pickups';
 import { activate } from './puzzles';
 import type { World } from './state';
 import type { SoundName } from '../data/sounds';
+import { CREEPER } from '../data/tuning';
 import type { Thing } from './things';
 import type { ThingKind, Weapon } from './types';
 
@@ -28,11 +29,18 @@ const clear = (particles: BurstName, sound: SoundName) => (w: World, t: Thing) =
   w.sfx(sound);
 };
 
+/** Clears a creeper, but only for a while. */
+function wither(w: World, t: Thing): void {
+  t.timer = CREEPER.regrow;
+  activate(w, t, 'ember', 'burn');
+}
+
 /** What each weapon does to the things in a room. */
 const EFFECTS: Partial<Record<ThingKind, Effect>> = {
   grass: { by: ['sword', 'flame', 'blast', 'maul'], run: smash('leaf', 'cut', 'stub') },
   pot: { by: ['sword', 'blast', 'maul', 'dart'], run: smash('shard', 'smash') },
   bramble: { by: ['flame', 'blast'], run: clear('ember', 'burn') },
+  creeper: { by: ['flame', 'blast'], run: wither },
   ice: { by: ['flame'], run: clear('steam', 'melt') },
   crack: { by: ['blast'], run: clear('rubble', 'smash') },
   boulder: { by: ['maul'], run: clear('rubble', 'smash') },

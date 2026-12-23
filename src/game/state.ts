@@ -49,6 +49,8 @@ type BossOnlyState = 'shriek' | 'hover' | 'gaze' | 'cast' | 'vanish' | 'dying';
 export interface Enemy extends Rect {
   kind: EnemyKind;
   hp: number;
+  /** Where it started. */
+  home: Vec;
   state: EnemyState;
   /** Frames left in the current state. */
   timer: number;
@@ -65,8 +67,10 @@ export interface Enemy extends Rect {
   streak: number;
   /** Height off the ground, for the ones that jump. */
   z: number;
-  /** Hits left on whatever is protecting it. */
+  /** Hits left on whatever is protecting it, or what a thief has got away with. */
   shell: number;
+  /** For the ones that turn: which way they are pointing, in radians. */
+  angle: number;
 }
 
 export interface Shot extends Rect {
@@ -79,7 +83,7 @@ export interface Shot extends Rect {
   life: number;
 }
 
-export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave';
+export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave' | 'ball' | 'petal' | 'gold';
 
 /** Something about to land on a spot, marked by a growing shadow. */
 export interface Hazard {

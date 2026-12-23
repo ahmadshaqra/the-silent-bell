@@ -11,13 +11,18 @@ import { burst } from '../particles';
 import { dropLoot, dropSpoils } from '../pickups';
 import type { Enemy, World } from '../state';
 import type { EnemyKind } from '../types';
+import { briar } from './briar';
 import { charger } from './charger';
 import { clod } from './clod';
 import { setState, stuns, type EnemyType, type Hit } from './common';
 import { digger } from './digger';
 import { ember } from './ember';
+import { filcher } from './filcher';
 import { flitter } from './flitter';
+import { geode } from './geode';
+import { glimmer, image } from './glimmer';
 import { gulp } from './gulp';
+import { hoard } from './hoard';
 import { hush } from './hush';
 import { husk } from './husk';
 import { lurker } from './lurker';
@@ -27,11 +32,12 @@ import { shooter } from './shooter';
 import { skein } from './skein';
 import { skitter } from './skitter';
 import { fist, slag } from './slag';
+import { snapper } from './snapper';
 import { wanderer } from './wanderer';
 
 const TYPES: Record<EnemyKind, EnemyType> = {
-  wanderer, charger, shooter, lurker, flitter, husk, ember, clod, digger, skitter, fist,
-  hush, gulp, rime, slag, skein, maro,
+  wanderer, charger, shooter, lurker, flitter, husk, ember, clod, digger, skitter, fist, snapper, geode, filcher, image,
+  hush, gulp, rime, slag, skein, maro, briar, glimmer, hoard,
 };
 
 export function updateEnemies(w: World): void {
@@ -90,7 +96,8 @@ function hurtEnemy(w: World, e: Enemy, { damage, from }: Hit): void {
     return;
   }
   burst(w, 'puff', centerX(e), centerY(e));
-  if (!dropSpoils(w, e.kind, centerX(e), centerY(e))) dropLoot(w, 'enemy', centerX(e), centerY(e));
+  if (TYPES[e.kind].drop) TYPES[e.kind].drop?.(w, e);
+  else if (!dropSpoils(w, e.kind, centerX(e), centerY(e))) dropLoot(w, 'enemy', centerX(e), centerY(e));
   w.freeze = FEEL.killFreeze;
   w.shake = Math.max(w.shake, FEEL.shakeLight);
   w.sfx('kill');

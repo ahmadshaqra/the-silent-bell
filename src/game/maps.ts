@@ -2,10 +2,14 @@ import { ITEMS } from '../data/items';
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
 import cinderworks from '../data/maps/cinderworks.txt?raw';
 import cistern from '../data/maps/cistern.txt?raw';
+import farlands from '../data/maps/farlands.txt?raw';
 import interiors from '../data/maps/interiors.txt?raw';
+import merrow from '../data/maps/merrow.txt?raw';
+import oak from '../data/maps/oak.txt?raw';
 import overworld from '../data/maps/overworld.txt?raw';
 import rimehold from '../data/maps/rimehold.txt?raw';
 import southlands from '../data/maps/southlands.txt?raw';
+import star from '../data/maps/star.txt?raw';
 import stair from '../data/maps/stair.txt?raw';
 import steeple from '../data/maps/steeple.txt?raw';
 import threadhouse from '../data/maps/threadhouse.txt?raw';
@@ -72,7 +76,7 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
 }
 
 /**
- * Parses a numbered object such as "sign Hello", "chest coins 10", "ware caps 5 for 20" or "portal ruins".
+ * Parses a numbered object such as "sign Hello", "chest coins 10", "ware caps 5 for 20", "cannon left" or "portal ruins".
  * Something made to order also uses up materials, as in "ware clinker for 120 with cinder 10".
  * Any of them can end in "when", as in "npc maro when restored".
  */
@@ -84,6 +88,7 @@ function parseParams(line: string, fail: Fail): Params {
 function parseObject(text: string, fail: Fail): Params {
   const [kind, ...rest] = text.split(' ');
   if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal') return { kind, text: rest.join(' ') };
+  if (kind === 'cannon' && rest[0] in DIRS) return { kind, text: rest[0] };
   if (kind === 'chest') return { kind, loot: parseLoot(rest, fail) };
   if (kind === 'ware') {
     const [, goods, price, cost] = /^(.+) for (\d+)(?: with (.+))?$/.exec(rest.join(' ')) ?? fail(`"${text}" needs a price, such as "for 20"`);
@@ -98,7 +103,11 @@ function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
   return { item: item as LootKind, amount };
 }
 
-export const ROOMS: readonly RoomDef[] = [overworld, southlands, interiors, undercroft, cistern, rimehold, cinderworks, threadhouse, steeple, stair].flatMap(parseMaps);
+export const ROOMS: readonly RoomDef[] = [
+  overworld, southlands, farlands, interiors,
+  undercroft, cistern, rimehold, cinderworks, threadhouse, steeple, stair,
+  oak, star, merrow,
+].flatMap(parseMaps);
 
 export function findRoom(id: string): RoomDef {
   const room = ROOMS.find((r) => r.id === id);

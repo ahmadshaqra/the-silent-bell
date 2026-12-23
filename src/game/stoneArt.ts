@@ -16,12 +16,13 @@ export function drawFlagstones({ ctx, x, y, tx, ty, theme }: Tile, sunlit: boole
   if (h > 0.7) fill(ctx, shine, x + 1, y, 5, 1);
 }
 
-export function drawBoards({ ctx, x, y, tx, ty }: Tile): void {
-  fill(ctx, P.h, x, y, 16, 16);
+export function drawBoards({ ctx, x, y, tx, ty, theme }: Tile): void {
+  const [gap, wood, light] = theme.boards ?? [P.g, P.h, P.i];
+  fill(ctx, wood, x, y, 16, 16);
   for (let i = 0; i < 2; i++) {
-    fill(ctx, P.g, x, y + i * 8 + 7, 16, 1);
-    fill(ctx, P.g, x + ((tx * 5 + (ty * 2 + i) * 7) % 16), y + i * 8, 1, 7);
-    if (hash2(tx, ty * 2 + i) < 0.5) fill(ctx, P.i, x + 3, y + i * 8 + 2, 6, 1);
+    fill(ctx, gap, x, y + i * 8 + 7, 16, 1);
+    fill(ctx, gap, x + ((tx * 5 + (ty * 2 + i) * 7) % 16), y + i * 8, 1, 7);
+    if (hash2(tx, ty * 2 + i) < 0.5) fill(ctx, light, x + 3, y + i * 8 + 2, 6, 1);
   }
 }
 

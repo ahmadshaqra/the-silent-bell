@@ -1,12 +1,14 @@
-import { moveBox, overlaps, type Rect } from '../engine/collision';
+import { centerX, centerY, moveBox, overlaps, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { TERRAIN } from '../data/legend';
-import { BELT, VENT } from '../data/tuning';
+import { BELT, CANNON, FEEL, VENT } from '../data/tuning';
 import { sprite } from './assets';
 import { isWalking } from './enemies';
 import { terrainAt } from './maps';
+import { burst } from './particles';
 import { hurtPlayer } from './harm';
+import { fireShot } from './shots';
 import type { World } from './state';
 import type { Thing } from './things';
 import { DIRS, type Dir } from './types';
@@ -18,8 +20,27 @@ export function updateMachines(w: World): void {
   if (p.state !== 'dash' && p.state !== 'hook') ride(w, p, room.solid);
   for (const e of w.enemies) if (isWalking(e)) ride(w, e, room.enemySolid);
   for (const t of room.things) {
+    if (t.kind === 'creeper' && t.on) regrow(w, t);
+    if (t.kind === 'cannon' && w.time > FEEL.roomGrace && fuse(t, w.time) === 0) fire(w, t);
     if (t.kind === 'vent' && stage(t, w.time) === 'blowing' && overlaps(p, { x: t.x + 3, y: t.y + 3, w: 10, h: 10 })) hurtPlayer(w, VENT.damage, t, true);
   }
+}
+
+/** A burnt creeper comes back, unless somebody is standing in the way. */
+function regrow(w: World, t: Thing): void {
+  if (t.timer && --t.timer > 0) return;
+  if (![w.player, ...w.enemies].some((r) => overlaps(r, t))) t.on = false;
+}
+
+/** Frames until a cannon fires. Neighbours take turns. */
+export const fuse = (t: Thing, time: number): number => CANNON.every - 1 - ((time + ((t.tx + t.ty) & 1) * (CANNON.every / 2)) % CANNON.every);
+
+function fire(w: World, t: Thing): void {
+  const dir = DIRS[t.def.text as Dir];
+  const [x, y] = [centerX(t) + dir.x * 14, centerY(t) + dir.y * 14];
+  fireShot(w, x, y, dir, { speed: CANNON.speed, damage: CANNON.damage, art: 'ball' });
+  burst(w, 'dust', x, y);
+  w.sfx('bonk');
 }
 
 function ride(w: World, r: Rect, solid: World['room']['solid']): void {

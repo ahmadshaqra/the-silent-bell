@@ -17,6 +17,8 @@ export interface Thing extends Rect {
   ty: number;
   /** Opened, pressed, lit, broken or sold, depending on the kind. */
   on: boolean;
+  /** Frames until a creeper grows back. */
+  timer?: number;
   /** The tile a sliding block is moving out of. */
   leaving?: { tx: number; ty: number };
 }
@@ -44,6 +46,8 @@ const TRAITS: Record<ThingKind, Traits> = {
   grass: {},
   pot: { solid: true },
   bramble: { solid: true, tall: true },
+  creeper: { solid: true, tall: true },
+  cannon: { solid: true, tall: true },
   ice: { solid: true, tall: true },
   crack: { solid: true, tall: true },
   boulder: { solid: true, tall: true },
@@ -84,7 +88,7 @@ function localArt(room: RoomDef, def: ThingDef): string | undefined {
   if (def.kind === 'chest' && def.loot?.item === 'snowbell') return 'snowbell'; // still growing
   if (def.kind === 'bramble' && THEMES[room.theme].webs) return 'web';
   if (def.kind !== 'portal') return undefined;
-  if (beside === 'house') return ''; // the door is part of the house
+  if (beside === 'house' || beside === 'hollowOak' || beside === 'hull') return ''; // the door is part of the picture
   if (THEMES[room.theme].floor === 'boards') return 'doormat';
   if (beside === 'cliff') return 'caveMouth';
   return doorstep(room, def).facing === 'down' ? 'stairsDown' : 'stairsUp';

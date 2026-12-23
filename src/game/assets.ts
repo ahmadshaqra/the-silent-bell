@@ -4,13 +4,19 @@ import { Font } from '../engine/text';
 import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
 import { ARMOUR_ART } from '../data/sprites/armour';
-import { HUSH_ART } from '../data/sprites/hush';
+import { BRIAR_ART } from '../data/sprites/briar';
+import { DELVER_ART } from '../data/sprites/delvers';
 import { ENEMY_ART } from '../data/sprites/enemies';
 import { FOUNDRY_ART } from '../data/sprites/foundry';
 import { GEAR_ART } from '../data/sprites/gear';
+import { GLIMMER_ART } from '../data/sprites/glimmer';
 import { GULP_ART } from '../data/sprites/gulp';
+import { HAZARD_ART } from '../data/sprites/hazards';
+import { HOARD_ART } from '../data/sprites/hoard';
+import { HUSH_ART } from '../data/sprites/hush';
 import { ITEM_ART } from '../data/sprites/items';
 import { KEEPSAKE_ART } from '../data/sprites/keepsakes';
+import { LANDMARK_ART } from '../data/sprites/landmarks';
 import { MARO_ART } from '../data/sprites/maro';
 import { MECHANISM_ART } from '../data/sprites/mechanisms';
 import { OBSTACLE_ART } from '../data/sprites/obstacles';
@@ -39,6 +45,12 @@ const ALL_ART: Record<string, Pixels> = {
   ...GULP_ART,
   ...RIME_ART,
   ...MARO_ART,
+  ...LANDMARK_ART,
+  ...HAZARD_ART,
+  ...DELVER_ART,
+  ...BRIAR_ART,
+  ...GLIMMER_ART,
+  ...HOARD_ART,
 };
 
 /** Sprites are baked the first time they are needed. */

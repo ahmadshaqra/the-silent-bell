@@ -50,7 +50,8 @@ export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
   });
   if (armed && p.facing !== 'up') drawSword(ctx, p, level);
   if (p.state === 'pound' && !low) drawMaul(ctx, p);
-  if (progress.owned.has('buckler') && p.state === 'walk' && !armed) drawBuckler(ctx, p, bob);
+  const shield = progress.owned.has('mirror') ? 'shieldMirror' : progress.owned.has('buckler') ? 'shield' : '';
+  if (shield && p.state === 'walk' && !armed) drawShield(ctx, p, shield, bob);
 }
 
 /** What a dash leaves in the air behind it: fading images, and streaks along the way it went. */
@@ -75,9 +76,9 @@ function drawTrail(ctx: Ctx, p: Player, progress: Progress): void {
 }
 
 /** Carried on the near side, so it can be seen from everywhere but behind. */
-function drawBuckler(ctx: Ctx, p: Player, bob: number): void {
+function drawShield(ctx: Ctx, p: Player, name: string, bob: number): void {
   if (p.facing === 'up') return;
   const side = p.facing === 'down' ? -5 : p.facing === 'left' ? -4 : 4;
-  const img = sprite('shield');
+  const img = sprite(name);
   drawSprite(ctx, img, centerX(p) + side - img.w / 2, p.y + p.h - 8 - bob);
 }

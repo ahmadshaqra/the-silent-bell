@@ -90,6 +90,15 @@ export const SOUNDS = {
     { wave: 'noise', from: 420, at: 0.13, len: 0.06, vol: 0.14 },
     { wave: 'noise', from: 340, at: 0.26, len: 0.06, vol: 0.14 },
   ],
+  crackle: [{ wave: 'square', from: 2600, to: 3400, len: 0.05, vol: 0.04 }],
+  shatter: [
+    { wave: 'noise', from: 7000, to: 2600, len: 0.2, vol: 0.14 },
+    { wave: 'sine', from: 2093, to: 1400, len: 0.12, vol: 0.06 },
+  ],
+  snap: [
+    { wave: 'square', from: 300, to: 120, len: 0.06, vol: 0.09 },
+    { wave: 'noise', from: 2000, to: 800, len: 0.06, vol: 0.14 },
+  ],
   roar: [
     { wave: 'sawtooth', from: 90, to: 220, len: 0.35, vol: 0.14 },
     { wave: 'sawtooth', from: 220, to: 55, at: 0.35, len: 0.7, vol: 0.14 },

@@ -62,7 +62,7 @@ export class Solver {
   private cleared(room: RoomDef, t: ThingDef, s: State): boolean {
     if (s.done.has(thingKey(room, t))) return true;
     if (t.kind === 'gate') return s.done.has(room.id);
-    if (t.kind === 'ice' || t.kind === 'bramble') return s.has.has('lantern');
+    if (t.kind === 'ice' || t.kind === 'bramble' || t.kind === 'creeper') return s.has.has('lantern');
     if (t.kind === 'crack') return !!this.options.caps;
     if (t.kind === 'boulder' || t.kind === 'peg') return s.has.has('maul');
     // Pots break, and moving blocks are covered separately by `blockPuzzle`.

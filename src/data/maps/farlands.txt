@@ -1,0 +1,117 @@
+; The far screens, at the edges of the vale. Same area as the overworld, so the same grid. Nothing
+; out here is needed to ring the bell: three old places to get into, and two people with something to sell.
+;
+;   shiverpeak  4 -1    off crater
+;   briarfield  4 0     off orchard
+;   tenterfield 4 1     south of briarfield
+;   shoals     -2 3     off dunes
+;   gullrock   -2 2     north of shoals
+
+room shiverpeak
+  area overworld 4 -1
+  theme snow
+  title Shiverpeak
+  1 portal fallgate
+  2 sign It came down here, and it went on going down.|Mind your feet.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^^^^..^^^1^^^^^
+^^^.....^^Q^^.^^
+^^..c.........^^
+^...........^..^
+^..^^......^^^.^
+....^^..:...^..^
+...........c...^
+^^....2.......^^
+^^^.:......^^^^^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room briarfield
+  area overworld 4 0
+  theme orchard
+  title Briarfield
+  1 portal roots
+  2 sign South: the Tenterfield. Silk bought and sold.|(Scratched underneath: Don't go in the tree.)
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT.bb.OOO.bb..TT
+T..b..OOO..b...T
+T.....O1O......T
+,,,,,,,,,..w...T
+,,,,,,,,,,.....T
+T..2...,,..bb..T
+TT.b..:,,.bb"".T
+TTbbb..,,..b""TT
+TT...b.,,.w...TT
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+
+room tenterfield
+  area overworld 4 1
+  theme field
+  title The Tenterfield
+  1 portal weavery
+  2 sign Merrin, weaver.|Knock loudly. The loom is louder.
+  3 chest coins 25
+map
+TTTTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
+TT.....,,..EEE.T
+T..HHH.,,......T
+T..HHH.,,..EEE.T
+T..H1H.,,......T
+T...,,,,,..EEE.T
+T.2.,,,,,......T
+T"..FFF.,,.....T
+T""......,,.c..T
+TT"..:....,,3..T
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room shoals
+  area overworld -2 3
+  theme dunes
+  title Wrecker's Shoals
+  1 portal bilge
+  2 sign Here lies the Merrow, which had everything aboard but luck.|You could jump to her, if you were good at jumping.
+map
+~~~TT,,TTTTTTTTT
+~~~TT,,TTTTTTTTT
+~~~..,,....".TTT
+~~~..,,..d....TT
+~~...,,.......TT
+~~~..,,,...."..T
+~~~...,,,,,,,,,,
+~~~~..,,,,,,,,,,
+~YYY~.....d....T
+~YYY~....2...."T
+~Y1Y~.......~~~~
+~~.~~......~~~~~
+~~~~~~~~~~~~~~~~
+
+room gullrock
+  area overworld -2 2
+  theme dunes
+  title Gull Rock
+  1 npc quill
+  2 ware magpie for 150
+  3 ware tonic 1 for 12
+  4 ware caps 10 for 25
+  5 chest coins 40
+map
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~.....^^^^~~~
+~~~...".....^^~~
+~~..1.2.3.4..^~~
+~~.%%%%%%%%%.^~~
+~~.%%%%%%%%%..~~
+~~......,,..."~~
+~~~."..,,....~~~
+~~~...,,..5.~~~~
+~~~~.,,....~~~~~
+~~~TT,,TTTTTTTTT
+~~~TT,,TTTTTTTTT

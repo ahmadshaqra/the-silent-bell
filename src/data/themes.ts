@@ -16,6 +16,8 @@ export interface Theme {
   /** Water characters are a bottomless drop instead. */
   chasm?: boolean;
   air?: 'snow' | 'fireflies' | 'motes' | 'embers' | 'leaves';
+  /** Floorboards: the gaps, the wood and where it catches the light. The colours of a house unless given. */
+  boards?: readonly [string, string, string];
   /** Brambles are spun rather than grown here. */
   webs?: boolean;
   music: SongName;
@@ -73,6 +75,9 @@ export const THEMES: Readonly<Record<ThemeName, Theme>> = {
   rimehold: { ...crypt, stone: [P.b, P.u, P.v, P.d, P[5]], shadow: P.u, air: 'motes', music: 'frost' },
   foundry: { ...crypt, chasm: false, stone: [P[0], P.f, P[1], P.g, P.h], water: [P.k, P.l, P.n, P.o], shadow: P[0], air: 'embers', music: 'forge' },
   loom: { ...crypt, stone: [P[0], P[6], P[1], P.u, P.v], shadow: P[0], webs: true, music: 'loom' },
+  oak: { ...crypt, chasm: false, stone: [P[0], P.f, P.g, P[7], P[9]], shadow: P.f, air: 'fireflies', music: 'delve' },
+  star: { ...crypt, stone: [P[0], P.s, P[2], P.t, P.r], shadow: P.s, air: 'motes', music: 'delve' },
+  wreck: { ...crypt, floor: 'boards', boards: [P.f, P.g, P.h], chasm: false, stone: [P[0], P.f, P.f, P.g, P.h], shadow: P.f, music: 'delve' },
   stair: { ...crypt, stone: [P.q, P.i, P.j, P.m, P.o], shadow: P.i, air: 'motes', music: 'steeple' },
   steeple: { ...crypt, stone: [P[0], P[1], P.s, P.t, P.r], shadow: P[1], air: 'motes', music: 'steeple' },
   house: { ...crypt, floor: 'boards', stone: [P[0], P.f, P.g, P.i, P.j], shadow: P.g, music: 'village' },

@@ -1,0 +1,132 @@
+; The wreck of the Merrow, for anyone with the cape. Order of play: bilge > gundeck > brig (key) >
+; gundeck (lock) > galley (chimes) > strongroom > cabin.
+
+room bilge
+  area merrow 0 1
+  theme wreck
+  title The Merrow
+  1 portal shoals
+  2 sign Day 9. Somebody has been at the biscuits. Day 10. Somebody has been at the coins.
+map
+################
+#p..o..~~..o..p#
+#......~~......#
+#......~~......#
+#..q...~~......#
+#......~~..q...#
+#......~~.......
+#......~~.......
+#......~~......#
+#......~~......#
+#.2....~~..q...#
+#p.@...~~.....p#
+###1############
+
+room gundeck
+  area merrow 1 1
+  theme wreck
+  title The Merrow
+  3 cannon down
+  4 cannon up
+map
+################
+###3###3###3####
+#p............p#
+#..............#
+#...q......q...#
+#..............#
+...............D
+...............#
+#..............#
+#..............#
+#p............p#
+####4##..###4###
+#######..#######
+
+room brig
+  area merrow 1 2
+  theme wreck
+  title The Merrow
+  1 chest key
+  4 cannon right
+  5 cannon left
+map
+#######..#######
+#p............p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#4.............#
+#.............5#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#..............#
+#...q....q...1.#
+#p............p#
+################
+
+room galley
+  area merrow 2 1
+  theme wreck
+  title The Merrow
+  3 cannon right
+  4 cannon left
+map
+#######GG#######
+#p............p#
+#*F..........F*#
+#FF..u....u..FF#
+#3.............#
+#..............#
+...............#
+#..............#
+#.............4#
+#..............#
+#...~~~~~~~~...#
+#p..~~~*~~~~..p#
+################
+
+room strongroom
+  area merrow 2 0
+  theme wreck
+  title The Strongroom
+  rules clear
+map
+################
+#o............o#
+#..............#
+#..............#
+#..............#
+#......m.......#
+#..............G
+#..............G
+#..............#
+#..............#
+#..............#
+#o............o#
+#######SS#######
+
+room cabin
+  area merrow 3 0
+  theme wreck
+  title The Captain's Cabin
+  1 chest tide
+  2 chest mirror
+  3 chest coins 200
+  4 chest vessel
+  5 chest tidecrest
+  6 sign Day 31. It has eaten the purser. It is very sorry about it. So am I.
+map
+################
+################
+##WWW6--WWWWWW##
+##............##
+##............##
+##.1..2..3..4.##
+...............#
+.......5.......#
+##...%%%%%%...##
+##...%%%%%%...##
+##...%%%%%%...##
+##............##
+################

@@ -42,7 +42,7 @@ function talk(w: World, name: string): void {
   const thanks = w.progress.flags.has(RESTORED) ? THANKS[name] : undefined;
   w.progress.flags.add(`met:${name}`);
   say(w, thanks ? (errand ? `${thanks}|${text}` : thanks) : text, () => {
-    if (take) w.progress.owned.delete(take);
+    for (const item of take ?? []) w.progress.owned.delete(item);
     if (flag) w.progress.flags.add(flag);
     if (give) giveLoot(w, give);
   });

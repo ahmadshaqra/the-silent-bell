@@ -69,6 +69,16 @@ export const PEOPLE_ART: Record<string, Pixels> = {
   ...villager('ossie', ['........', '....0000', '...0oooo', '...0oooo', '.0000000', '0ooooooo', '.0004545', '..05pj0j', '..04jjjp', '..05jjjj', '..0C4545', '.0CCCCCC', '.0CDCCCC', '.0pDCCCC', '..0DDDDD', '...00000'], { C: 'o', D: 'n' }),
   // Sable, wrapped up against the sand.
   ...villager('sable', ['........', '.....000', '...00eee', '..0eeeee', '.0eeeeee', '.0eedddd', '..0pj0jj', '..0ddddd', '..0eeddd', '..0CCeee', '.0CCCCCe', '.0CDCCCC', '.0pDCCCC', '..0DCCCC', '..0DDDDD', '...00000'], { C: 'i', D: 'h' }),
+  // Merrin the weaver, with a measure round her neck.
+  ...villager('merrin', ['......00', '.....0HH', '...000HH', '..0HHHHH', '.0HHHHHH', '.0HHjjjj', ...FACE, '..0oCCjj', '.0CCoCCC', '.0CDCoCC', '.0pDCCoC', '..0DCCCo', '..0DDDDD', '...00000'], { H: '4', C: '7', D: '6' }),
+  // Quill, dressed as somebody else entirely.
+  ...villager('quill', ['..00....', '..050...', '...05000', '..000111', '.0111111', '.00jjjjj', '..0pj0jj', '..0jjjjp', '...0jjjj', '..011555', '.0111555', '.01u1155', '.0p1u155', '..01u115', '..011111', '...00000'], {}),
+  // Ysolde, the first warden, who has been here for some time.
+  ...villager(
+    'ysolde',
+    ['....0...', '...0e000', '..0eevvv', '..0evvve', '..0vvvee', '..0vjjjj', ...FACE, '.00CCCee', '0eCCCCee', '0eDCCCen', '.0jDCCee', '..0DCCCC', '..0D0DDC', '...0.0D0'],
+    { j: '5', p: 'e', C: 'd', D: 'c' },
+  ),
   // Linn has only her stone, but people do talk to it.
   linn0: THING_ART.grave,
   linn1: THING_ART.grave,

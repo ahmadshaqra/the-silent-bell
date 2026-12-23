@@ -1,0 +1,126 @@
+; The Hollow Oak, for anyone with the lantern. Order of play: roots > trunk > galls (key, west side)
+; and thicket (key, by torchlight) > trunk (two locks) > crownheart > oakhoard.
+
+room roots
+  area oak 1 2
+  theme oak
+  title The Hollow Oak
+  1 portal briarfield
+  2 sign It was only a rose. It had nobody to tell it when to stop.
+map
+#######..#######
+#####......#####
+#p..a......a..p#
+#...#......#...#
+#####......#####
+#######aa#######
+#######aa#######
+#..............#
+#.n..........n.#
+#....o....o....#
+#.....2..@.....#
+#p............p#
+#######1########
+
+room trunk
+  area oak 1 1
+  theme oak
+  title The Hollow Oak
+  2 sign Creepers burn like anything, and come back like anything.
+map
+#######D########
+#######.########
+#######D########
+#p....#.#.....p#
+#..............#
+#..o...n....o..#
+................
+................
+#..o........o..#
+#.....:..:.....#
+#p.....2......p#
+#p............p#
+#######..#######
+
+room galls
+  area oak 2 1
+  theme oak
+  title The Hollow Oak
+  rules clear
+  1 chest key
+map
+################
+######....######
+######.1..######
+#######GG#######
+#p............p#
+#...n......n...#
+......aaaa.....#
+......aaaa.....#
+#...n......n...#
+#...o..f...o...#
+#..............#
+#p............p#
+################
+
+room thicket
+  area oak 0 1
+  theme oak
+  title The Hollow Oak
+  1 chest key
+map
+################
+#1..G....a....t#
+#...#....#.....#
+#####aa###..n..#
+#t..#..#..#....#
+#...a..a..#aa###
+#...#..#........
+#####..#........
+#p.a...#..#aa###
+#..#.n.a..#....#
+#..#...#..#..n.#
+#p.#..t#..#...t#
+################
+
+room crownheart
+  area oak 1 0
+  theme oak
+  title The Heart of the Oak
+  rules clear
+map
+################
+#::..........::#
+#:............:#
+#..............#
+#..............#
+#..............#
+#......y.......G
+#..............G
+#..............#
+#..............#
+#:............:#
+#::..........::#
+#######S########
+
+room oakhoard
+  area oak 2 0
+  theme oak
+  title The Hollow Oak
+  1 chest thorns
+  2 chest vessel
+  3 chest oakcrest
+map
+################
+################
+####:......:####
+###..........###
+##............##
+##..1..2..3...##
+.....:.........#
+...........:...#
+##............##
+##..:......:..##
+###..........###
+####:......:####
+################

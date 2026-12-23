@@ -1,5 +1,5 @@
 import { centerX, centerY, moveBox, overlaps } from '../../engine/collision';
-import { clamp, pick, type Vec } from '../../engine/math';
+import { pick } from '../../engine/math';
 import type { Ctx } from '../../engine/renderer';
 import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
@@ -7,10 +7,9 @@ import { ENEMY_STATS, FEEL, GULP as T } from '../../data/tuning';
 import { sprite } from '../assets';
 import { burst } from '../particles';
 import { hurtPlayer } from '../harm';
-import { fireShot } from '../shots';
+import { fireRing } from '../shots';
 import type { Enemy, World } from '../state';
-import { ROOM_H, ROOM_W } from '../types';
-import { die, hurtBoss, playerInside, wake } from './boss';
+import { die, hurtBoss, leapAt, playerInside, soar, wake } from './boss';
 import { blockBlow, dirOf, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
@@ -40,7 +39,7 @@ function update(w: World, e: Enemy): void {
       if (e.timer <= 0) chooseAttack(w, e);
       return;
     case 'windup':
-      if (e.timer <= 0) launch(w, e);
+      if (e.timer <= 0) leapAt(w, e, T.airFrames);
       return;
     case 'rush':
       return leap(w, e);
@@ -75,23 +74,8 @@ function crouch(w: World, e: Enemy, frames: number): void {
   w.sfx('bossWindup');
 }
 
-/** Sets off for wherever the player is standing now, so moving away is the answer. */
-function launch(w: World, e: Enemy): void {
-  const margin = 18;
-  const tx = clamp(centerX(w.player) - e.w / 2, margin, ROOM_W - margin - e.w);
-  const ty = clamp(centerY(w.player) - e.h / 2, margin, ROOM_H - margin - e.h);
-  e.dir = { x: (tx - e.x) / T.airFrames, y: (ty - e.y) / T.airFrames };
-  w.sfx('swoop');
-  setState(e, 'rush', T.airFrames);
-}
-
 function leap(w: World, e: Enemy): void {
-  e.x += e.dir.x;
-  e.y += e.dir.y;
-  const t = 1 - e.timer / T.airFrames;
-  e.z = Math.sin(t * Math.PI) * T.height;
-  if (e.timer > 0) return;
-  e.z = 0;
+  if (!soar(e, T.airFrames, T.height)) return;
   land(w, e);
   if (--e.combo > 0) crouch(w, e, T.rewindup);
   else setState(e, 'dazed', T.tired[e.phase]);
@@ -102,11 +86,7 @@ function land(w: World, e: Enemy): void {
   w.sfx('slam');
   burst(w, 'puff', centerX(e), e.y + e.h);
   if (overlaps(e, w.player)) hurtPlayer(w, T.landDamage, e);
-  for (let i = 0; i < T.waveShots; i++) {
-    const angle = ((i + 0.5) / T.waveShots) * Math.PI * 2;
-    const dir: Vec = { x: Math.cos(angle), y: Math.sin(angle) };
-    fireShot(w, centerX(e) + dir.x * 14, centerY(e) + dir.y * 10, dir, { speed: T.waveSpeed, damage: T.waveDamage, art: 'splash', life: T.waveLife[e.phase] });
-  }
+  fireRing(w, e, T.waveShots, { speed: T.waveSpeed, damage: T.waveDamage, art: 'splash', life: T.waveLife[e.phase] });
 }
 
 /** Pulls the player and any planted blastcaps towards its mouth. */

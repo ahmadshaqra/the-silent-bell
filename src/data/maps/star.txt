@@ -1,0 +1,125 @@
+; The Glass Hollow, for anyone with the maul and the cape. Order of play: fallgate > geodes (opens the
+; north gate) > shardway (key) > geodes (lock) > prism (pegs) > glimmerden > stargift.
+
+room fallgate
+  area star 0 1
+  theme star
+  title The Glass Hollow
+  1 portal shiverpeak
+  2 sign It will hold you, if you don't stop to admire it.|Give it a moment, and it grows back.
+  3 chest coins 40
+map
+################
+################
+#p..~~~~~~~~..p#
+#...~~~~~~~~...#
+#...gggg~~~~...#
+#...~~~g~~~~...#
+#...~~~g~~~~....
+#...~~~ggggg....
+#...~~~g~~~~...#
+#.2.~~~g~~~~...#
+#...~~...~~~...#
+#.@.~~.3.~~~..p#
+##1#############
+
+room geodes
+  area star 1 1
+  theme star
+  title The Glass Hollow
+  rules clear
+map
+#######GG#######
+#p............p#
+#..............#
+#..o........o..#
+#......j.......#
+#..............#
+...............D
+...............#
+#..........j...#
+#..o........o..#
+#......j.......#
+#p............p#
+################
+
+room shardway
+  area star 1 0
+  theme star
+  title The Glass Hollow
+  1 chest key
+map
+################
+################
+#~~~~~~~~~~~~~~#
+#~~ggggg~~...~~#
+#~~g~~~~~~.1.~~#
+#~~g~~~~~~...~~#
+#~~ggg~~~~~~~~~#
+#~~~~g~~~~~~~~~#
+#~~~~g~~~~~~~~~#
+#~~~......~~~~~#
+#p.....f......p#
+#p............p#
+#######..#######
+
+room prism
+  area star 2 1
+  theme star
+  title The Glass Hollow
+map
+#######GG#######
+#V.~~......~~.V#
+#..~~......~~..#
+#..gg......gg..#
+#~~~~......~~~~#
+#~~~~..j...~~~~#
+...............#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..gg......gg..#
+#..~~..j...~~..#
+#V.~~......~~.V#
+################
+
+room glimmerden
+  area star 2 0
+  theme star
+  title Where It Landed
+  rules clear
+map
+################
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#..............#
+#......z.......G
+#..............G
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######SS#######
+
+room stargift
+  area star 3 0
+  theme star
+  title The Glass Hollow
+  1 chest rimeguard
+  2 chest windboots
+  3 chest starcrest
+map
+################
+################
+####~......~####
+###..........###
+##............##
+##..1..2..3...##
+...............#
+...............#
+##............##
+##............##
+###..........###
+####~......~####
+################

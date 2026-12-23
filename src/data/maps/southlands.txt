@@ -1,5 +1,5 @@
 ; The outer vale, east and south of the old screens. Same area, so the same grid. The lantern opens
-; the way east, and the maul the way south.
+; the way east, and the maul the way south. The screens beyond these are in farlands.txt.
 ;
 ;                                              crater     3 -1
 ;                                              orchard    3 0
@@ -21,8 +21,8 @@ map
 ^^e^^....^^..^^^
 ^..^......^.:.^^
 ^.:^...1..^....^
-^..^^....^^..f.^
-^^..^^QQ^^.....^
+^..^^....^^..f..
+^^..^^QQ^^......
 ^^:......2...:^^
 ^^^....,,...^^^^
 TTTTTT.,,.TTTTTT
@@ -40,8 +40,8 @@ TTTTTT.,,.TTTTTT
 TT.:...,,..HHH.T
 TT..TT.,,.:HHH:T
 T...TT.,,..H1H.T
-,,,,,,,,,,,,,,.T
-,,,,,,,,,,..:..T
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
 T.2....,,..TT..T
 TT.TT.:,,..TT..T
 TT.TT..,,."...:T
@@ -192,8 +192,8 @@ TT.......,,..."T
 T.^^^^^..,,....T
 T.^^1^^..,,..d.T
 T........,,....T
-T......,,,,,,,,,
-T.2.3.4.5.,,,,,,
+.......,,,,,,,,,
+..2.3.4.5.,,,,,,
 T.%%%%%%%%..d..T
 T.%%%%%%%%.....T
 ~~.....d....~~~~
