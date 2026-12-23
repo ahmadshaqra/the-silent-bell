@@ -35,6 +35,8 @@ Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to
 
 Esc opens the pack, where you choose the item in your hand and the armour you wear. Next item (C or Q), or going off the side of a page, turns to the map, the journal and the options.
 
+Each piece of the bell you bring home wakes a ringstone outside the dungeon it came from, and Odda gives you a handbell to go with the first. To travel, turn to the map while you are out in the open, pick a stone with the arrows and press Enter. The dungeons nobody has to visit have no ringstones.
+
 Each suit of armour covers Fenn from head to foot and does something no other suit does. Some are sold, some are made from what enemies leave behind, and the best are at the bottom of the optional dungeons. The pack hints at where to look for the ones you are missing.
 
 Settings are on the title and pause screens: music and sound volume, text speed, screen shake, picture size and keys.
@@ -80,6 +82,7 @@ TTTTTTTTTTTTTTTT
   | `chest <item> <count>` | `chest key`, `chest coins 10` |
   | `ware <item> <count> for <price>`, with materials if it is made to order | `ware caps 5 for 15`, `ware clinker for 120 with cinder 10` |
   | `cannon <way it points>` | `cannon left` |
+  | `ringstone <boss>`, where the handbell can take the player once that boss's piece is home | `ringstone hush` |
 
   Add `when <name>` to any of them to have it appear only once the player owns something or a save flag is set, as in `portal stairfoot when restored`. `when !<name>` is the opposite. A ware with a `when` uses up the item it names.
 
@@ -102,7 +105,7 @@ Saves remember chests, locks and wares by room and position. If you move one, ra
 4. Write `src/game/enemies/<kind>.ts`, exporting an `EnemyType`. Only `update` is required; the rest lets it block blows, fly, draw itself or leave something of its own behind. `wanderer.ts` is the simplest example and `husk.ts` shows a custom reaction.
 5. Register it in `TYPES` in `src/game/enemies/index.ts`, and pick a map character in `src/data/legend.ts`.
 
-A boss that guards a piece of the bell goes in `BOSSES`, and one that only guards treasure goes in `GUARDIANS`, both in `src/game/types.ts`. `src/game/enemies/boss.ts` has what they all share.
+A boss that guards a piece of the bell goes in `BOSSES` and needs a ringstone in the middle of the screen outside its dungeon, and one that only guards treasure goes in `GUARDIANS`, both in `src/game/types.ts`. `src/game/enemies/boss.ts` has what they all share.
 
 ## Adding armour
 

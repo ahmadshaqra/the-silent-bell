@@ -44,15 +44,30 @@ function context2d(canvas: HTMLCanvasElement): Ctx {
   return ctx;
 }
 
-/** Blacks out everything beyond `radius` of a point: an opaque, pixel-exact iris wipe. */
-export function drawIris(ctx: Ctx, cx: number, cy: number, radius: number, colour: string): void {
+/** Covers everything beyond `radius` of a point with a colour or a picture: an opaque, pixel-exact iris wipe. */
+export function drawIris(ctx: Ctx, cx: number, cy: number, radius: number, cover: string | HTMLCanvasElement): void {
   const { width, height } = ctx.canvas;
-  ctx.fillStyle = colour;
+  const strip = (x: number, y: number, w: number) => {
+    if (w <= 0) return;
+    if (typeof cover === 'string') ctx.fillRect(x, y, w, 1);
+    else ctx.drawImage(cover, x, y, w, 1, x, y, w, 1);
+  };
+  if (typeof cover === 'string') ctx.fillStyle = cover;
   for (let y = 0; y < height; y++) {
     const dy = y - cy;
     const half = Math.round(Math.sqrt(Math.max(0, radius * radius - dy * dy)));
-    ctx.fillRect(0, y, Math.max(0, cx - half), 1);
-    ctx.fillRect(cx + half, y, Math.max(0, width - cx - half), 1);
+    strip(0, y, cx - half);
+    strip(cx + half, y, width - cx - half);
+  }
+}
+
+/** A circle one pixel thick. */
+export function drawRing(ctx: Ctx, cx: number, cy: number, radius: number, colour: string): void {
+  ctx.fillStyle = colour;
+  const steps = Math.ceil(radius * Math.PI * 2);
+  for (let i = 0; i < steps; i++) {
+    const angle = (i / steps) * Math.PI * 2;
+    ctx.fillRect(Math.round(cx + Math.cos(angle) * radius), Math.round(cy + Math.sin(angle) * radius), 1, 1);
   }
 }
 

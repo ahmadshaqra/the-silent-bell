@@ -15,7 +15,7 @@ import steeple from '../data/maps/steeple.txt?raw';
 import threadhouse from '../data/maps/threadhouse.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
 import { THEMES } from '../data/themes';
-import { COLS, DIRS, ROWS, RULES, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
+import { BOSSES, COLS, DIRS, ROWS, RULES, type BossKind, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
 const SPECIAL_FLOORS = ',_%i=<>{}';
@@ -89,6 +89,7 @@ function parseObject(text: string, fail: Fail): Params {
   const [kind, ...rest] = text.split(' ');
   if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal') return { kind, text: rest.join(' ') };
   if (kind === 'cannon' && rest[0] in DIRS) return { kind, text: rest[0] };
+  if (kind === 'ringstone' && BOSSES.includes(rest[0] as BossKind)) return { kind, text: rest[0] };
   if (kind === 'chest') return { kind, loot: parseLoot(rest, fail) };
   if (kind === 'ware') {
     const [, goods, price, cost] = /^(.+) for (\d+)(?: with (.+))?$/.exec(rest.join(' ')) ?? fail(`"${text}" needs a price, such as "for 20"`);

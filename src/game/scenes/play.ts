@@ -1,15 +1,18 @@
 import type { Ctx } from '../../engine/renderer';
 import { PALETTE as P } from '../../data/palette';
-import { HOMECOMING_LINES, PIECES_HOME, WHOLE_LINE } from '../../data/script';
+import { HANDBELL_LINE, HOMECOMING_LINES, PIECES_HOME, STONE_LINE, WHOLE_LINE } from '../../data/script';
 import { FEEL } from '../../data/tuning';
 import { font } from '../assets';
+import { say } from '../dialogue';
 import { drawHud } from '../hud';
+import { giveLoot } from '../interact';
 import { piecesHeld } from '../items';
 import { findRoom, START_ROOM } from '../maps';
 import { createPause, type Pause } from '../pause';
 import { RESTORED, writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
+import { ringFor } from '../travel';
 import { DAWN } from '../vista';
 import { HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
 import { createWorld, drawWorld, updateWorld } from '../world';
@@ -30,7 +33,7 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
   /** Saves on entering a room, on a change of armour, and whenever something permanent happens. */
   function autosave(): void {
     const { id, spawn } = world.room.def;
-    const now = [id, progress.flags.size, progress.worn].join();
+    const now = [id, progress.flags.size, progress.owned.size, progress.worn].join();
     if (saved === now) return;
     if (spawn) progress.checkpoint = id;
     saved = now;
@@ -56,22 +59,30 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
     writeSave(progress);
     const held = piecesHeld(progress).length;
     const awake = progress.flags.has(RESTORED);
-    const lines = [...HOMECOMING_LINES[boss], awake ? WHOLE_LINE : PIECES_HOME[held]];
+    const lines = [...HOMECOMING_LINES[boss], STONE_LINE, awake ? WHOLE_LINE : PIECES_HOME[held]];
     game.go(createHomecoming(game, lines, awake ? DAWN : held, () => game.go(createPlay(game, progress))));
+  }
+
+  /** There is no use for the handbell until something is awake to hear it. */
+  function offerHandbell(): void {
+    if (world.dialogue || progress.owned.has('handbell') || piecesHeld(progress).length === 0) return;
+    say(world, HANDBELL_LINE, () => giveLoot(world, { item: 'handbell', amount: 1 }));
   }
 
   function run(): void {
     updateWorld(world);
+    if (world.room.def.id === START_ROOM && world.player.state === 'walk') offerHandbell();
     autosave();
     if (banner.title !== world.room.def.title) banner = { title: world.room.def.title, time: 0 };
     banner.time++;
     // Once it has been rung again, the bell keeps the hours.
     if (progress.flags.has(RESTORED) && world.room.def.id === START_ROOM && world.time % FEEL.tollEvery === FEEL.firstToll) game.sfx('bell');
 
-    const { homeward, player } = world;
+    const { homeward, calling, player } = world;
     const exit = exitDirection(world);
     const door = portalUnder(world);
     if (homeward) transition = iris(world, () => carryHome(homeward));
+    else if (calling && player.state === 'walk') transition = ringFor(world, calling);
     else if (exit) transition = slideTo(world, exit);
     else if (door) transition = takePortal(world, door);
     else if (player.state === 'dead' && player.timer > FEEL.deathFrames) {

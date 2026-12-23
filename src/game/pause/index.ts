@@ -36,7 +36,7 @@ export function createPause(w: World, options: { resume: () => void; settings: (
     at = (at + dir + pages.length) % pages.length;
     w.sfx('page');
   };
-  const pages: readonly Page[] = [createPack(w, turn), createMap(w), createJournal(w), createOptions(w, options)];
+  const pages: readonly Page[] = [createPack(w, turn), createMap(w, turn, options.resume), createJournal(w), createOptions(w, options)];
 
   return {
     update() {

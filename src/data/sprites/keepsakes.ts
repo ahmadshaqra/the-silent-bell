@@ -1,7 +1,18 @@
 import { mirrored, type Pixels } from '../../engine/sprites';
 
+const handbell = mirrored(['..000', '.0hh0', '.0h00', '.0hhh', '..0gg', '..000', '.0noo', '.0no5', '0hnoo', '0hnno', '0hhnn', '00000', '...0h', '....0']);
+/** Leans a hanging thing over by moving each row further than the one above. */
+const swung = (px: Pixels, by: number): string[] =>
+  px.map((row, i) => {
+    const shift = Math.round((by * i) / (px.length - 1));
+    return '.'.repeat(Math.abs(by) + shift) + row + '.'.repeat(Math.abs(by) - shift);
+  });
+
 /** Small things people have lost or want, and the pieces of the bell. */
 export const KEEPSAKE_ART: Record<string, Pixels> = {
+  handbell,
+  handbellLeft: swung(handbell, -3),
+  handbellRight: swung(handbell, 3),
   feather: ['........00.', '......00550', '.....055550', '....0554550', '...05545540', '...05455400', '..05455440.', '..0454400..', '..04400....', '.04000.....', '040........', '00.........'],
   herring: ['..........0.', '....0000.0h0', '..00iiih0hh0', '.0i0iihhhh0.', '0iiihihhgh0.', '0hhhhhhg0hh0', '.0hhggg00gg0', '..0000..000.'],
   coal: ['....0000....', '...0hiih0...', '....0gg0....', '...0hhih0...', '..0hhhihh0..', '.0hh0110ih0.', '.0h011310h0.', '.0h0111100h.'.replace('h.', '0.'), '.0ghhhhhhg0.', '..0gggggg0..', '...000000...'],

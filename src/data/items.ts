@@ -14,6 +14,11 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   coins: { name: 'Coins', found: (n) => `You found ${n} coins!`, about: 'Good anywhere.' },
   vessel: { name: 'Heart vessel', found: () => 'A heart vessel! You can take one more heart of harm.', about: 'It will make you hardier for good.' },
 
+  handbell: {
+    name: 'Handbell',
+    found: () => "You were given Odda's handbell! Open your map, pick a ringstone that is awake, and ring for it.|It has to be done under open sky, or the stones won't hear.",
+    about: 'Under open sky, ringstones hear it. Ring it from the map.',
+  },
   boomerang: {
     name: 'Boomerang',
     found: () =>

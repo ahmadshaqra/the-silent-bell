@@ -7,26 +7,52 @@ import { completion } from '../completion';
 import { ECHOES, echoesFound } from '../echoes';
 import { drawTrophies } from '../hud';
 import { ROOMS } from '../maps';
+import { answering, stoneBeyond, type Ringstone } from '../ringstones';
 import { suitOf } from '../playerArt';
 import type { World } from '../state';
-import { isBoss, type RoomDef } from '../types';
+import { DIRS, isBoss, type Dir, type RoomDef } from '../types';
 import { seenFlag } from '../world';
-import type { Page } from './index';
+import type { Page, Turn } from './index';
 
 /** The most room the map can take up, and the largest a screen is drawn on it. */
 const AREA = { cx: 128, cy: 104, w: 222, h: 96 };
 const CELL = { w: 32, h: 20 };
+const RING = 'Enter: ring the handbell';
 
-/** Where everything is, and what to do about it. */
-export function createMap(w: World): Page {
+/** Where everything is, and what to do about it. With the handbell, it is also where to choose a ringstone to ring for. */
+export function createMap(w: World, turn: Turn, close: () => void): Page {
+  const { input, progress } = w;
+  const stones = answering(w);
+  let chosen: Ringstone | undefined = stones.at(-1);
   let time = 0;
+
+  function choose(from: Ringstone): void {
+    for (const dir of Object.keys(DIRS) as Dir[]) {
+      if (!input.consume(dir)) continue;
+      const next = stoneBeyond(stones, from, dir);
+      // Going off the side turns the page.
+      if (!next) return DIRS[dir].x === 0 ? undefined : turn(DIRS[dir].x);
+      chosen = next;
+      return w.sfx('blip');
+    }
+    if (!input.consume('interact') && !input.consume('sword') && !input.consume('item')) return;
+    w.calling = from;
+    close();
+  }
+
   return {
     title: 'Map',
-    update: () => void time++,
+    usesSideways: stones.length > 0,
+    update() {
+      time++;
+      if (chosen) choose(chosen);
+    },
     draw(ctx) {
-      const { progress } = w;
-      font.drawCentered(ctx, w.room.def.title, AREA.cx, 43, P.e);
-      drawRooms(ctx, w, (time >> 4) & 1);
+      if (chosen) {
+        font.draw(ctx, chosen.room.title, 20, 43, P.o);
+        font.draw(ctx, RING, 236 - font.width(RING), 43, P.e);
+      } else font.drawCentered(ctx, w.room.def.title, AREA.cx, 43, P.e);
+      drawRooms(ctx, w, time, stones, chosen);
       ctx.fillStyle = P.t;
       ctx.fillRect(16, 161, 224, 1);
       font.wrap(objective(progress), 216).forEach((line, i) => font.draw(ctx, line, 20, 167 + i * 11, P[5]));
@@ -40,7 +66,7 @@ export function createMap(w: World): Page {
 }
 
 /** Screens visited so far in this area, in the colours of the land, with the current one marked. */
-function drawRooms(ctx: Ctx, w: World, blink: number): void {
+function drawRooms(ctx: Ctx, w: World, time: number, stones: readonly Ringstone[], chosen?: Ringstone): void {
   const here = w.room.def;
   const area = ROOMS.filter((r) => r.area === here.area);
   const span = (axis: (r: RoomDef) => number) => [Math.min(...area.map(axis)), Math.max(...area.map(axis))];
@@ -55,7 +81,8 @@ function drawRooms(ctx: Ctx, w: World, blink: number): void {
     ctx.fillRect(x, y, bw, bh);
   };
   for (const room of area) {
-    const seen = w.progress.flags.has(seenFlag(room.id));
+    const awake = stones.some((s) => s.room === room);
+    const seen = awake || w.progress.flags.has(seenFlag(room.id));
     const [x, y] = [left + (room.gx - x0) * cellW, top + (room.gy - y0) * cellH];
     box(seen ? P[0] : P[1], x, y, cellW, cellH);
     if (!seen) continue;
@@ -63,11 +90,12 @@ function drawRooms(ctx: Ctx, w: World, blink: number): void {
     const [base, dark, light] = floor === 'grass' ? ground : [stone[2], stone[1], stone[3]];
     box(base, x + 1, y + 1, cellW - 2, cellH - 2);
     for (const [fx, fy, colour] of [[4, 5, dark], [cellW - 9, 3, light], [cellW - 7, cellH - 6, dark], [7, cellH - 5, light]] as const) box(colour, x + fx, y + fy, 3, 1);
-    if (room.things.some((t) => t.kind === 'portal' && isDungeon(t.text!) && t.text !== here.id)) drawDoor(ctx, x + 4, y + cellH / 2 - 5);
+    if (room.things.some((t) => t.kind === 'portal' && isDungeon(t.text!) && t.text !== here.id)) drawDoor(ctx, x + 4, y + cellH / 2 - 5, awake);
+    if (room === chosen?.room && (time >> 3) % 4 !== 3) frame(ctx, x, y, cellW, cellH);
     if (room !== here) continue;
     // Fenn's head marks the screen is on.
     const img = sprite(`${suitOf(w.progress)}Down0`);
-    ctx.drawImage(img.normal, 0, img.h - 16, 16, 11, x + cellW - 18, y + cellH / 2 - 6 - blink, 16, 11);
+    ctx.drawImage(img.normal, 0, img.h - 16, 16, 11, x + cellW - 18, y + cellH / 2 - 6 - ((time >> 4) & 1), 16, 11);
   }
 }
 
@@ -77,12 +105,19 @@ function isDungeon(id: string): boolean {
   return area !== 'overworld' && ROOMS.some((r) => r.area === area && !r.rules.has('echo') && r.enemies.some((e) => isBoss(e.kind)));
 }
 
-function drawDoor(ctx: Ctx, x: number, y: number): void {
+/** The way into a dungeon, with a light in it if its ringstone would answer. */
+function drawDoor(ctx: Ctx, x: number, y: number, awake: boolean): void {
   ctx.fillStyle = P[0];
   ctx.fillRect(x, y + 1, 8, 9);
   ctx.fillRect(x + 1, y, 6, 1);
   ctx.fillStyle = P[4];
   ctx.fillRect(x + 1, y + 1, 6, 8);
-  ctx.fillStyle = P[1];
+  ctx.fillStyle = awake ? P.o : P[1];
   ctx.fillRect(x + 2, y + 3, 4, 6);
+}
+
+/** Goes round the edge of the chosen screen. */
+function frame(ctx: Ctx, x: number, y: number, w: number, h: number): void {
+  ctx.fillStyle = P[5];
+  for (const [fx, fy, fw, fh] of [[x, y, w, 2], [x, y + h - 2, w, 2], [x, y, 2, h], [x + w - 2, y, 2, h]] as const) ctx.fillRect(fx, fy, fw, fh);
 }

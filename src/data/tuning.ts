@@ -622,3 +622,23 @@ export const TRANSITION = {
   /** How far inside the next screen the player lands. */
   inset: 2,
 } as const;
+
+/** Travelling by handbell. Each of these is the frame the next part starts on. */
+export const TRAVEL = {
+  strikes: [8, 32],
+  /** Fenn turns to light. */
+  glow: 54,
+  /** The sound opens out onto the far end, and carries the light across. */
+  fly: 66,
+  /** Fenn takes shape again on the ringstone, and gets a moment to stand there. */
+  land: 114,
+  whole: 128,
+  done: 140,
+  /** Frames each side of the bell stays up while it rocks. */
+  rock: 5,
+  ringSpeed: 3.2,
+  ringReach: 84,
+  motes: 14,
+  /** Share of the flight between the first mote setting off and the last. */
+  spread: 0.35,
+} as const;

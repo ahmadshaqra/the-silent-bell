@@ -42,7 +42,7 @@ export const isBoss = (kind: EnemyKind): kind is BossKind | GuardianKind => isSt
 export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart' | 'armour' | 'frost';
 
 export type ThingKind =
-  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' | 'cannon' // numbered in the map, with parameters
+  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' | 'cannon' | 'ringstone' // numbered in the map, with parameters
   | 'grass' | 'pot' | 'bramble' | 'creeper' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
   | 'block' | 'plate' | 'chime' | 'torch' | 'peg' | 'gate' // puzzles
   | 'vent' | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
@@ -54,7 +54,7 @@ export type UsableItem = Tool | Supply;
 /** Each one makes the sword stronger. */
 export type Blade = 'edge' | 'temper' | 'song' | 'dawn';
 /** Things that always work once you have them. */
-export type Perk = 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+export type Perk = 'handbell' | 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
 /** Each suit covers Fenn from head to foot, and only one can be worn at a time. From lightest to heaviest. */
 export const ARMOURS = ['coat', 'magpie', 'thorns', 'nightsilk', 'clinker', 'rimeguard', 'tide', 'warden'] as const;
 export type Armour = (typeof ARMOURS)[number];
@@ -79,7 +79,7 @@ export interface ThingDef {
   kind: ThingKind;
   tx: number;
   ty: number;
-  /** Sign text, NPC name, portal destination or the way a cannon points. */
+  /** Sign text, NPC name, portal destination, the way a cannon points or the boss that keeps a ringstone asleep. */
   text?: string;
   loot?: Loot;
   price?: number;

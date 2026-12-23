@@ -56,6 +56,7 @@ room quarry
   1 portal clinkergate
   2 sign The Cinderworks. Fires out these ten years.|So where is the smoke coming from?
   3 chest snowbell
+  4 ringstone slag
 map
 TTTTTT.,,.TTTTTT
 TTTTTT.,,.TTTTTT
@@ -63,7 +64,7 @@ TTTTTT.,,.TTTTTT
 ^^.....,,..^^1^^
 ^..C...,,..2,..^
 ^....^^,,,,,,..^
-,,,,,^^,,......^
+,,,,,^^,4......^
 ^..,,,,,,..^^..^
 ^.h...,,,..^^..^
 ^^.....,,...h.^^
@@ -120,6 +121,7 @@ room webwood
   title Webwood
   1 portal webgate
   2 sign The ropewalk was here.|Forty ringers' ropes, and every one of them spun by hand. Then the hands got fewer, and the threads got finer.
+  3 ringstone skein
 map
 TTTTTTTTTTTTTTTT
 TTTTTTTTTTTTTTTT
@@ -127,7 +129,7 @@ TT.^^^^^^^..."TT
 T..^^^1^^^.b...T
 T.b^^^b^^^.bb..T
 ,,,,..,,....b..T
-,,,,,,,,,,..x..T
+,,,,,,,3,,..x..T
 T...x..,,,,,,..T
 T.bb....2.,,,,,,
 T.b.......,,,,,,

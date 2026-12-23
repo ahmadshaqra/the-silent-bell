@@ -150,6 +150,13 @@ export const HOMECOMING_LINES: Readonly<Record<Exclude<BossKind, 'maro'>, readon
   skein: ['Fenn tied a new knot in the old rope.', 'Every web in the wood let go at once.'],
 };
 
+/** Every piece that comes home wakes the ringstone outside the place it was kept. */
+export const STONE_LINE = 'Where it had been hidden, an old stone woke.';
+
+/** Said the first time there is a ringstone awake to hear a handbell. */
+export const HANDBELL_LINE =
+  '"Fenn! Don\'t run off just yet," calls Odda.|"The first ringers set a ringstone wherever they worked. Ring a handbell, and any stone that\'s awake will carry you to it."|"They fell asleep with the bell. But each piece that comes home wakes one of them. Here. This was my gran\'s."';
+
 /** The closing line, by how many pieces are home. */
 export const PIECES_HOME = [
   '',

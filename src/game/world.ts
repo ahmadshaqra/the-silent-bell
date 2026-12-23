@@ -64,6 +64,7 @@ function populate(def: RoomDef, progress: Progress) {
     hazards: [],
     dark: def.rules.has('dark'),
     particles: [],
+    calling: null,
     time: 0,
   };
 }

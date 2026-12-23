@@ -1,8 +1,9 @@
 import { tileRect, type Rect } from '../engine/collision';
 import { THEMES } from '../data/themes';
 import { doorstep, terrainAt } from './maps';
+import { noteFlag } from './save';
 import type { Progress } from './state';
-import type { RoomDef, ThemeName, ThingDef, ThingKind } from './types';
+import type { BossKind, RoomDef, ThemeName, ThingDef, ThingKind } from './types';
 
 /** An object in a live room. */
 export interface Thing extends Rect {
@@ -15,7 +16,7 @@ export interface Thing extends Rect {
   theme: ThemeName;
   tx: number;
   ty: number;
-  /** Opened, pressed, lit, broken or sold, depending on the kind. */
+  /** Opened, pressed, lit, woken, broken or sold, depending on the kind. */
   on: boolean;
   /** Frames until a creeper grows back. */
   timer?: number;
@@ -43,6 +44,7 @@ const TRAITS: Record<ThingKind, Traits> = {
   chest: { solid: true, usable: true, fixed: true },
   ware: { solid: true, usable: true, fixed: true },
   portal: { flat: true },
+  ringstone: { flat: true },
   grass: {},
   pot: { solid: true },
   bramble: { solid: true, tall: true },
@@ -68,8 +70,8 @@ const TRAITS: Record<ThingKind, Traits> = {
 
 export function createThing(room: RoomDef, def: ThingDef, flags: ReadonlySet<string>): Thing {
   const id = `${room.id}:${def.kind}:${def.tx},${def.ty}`;
-  // Shutters start open and only close behind the player.
-  const on = def.kind === 'shutter' || flags.has(id);
+  // Shutters start open and only close behind the player. Ringstones wake when their piece of the bell is brought home.
+  const on = def.kind === 'shutter' || flags.has(def.kind === 'ringstone' ? noteFlag(def.text as BossKind) : id);
   const art = localArt(room, def);
   return { ...tileRect(def.tx, def.ty), kind: def.kind, def, id, art, theme: room.theme, tx: def.tx, ty: def.ty, on };
 }

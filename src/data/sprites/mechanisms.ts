@@ -37,6 +37,25 @@ const torch = mirrored([
   '...0uuvv',
   '...00000',
 ]);
+/** Set flush with the ground, with a bell cut into it. */
+const ringstone = mirrored([
+  '........',
+  '.....000',
+  '...00444',
+  '..044433',
+  '.0443333',
+  '.043333b',
+  '0443b3bb',
+  '043333bb',
+  '043333bb',
+  '033b3bbb',
+  '03333333',
+  '.033333b',
+  '.0233333',
+  '..022333',
+  '...00222',
+  '.....000',
+]);
 /** Puts a flame in the bowl. */
 const lit = (flame: Pixels) => [...flame, ...torch.slice(6)];
 
@@ -96,6 +115,9 @@ export const MECHANISM_ART: Record<string, Pixels> = {
     '........',
     '........',
   ]),
+  ringstone,
+  ringstoneLit0: recoloured(ringstone, { b: 'e', 4: '5', 3: 'v' }),
+  ringstoneLit1: recoloured(ringstone, { b: '5', 4: 'e', 3: 'v' }),
   chime,
   chimeLit: recoloured(chime, { b: 'h', c: 'n', d: 'o', e: '5' }),
   lock: mirrored([

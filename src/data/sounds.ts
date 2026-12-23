@@ -167,6 +167,17 @@ export const SOUNDS = {
     { wave: 'sine', from: 1176, len: 1, vol: 0.05 },
     { wave: 'sine', from: 196, len: 3, vol: 0.12 },
   ],
+  handbell: [
+    { wave: 'sine', from: 1175, len: 0.9, vol: 0.12 },
+    { wave: 'sine', from: 2350, len: 0.6, vol: 0.05 },
+    { wave: 'sine', from: 3243, len: 0.3, vol: 0.035 },
+    { wave: 'triangle', from: 587, len: 0.4, vol: 0.05 },
+  ],
+  carry: [
+    { wave: 'noise', from: 500, to: 3400, len: 0.75, vol: 0.08 },
+    { wave: 'sine', from: 587, to: 1175, len: 0.7, vol: 0.06 },
+    { wave: 'sine', from: 880, to: 1760, at: 0.1, len: 0.65, vol: 0.04 },
+  ],
   blip: [{ wave: 'square', from: 520, len: 0.025, vol: 0.025 }],
   select: [{ wave: 'square', from: 660, to: 880, len: 0.07, vol: 0.05 }],
   chest: [

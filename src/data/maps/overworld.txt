@@ -76,6 +76,7 @@ room ruins
   title The Old Ruins
   1 portal gatehall
   2 sign The Undercroft.|Hush now. Something is listening.
+  3 ringstone hush
 map
 TTTT""TT..,,..TT
 TTTT""TT..,,..TT
@@ -83,7 +84,7 @@ TT....:...,,..TT
 TT#######.,,e"TT
 TT#######.,,..TT
 TT###1###2,,o.TT
-,,..___...,,,,,,
+,,..___3..,,,,,,
 ,,,,,,,,,,,,,,,,
 TTo...___...o.TT
 TT.w.o...o.r""TT
@@ -227,6 +228,7 @@ room mire
   theme marsh
   title The Mire
   1 portal stairwell
+  2 ringstone gulp
 map
 TTTTTT.,,.TTTTTT
 TTTTTT.,,.TTTTTT
@@ -234,7 +236,7 @@ T~~~~..,,..####T
 T~*~~..,,..#1##T
 T~~~~..,,..#G##T
 ,,,,,,,,,,,,,..T
-,,,,,,,,,,,,,..T
+,,,,,,,2,,,,,..T
 T."...@....""..T
 T.~~~...~~~~...T
 T~~l~~~~~~~l~~~T
@@ -291,6 +293,7 @@ room frostgate
   1 portal porch
   2 sign Rimehold.|Built by the first ringers, to keep the winter in.
   3 chest coins 15
+  4 ringstone rime
 map
 ^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^^
@@ -298,7 +301,7 @@ map
 ^^^.:.,.2...^^^^
 ^^....,,,,,,,,,,
 ^^..@.,,,,,,,,,,
-^^..........."TT
+^^.....4....."TT
 ^^iiiiii..f..:TT
 ^^iiiiiiii...."T
 ^^3iiiiiii.f..TT
@@ -336,6 +339,7 @@ room steeple
   title Steeple Hill
   1 portal foot
   2 sign The ringers' steeple.|It has been dark since Maro climbed it.
+  3 ringstone maro
 map
 ###############T
 ###############T
@@ -343,7 +347,7 @@ map
 #######1#######T
 .######N######.T
 ,,,,,__.__....:T
-,,,,,,,,,......T
+,,,,,,,3,......T
 T....,,,,..u..TT
 T.o..,,,,..o...T
 T....,,,,.....:T

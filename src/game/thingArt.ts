@@ -18,6 +18,8 @@ function artFor(t: Thing, time: number): string {
       return t.on ? 'chimeLit' : 'chime';
     case 'peg':
       return t.on ? 'pegDown' : 'peg';
+    case 'ringstone':
+      return t.on ? `ringstoneLit${(time >> 5) & 1}` : 'ringstone';
     case 'torch':
       return t.on ? `torchLit${(time >> 3) & 1}` : 'torch';
     case 'creeper':

@@ -6,6 +6,7 @@ import type { SongName } from '../data/music';
 import type { SoundName } from '../data/sounds';
 import type { Vitals } from './combat';
 import type { Dialogue } from './dialogue';
+import type { Ringstone } from './ringstones';
 import type { Room } from './room';
 import type { Settings } from './settings';
 import type { Action, Armour, Belonging, BossKind, Dir, EnemyKind, Material, UsableItem } from './types';
@@ -204,4 +205,6 @@ export interface World extends Pick<Game, 'input' | 'sfx' | 'settings'> {
   shake: number;
   /** Set when the player takes a boss's note: time to carry it home. */
   homeward: BossKind | null;
+  /** Set when the player rings the handbell: the ringstone that answered. */
+  calling: Ringstone | null;
 }
