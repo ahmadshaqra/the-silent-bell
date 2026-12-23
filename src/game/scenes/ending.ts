@@ -6,7 +6,7 @@ import { START_ROOM } from '../maps';
 import { RESTORED, writeSave } from '../save';
 import type { Game, Progress, Scene } from '../state';
 import { DAWN, drawVista } from '../vista';
-import { playTime } from './files';
+import { playTime } from '../completion';
 import { createTitle } from './title';
 
 /** The story ends, but the file carries on: next time, the player wakes beside a bell that rings. */

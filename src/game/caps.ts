@@ -6,7 +6,7 @@ import { sprite } from './assets';
 import { affectThing } from './effects';
 import { hitEnemy } from './enemies';
 import { burst } from './particles';
-import { hurtPlayer } from './player';
+import { hurtPlayer } from './harm';
 import type { World } from './state';
 import { DIRS } from './types';
 

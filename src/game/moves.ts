@@ -1,10 +1,13 @@
-import { centerX, centerY, moveBox, touchesSolid } from '../engine/collision';
+import { centerX, centerY, moveBox, overlaps, touchesSolid } from '../engine/collision';
 import { normalize } from '../engine/math';
-import { DASH, LUNGE, PLAYER, SPIN } from '../data/tuning';
+import { ARMOUR, DASH, LUNGE, PLAYER, SPIN } from '../data/tuning';
+import { wears } from './armour';
+import { hitEnemy } from './enemies';
 import { burst } from './particles';
-import { hurtPlayer } from './player';
+import { hurtPlayer } from './harm';
+import { throwWave } from './shots';
 import type { Player, PlayerState, World } from './state';
-import { SWING_FRAMES, updateSwing } from './sword';
+import { SWING_FRAMES, swordDamage, updateSwing } from './sword';
 import { DIRS } from './types';
 
 /** Everything beyond walking and swinging: dashing, spinning and lunging. */
@@ -31,6 +34,7 @@ export function tryMove(w: World, p: Player): boolean {
   if (!ready) return false;
   setState(p, 'spin');
   p.struck.clear();
+  if (wears(w.progress, 'tide')) throwWave(w, Math.ceil(swordDamage(w.progress) * ARMOUR.waveShare));
   w.sfx('spin');
   return true;
 }
@@ -45,6 +49,7 @@ function startDash(w: World, p: Player): boolean {
   p.charge = 0;
   p.aloft = 0;
   p.footing = { x: p.x, y: p.y };
+  p.struck.clear();
   setState(p, 'dash');
   burst(w, 'dust', centerX(p), p.y + p.h);
   w.sfx('dash');
@@ -56,6 +61,7 @@ export function dash(w: World, p: Player): void {
   const { owned } = w.progress;
   const solid = owned.has('cape') ? w.room.leapSolid : w.room.solid;
   moveBox(p, p.heading.x * DASH.speed, p.heading.y * DASH.speed, solid);
+  if (wears(w.progress, 'nightsilk')) cutThrough(w, p);
   if (touchesSolid(p, w.room.solid)) {
     if (++p.aloft > DASH.aloft) fallShort(w, p);
     return;
@@ -70,6 +76,17 @@ export function dash(w: World, p: Player): void {
   } else if (p.timer >= DASH.frames) {
     p.rest = DASH.rest;
     setState(p, 'walk');
+  }
+}
+
+/** Nightsilk has edges, at speed. */
+function cutThrough(w: World, p: Player): void {
+  const reach = ARMOUR.silkReach;
+  const edge = { x: p.x - reach, y: p.y - reach, w: p.w + reach * 2, h: p.h + reach * 2 };
+  for (const e of w.enemies) {
+    if (p.struck.has(e) || !overlaps(edge, e)) continue;
+    p.struck.add(e);
+    hitEnemy(w, e, { weapon: 'armour', damage: swordDamage(w.progress), from: p });
   }
 }
 

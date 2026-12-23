@@ -2,6 +2,7 @@ import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import { ITEMS } from '../data/items';
 import { LOCKED_LINE, NPC_LINES, SEALED_LINE, THANKS } from '../data/script';
 import { PLAYER } from '../data/tuning';
+import { isArmour, wear } from './armour';
 import { say } from './dialogue';
 import { gainLoot, hasEveryPiece } from './items';
 import { burst } from './particles';
@@ -9,7 +10,7 @@ import { RESTORED } from './save';
 import { offerWare } from './shop';
 import type { World } from './state';
 import { isUsable, type Thing } from './things';
-import { DIRS, type Loot } from './types';
+import { ARMOURS, DIRS, type Loot } from './types';
 
 /** The thing the player would use by pressing interact right now. */
 export function usableThing(w: World): Thing | undefined {
@@ -48,8 +49,13 @@ function talk(w: World, name: string): void {
 }
 
 export function giveLoot(w: World, loot: Loot): void {
+  const { item, amount } = loot;
   gainLoot(w, loot);
-  showOff(w, loot.item, ITEMS[loot.item].found(loot.amount));
+  const { found } = ITEMS[item];
+  if (!isArmour(item)) return showOff(w, item, found(amount));
+  // A new suit goes straight on, to see how it looks.
+  const first = ARMOURS.filter((suit) => w.progress.owned.has(suit)).length === 1;
+  showOff(w, item, found(amount) + (first ? '|To change what you are wearing, open your pack with Esc.' : ''), () => wear(w, item));
 }
 
 /** Holds an item overhead while its message is on screen. */

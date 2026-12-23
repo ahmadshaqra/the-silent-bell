@@ -5,7 +5,7 @@ import { PALETTE as P } from '../data/palette';
 import { HAZARD as T } from '../data/tuning';
 import { sprite } from './assets';
 import { burst } from './particles';
-import { hurtPlayer } from './player';
+import { hurtPlayer } from './harm';
 import type { Hazard, World } from './state';
 
 /** Something falls on a spot after a warning shadow has had time to grow. */

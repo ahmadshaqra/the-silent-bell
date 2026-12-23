@@ -8,6 +8,7 @@ import { moveEnemy, setState, toPlayer, type EnemyType } from './common';
 /** A blob of live slag. It hops after the player, and the floor burns wherever it comes down. */
 export const ember: EnemyType = {
   update,
+  burns: true,
   // Fire only makes it happier.
   react: (_, e, { weapon }) => (weapon === 'flame' && e.stun === 0 ? false : undefined),
   art: (e) => (e.state === 'rush' || (e.state === 'rest' && e.timer < T.crouch && e.timer > 4) ? 'ember1' : 'ember0'),

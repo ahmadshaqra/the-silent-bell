@@ -1,6 +1,7 @@
 import { centerX, centerY } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
+import { ARMOUR_INFO } from '../data/armour';
 import { PALETTE as P } from '../data/palette';
 import { DASH, MAUL, PLAYER as T } from '../data/tuning';
 import { ghost, sprite } from './assets';
@@ -11,21 +12,23 @@ import { drawSword, swordLevel } from './sword';
 import { DIRS, type Dir } from './types';
 
 const WALK_CYCLE = [1, 0, 2, 0];
-const FACING_ART: Record<Dir, string> = { up: 'heroUp', down: 'heroDown', left: 'heroRight', right: 'heroRight' };
+const FACING_ART: Record<Dir, string> = { up: 'Up', down: 'Down', left: 'Right', right: 'Right' };
 
-const DASHING: Record<Dir, string> = { up: 'heroDashUp', down: 'heroDashDown', left: 'heroDashRight', right: 'heroDashRight' };
+/** Which set of sprites Fenn is wearing. */
+export const suitOf = ({ worn }: Progress): string => worn ?? 'hero';
 
 export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
+  const suit = suitOf(progress);
   if (p.state === 'hold') {
     const item = sprite(p.holding);
-    drawSprite(ctx, sprite('heroHold'), centerX(p) - 8, p.y + p.h - 15);
+    drawSprite(ctx, sprite(`${suit}Hold`), centerX(p) - 8, p.y + p.h - 15);
     drawSprite(ctx, item, centerX(p) - item.w / 2, p.y + p.h - 17 - item.h);
     return;
   }
   if (p.state === 'dead' ? p.timer >= T.vanishAt : p.invuln > 0 && (p.invuln >> 2) & 1) return;
-  drawTrail(ctx, p);
+  drawTrail(ctx, p, progress);
   if (p.state === 'dash') {
-    const img = sprite(DASHING[p.facing]);
+    const img = sprite(`${suit}Dash${FACING_ART[p.facing]}`);
     // Off the ground over a gap.
     const lift = p.aloft > 0 ? 4 : 1;
     return drawSprite(ctx, img, centerX(p) - img.w / 2, p.y + p.h - img.h + 1 - lift, { flip: p.facing === 'left' });
@@ -36,7 +39,7 @@ export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
   const bob = step === 0 ? 0 : 1;
   const lunge = swinging ? 2 : 0;
   const { x, y } = DIRS[p.facing];
-  const img = sprite(FACING_ART[p.facing] + step);
+  const img = sprite(suit + FACING_ART[p.facing] + step);
   const level = swordLevel(progress);
   if (armed && p.facing === 'up') drawSword(ctx, p, level);
   const low = p.state === 'pound' && p.timer >= MAUL.windup - 2 && p.facing === 'up';
@@ -51,13 +54,14 @@ export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
 }
 
 /** What a dash leaves in the air behind it: fading images, and streaks along the way it went. */
-function drawTrail(ctx: Ctx, p: Player): void {
+function drawTrail(ctx: Ctx, p: Player, progress: Progress): void {
   const { trail, heading } = p;
   const flip = p.facing === 'left';
+  const streak = P[progress.worn ? ARMOUR_INFO[progress.worn].streak : 't'];
   for (let i = DASH.ghosts; i > 0; i--) {
     const at = trail[trail.length - 1 - i * DASH.ghostGap];
     if (!at) continue;
-    const img = ghost(DASHING[p.facing], P.t, flip, i > 1);
+    const img = ghost(`${suitOf(progress)}Dash${FACING_ART[p.facing]}`, streak, flip, i > 1);
     ctx.drawImage(img, Math.round(at.x + p.w / 2 - img.width / 2), Math.round(at.y + p.h - img.height));
   }
   if (p.state !== 'dash') return;

@@ -2,11 +2,12 @@ import type { Ctx } from '../../engine/renderer';
 import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
 import { font, sprite } from '../assets';
-import { completion } from '../completion';
+import { completion, playTime } from '../completion';
 import { drawPanel } from '../dialogue';
 import { drawHearts, drawTrophies } from '../hud';
 import { findRoom, isCheckpoint, START_ROOM } from '../maps';
 import { createMenu, drawMenu, updateMenu, type Menu } from '../menu';
+import { suitOf } from '../playerArt';
 import { adoptSingleSave, clearSave, newProgress, readSave, RESTORED, SLOTS } from '../save';
 import type { Game, Progress, Scene } from '../state';
 import { drawVista } from '../vista';
@@ -80,14 +81,9 @@ function drawCard(ctx: Ctx, slot: number, file: Progress | null, chosen: boolean
   right(playTime(file), y + 7, P[4]);
   drawHearts(ctx, file.maxHp, file.maxHp, left, y + 17);
   drawTrophies(ctx, file, left, y + 26);
+  const fenn = sprite(`${suitOf(file)}Down0`);
+  drawSprite(ctx, fenn, CARD.x + 152, y + CARD.h - 6 - fenn.h);
   drawSprite(ctx, sprite('coin0'), CARD.x + CARD.w - 17, y + 17);
   font.draw(ctx, String(file.coins), CARD.x + CARD.w - 20 - font.width(String(file.coins)), y + 18, P[5]);
   right(`${completion(file)}%`, y + 29, P.a);
-}
-
-/** Hours and minutes, or minutes and seconds early on. */
-export function playTime({ frames }: Progress): string {
-  const seconds = Math.floor(frames / 60);
-  const pair = (big: number, small: number) => `${big}:${String(small).padStart(2, '0')}`;
-  return seconds < 3600 ? pair(Math.floor(seconds / 60), seconds % 60) : `${pair(Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60)} h`;
 }

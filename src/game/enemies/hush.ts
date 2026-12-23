@@ -9,7 +9,7 @@ import { burst } from '../particles';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
 import { die, hurtBoss, playerInside, wake } from './boss';
-import { blockBlow, moveEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { blockBlow, moveEnemy, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
  * The Hush hovers behind its wings, then either swoops or opens its eye. It can only be hurt while
@@ -108,7 +108,7 @@ const isExposed = (e: Enemy) => e.state === 'gaze' || e.state === 'dazed';
 /** A boomerang or a hook to the open eye cuts the attack short. */
 function react(w: World, e: Enemy, { weapon, damage }: Hit): boolean {
   if (e.state === 'dying') return true;
-  if (weapon === 'boomerang' || weapon === 'hook') {
+  if (stuns(weapon)) {
     if (e.state === 'gaze') {
       setState(e, 'dazed', T.dazed[e.phase]);
       w.sfx('stun');

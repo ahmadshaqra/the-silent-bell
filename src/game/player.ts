@@ -1,7 +1,8 @@
-import { centerX, centerY, cornerNudge, eject, moveBox, type Rect } from '../engine/collision';
+import { centerX, centerY, cornerNudge, eject, moveBox } from '../engine/collision';
 import { approach, clamp, normalize, type Vec } from '../engine/math';
 import { BOOMERANG, DASH, FEEL, PLAYER as T, SPIN, SWORD } from '../data/tuning';
-import { knockback, takeHit, tickInvuln } from './combat';
+import { tendArmour, wears } from './armour';
+import { tickInvuln } from './combat';
 import { usableThing, useThing } from './interact';
 import { useItem } from './items';
 import { terrainAt } from './maps';
@@ -38,6 +39,9 @@ export function createPlayer(tx: number, ty: number, maxHp: number): Player {
     footing: { x: 0, y: 0 },
     trail: [],
     charge: 0,
+    soaked: 0,
+    mending: 0,
+    spent: false,
   };
 }
 
@@ -51,6 +55,7 @@ export function updatePlayer(w: World): void {
   // The hook and a leap both carry the player over things they couldn't stand on.
   if (p.state !== 'hook' && p.state !== 'dash') eject(p, w.room.solid);
   tickInvuln(p);
+  tendArmour(w);
   p.timer++;
   STATES[p.state](w, p);
   if (p.state === 'dash') p.trail.push({ x: p.x, y: p.y });
@@ -113,27 +118,6 @@ function startSwing(w: World, p: Player): void {
   w.sfx('swing');
 }
 
-/** Returns true if the hit landed. */
-export function hurtPlayer(w: World, damage: number, source: Rect): boolean {
-  const p = w.player;
-  // Nothing can touch the player while the grapple is reeling them in.
-  if (w.hook?.state === 'pull' || (p.state === 'dash' && p.timer <= DASH.safe)) return false;
-  // The coat takes the worst out of heavy blows.
-  if (damage > 1 && w.progress.owned.has('coat')) damage--;
-  const result = takeHit(p, damage, T.invulnFrames);
-  if (result === 'ignored') return false;
-  p.knock = knockback(source, p, T.knockSpeed);
-  p.vel = { x: 0, y: 0 };
-  w.hook = null;
-  p.charge = 0;
-  setState(p, result === 'killed' ? 'dead' : 'hurt');
-  burst(w, 'hurt', centerX(p), centerY(p));
-  w.freeze = FEEL.hurtFreeze;
-  w.shake = Math.max(w.shake, FEEL.shakeLight);
-  w.sfx(result === 'killed' ? 'die' : 'hurt');
-  return true;
-}
-
 /** Walks under player control. `pace` is a share of full speed. */
 function walk(w: World, p: Player, pace: number, turn: boolean): void {
   const { input, room } = w;
@@ -143,7 +127,7 @@ function walk(w: World, p: Player, pace: number, turn: boolean): void {
   const step = normalize(dx, dy);
   const speed = pace * (w.progress.owned.has('boots') ? T.bootSpeed : T.speed);
   const slick = terrainAt(room.def, Math.floor(centerX(p) / 16), Math.floor(centerY(p) / 16))?.slick;
-  const grip = slick ? T.iceGrip : Infinity;
+  const grip = slick && !wears(w.progress, 'rimeguard') ? T.iceGrip : Infinity;
   p.vel.x = approach(p.vel.x, step.x * speed, grip);
   p.vel.y = approach(p.vel.y, step.y * speed, grip);
   if (turn && moving) face(p, dx, dy);
@@ -152,7 +136,7 @@ function walk(w: World, p: Player, pace: number, turn: boolean): void {
   if (hitX) p.vel.x = 0;
   if (hitY) p.vel.y = 0;
   p.walkFrame = moving ? p.walkFrame + 1 : 0;
-  if (dx !== 0 && dy !== 0 && !slick && !hitX && !hitY) alignDiagonal(p, dx * dy, room);
+  if (dx !== 0 && dy !== 0 && grip === Infinity && !hitX && !hitY) alignDiagonal(p, dx * dy, room);
   const pressed = { x: dy === 0 && dx !== 0 && hitX, y: dx === 0 && dy !== 0 && hitY };
   if (pressed.x) slide(p, 'x', dx, room);
   if (pressed.y) slide(p, 'y', dy, room);

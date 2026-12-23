@@ -8,7 +8,7 @@ import type { Vitals } from './combat';
 import type { Dialogue } from './dialogue';
 import type { Room } from './room';
 import type { Settings } from './settings';
-import type { Action, Belonging, BossKind, Dir, EnemyKind, UsableItem } from './types';
+import type { Action, Armour, Belonging, BossKind, Dir, EnemyKind, Material, UsableItem } from './types';
 
 export type PlayerState = 'walk' | 'swing' | 'spin' | 'lunge' | 'dash' | 'pound' | 'throw' | 'hook' | 'hurt' | 'hold' | 'dead';
 
@@ -37,6 +37,10 @@ export interface Player extends Rect, Vitals {
   trail: Vec[];
   /** Frames the sword button has been held, building up to a spin. */
   charge: number;
+  /** What the armour is keeping track of: harm soaked up so far, frames towards mending, and whether it has saved a life. */
+  soaked: number;
+  mending: number;
+  spent: boolean;
 }
 
 export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed' | BossOnlyState;
@@ -75,7 +79,7 @@ export interface Shot extends Rect {
   life: number;
 }
 
-export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web';
+export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave';
 
 /** Something about to land on a spot, marked by a growing shadow. */
 export interface Hazard {
@@ -86,7 +90,7 @@ export interface Hazard {
 }
 
 export interface Pickup extends Rect {
-  kind: 'heart' | 'coin' | 'silver' | 'key' | 'note' | 'echo';
+  kind: 'heart' | 'coin' | 'silver' | 'key' | 'note' | 'echo' | Material;
   /** Set on one-off pickups, which never expire and are remembered once taken. */
   flag?: string;
   /** Height above the ground, for the little hop when it drops. */
@@ -142,8 +146,12 @@ export interface Progress {
   caps: number;
   darts: number;
   tonic: number;
+  silk: number;
+  cinder: number;
   /** What the item button does. */
   equipped: UsableItem | null;
+  /** The suit of armour Fenn has on, over nothing but a tunic. */
+  worn: Armour | null;
   maxHp: number;
   /** Ids of everything permanently opened, unlocked, solved or seen. */
   flags: Set<string>;

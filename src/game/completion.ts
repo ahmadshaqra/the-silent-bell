@@ -17,3 +17,10 @@ const GOALS: readonly ((p: Progress) => boolean)[] = [
 
 /** How much of everything there is to do has been done, from 0 to 100. */
 export const completion = (p: Progress): number => Math.floor((GOALS.filter((met) => met(p)).length / GOALS.length) * 100);
+
+/** Hours and minutes, or minutes and seconds early on. */
+export function playTime({ frames }: Progress): string {
+  const seconds = Math.floor(frames / 60);
+  const pair = (big: number, small: number) => `${big}:${String(small).padStart(2, '0')}`;
+  return seconds < 3600 ? pair(Math.floor(seconds / 60), seconds % 60) : `${pair(Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60)} h`;
+}

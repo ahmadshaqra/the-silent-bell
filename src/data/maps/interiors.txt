@@ -34,6 +34,7 @@ room smithy
   3 ware edge 1 for 60
   4 ware temper 1 for 80 when iron
   5 ware song 1 for 90 when moonsilver
+  6 ware clinker for 120 with cinder 10
 map
 ################
 ################
@@ -41,7 +42,7 @@ map
 ###..........###
 ###.5.2..3.4.###
 ###..........###
-###.---..---.###
+###.---..-6-.###
 ###..........###
 ###...%%%%...###
 ###...%%%%...###

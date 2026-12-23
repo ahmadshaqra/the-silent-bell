@@ -6,7 +6,7 @@ import { BELT, VENT } from '../data/tuning';
 import { sprite } from './assets';
 import { isWalking } from './enemies';
 import { terrainAt } from './maps';
-import { hurtPlayer } from './player';
+import { hurtPlayer } from './harm';
 import type { World } from './state';
 import type { Thing } from './things';
 import { DIRS, type Dir } from './types';
@@ -18,7 +18,7 @@ export function updateMachines(w: World): void {
   if (p.state !== 'dash' && p.state !== 'hook') ride(w, p, room.solid);
   for (const e of w.enemies) if (isWalking(e)) ride(w, e, room.enemySolid);
   for (const t of room.things) {
-    if (t.kind === 'vent' && stage(t, w.time) === 'blowing' && overlaps(p, { x: t.x + 3, y: t.y + 3, w: 10, h: 10 })) hurtPlayer(w, VENT.damage, t);
+    if (t.kind === 'vent' && stage(t, w.time) === 'blowing' && overlaps(p, { x: t.x + 3, y: t.y + 3, w: 10, h: 10 })) hurtPlayer(w, VENT.damage, t, true);
   }
 }
 

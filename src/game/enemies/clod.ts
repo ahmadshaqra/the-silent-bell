@@ -2,7 +2,7 @@ import { centerX, centerY } from '../../engine/collision';
 import { CLOD as T, ENEMY_RECOVER, ENEMY_STATS, FEEL } from '../../data/tuning';
 import { burst } from '../particles';
 import type { Enemy, World } from '../state';
-import { blockBlow, moveEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { blockBlow, moveEnemy, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /** Something soft that lives inside a rock. Break the rock, and it only wants to get away. */
 export const clod: EnemyType = {
@@ -15,7 +15,7 @@ export const clod: EnemyType = {
 const isBare = (e: Enemy) => e.phase > 0;
 
 function react(w: World, e: Enemy, { weapon }: Hit): boolean | undefined {
-  if (isBare(e) || weapon === 'boomerang' || weapon === 'hook') return undefined;
+  if (isBare(e) || stuns(weapon)) return undefined;
   if (weapon !== 'maul' && weapon !== 'blast') {
     blockBlow(w, e);
     return true;

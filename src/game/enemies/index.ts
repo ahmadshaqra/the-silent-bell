@@ -2,17 +2,18 @@ import { centerX, centerY, eject, moveBox, overlaps } from '../../engine/collisi
 import type { Ctx } from '../../engine/renderer';
 import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
-import { ENEMY_RECOVER, ENEMY_STATS, FEEL, STUN, SWORD } from '../../data/tuning';
+import { ARMOUR, ENEMY_RECOVER, ENEMY_STATS, FEEL, STUN, SWORD } from '../../data/tuning';
 import { sprite } from '../assets';
+import { wears } from '../armour';
 import { knockback } from '../combat';
+import { hurtPlayer } from '../harm';
 import { burst } from '../particles';
-import { dropLoot } from '../pickups';
-import { hurtPlayer } from '../player';
+import { dropLoot, dropSpoils } from '../pickups';
 import type { Enemy, World } from '../state';
 import type { EnemyKind } from '../types';
 import { charger } from './charger';
 import { clod } from './clod';
-import { setState, type EnemyType, type Hit } from './common';
+import { setState, stuns, type EnemyType, type Hit } from './common';
 import { digger } from './digger';
 import { ember } from './ember';
 import { flitter } from './flitter';
@@ -52,7 +53,8 @@ export function updateEnemies(w: World): void {
     e.timer--;
     if (w.time > FEEL.roomGrace) type.update(w, e);
     const damage = type.touch ? type.touch(e) : e.state === 'dazed' ? 0 : ENEMY_STATS[e.kind].touch;
-    if (damage > 0 && overlaps(e, w.player)) hurtPlayer(w, damage, e);
+    if (damage === 0 || !overlaps(e, w.player) || !hurtPlayer(w, damage, e, type.burns)) continue;
+    if (wears(w.progress, 'thorns')) hitEnemy(w, e, { weapon: 'armour', damage: ARMOUR.thorns, from: w.player });
   }
   w.enemies = w.enemies.filter((e) => e.hp > 0);
 }
@@ -61,7 +63,7 @@ export function updateEnemies(w: World): void {
 export function hitEnemy(w: World, e: Enemy, hit: Hit): boolean {
   const reaction = TYPES[e.kind].react?.(w, e, hit);
   if (reaction !== undefined) return reaction;
-  if (hit.weapon === 'boomerang' || hit.weapon === 'hook') stunEnemy(w, e, STUN[hit.weapon]);
+  if (stuns(hit.weapon)) stunEnemy(w, e, STUN[hit.weapon]);
   else hurtEnemy(w, e, hit);
   return true;
 }
@@ -88,7 +90,7 @@ function hurtEnemy(w: World, e: Enemy, { damage, from }: Hit): void {
     return;
   }
   burst(w, 'puff', centerX(e), centerY(e));
-  dropLoot(w, 'enemy', centerX(e), centerY(e));
+  if (!dropSpoils(w, e.kind, centerX(e), centerY(e))) dropLoot(w, 'enemy', centerX(e), centerY(e));
   w.freeze = FEEL.killFreeze;
   w.shake = Math.max(w.shake, FEEL.shakeLight);
   w.sfx('kill');

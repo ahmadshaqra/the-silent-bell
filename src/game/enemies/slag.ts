@@ -5,12 +5,12 @@ import { drawSprite } from '../../engine/sprites';
 import { ENEMY_STATS, FEEL, SLAG as T } from '../../data/tuning';
 import { sprite } from '../assets';
 import { burst } from '../particles';
-import { hurtPlayer } from '../player';
+import { hurtPlayer } from '../harm';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
 import { ROOM_H, ROOM_W } from '../types';
 import { die, hurtBoss, playerInside, wake } from './boss';
-import { blockBlow, createEnemy, driftEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { blockBlow, createEnemy, driftEnemy, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
  * The Clinker is a furnace that pounds the floor with two iron fists. Each fist sticks for a moment
@@ -97,7 +97,7 @@ function spit(w: World, e: Enemy): void {
 
 function react(w: World, e: Enemy, { weapon, damage }: Hit): boolean {
   if (e.state === 'dying') return true;
-  if (e.state === 'dazed' && weapon !== 'boomerang' && weapon !== 'hook') hurtBoss(w, e, damage, T.phases);
+  if (e.state === 'dazed' && !stuns(weapon)) hurtBoss(w, e, damage, T.phases);
   else blockBlow(w, e);
   return true;
 }

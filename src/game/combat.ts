@@ -16,6 +16,16 @@ export function takeHit(v: Vitals, damage: number, invulnFrames: number): 'ignor
   return v.hp === 0 ? 'killed' : 'hurt';
 }
 
+/**
+ * Armour turns aside a tenth of the harm for each point of guard. Health only comes in halves, so what it
+ * soaks up is saved, in tenths, until there is enough to stop a whole one.
+ */
+export function soak(damage: number, guard: number, soaked: number): { damage: number; soaked: number } {
+  const total = soaked + damage * guard;
+  const stopped = Math.min(damage, Math.floor(total / 10));
+  return { damage: damage - stopped, soaked: total - stopped * 10 };
+}
+
 export function heal(v: Vitals, amount: number): void {
   v.hp = clamp(v.hp + amount, 0, v.maxHp);
 }

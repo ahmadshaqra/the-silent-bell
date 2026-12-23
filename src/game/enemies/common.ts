@@ -1,7 +1,7 @@
 import { centerX, centerY, moveBox, type Rect } from '../../engine/collision';
 import { clamp, normalize, randomBetween, type Vec } from '../../engine/math';
 import type { Ctx } from '../../engine/renderer';
-import { ENEMY_STATS } from '../../data/tuning';
+import { ENEMY_STATS, STUN } from '../../data/tuning';
 import { burst } from '../particles';
 import type { Enemy, EnemyState, World } from '../state';
 import { ROOM_H, ROOM_W, type Dir, type EnemyKind, type Weapon } from '../types';
@@ -13,6 +13,9 @@ export interface Hit {
   from: Rect;
 }
 
+/** Weapons that hold an enemy still rather than hurting it. */
+export const stuns = (weapon: Weapon): weapon is keyof typeof STUN => weapon in STUN;
+
 /** How one kind of enemy behaves. Everything but `update` has a sensible default in index.ts. */
 export interface EnemyType {
   update(w: World, e: Enemy): void;
@@ -20,6 +23,8 @@ export interface EnemyType {
   free?: boolean;
   /** Damage dealt by touching it right now. */
   touch?(e: Enemy): number;
+  /** Its touch is fire, which some armour ignores. */
+  burns?: boolean;
   /**
    * First say in any hit. True means it dealt with the blow itself, false that the blow passed
    * through, and undefined that the usual rules apply.

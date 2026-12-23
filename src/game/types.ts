@@ -32,7 +32,7 @@ export type EnemyKind =
 
 export const isBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
 
-export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart';
+export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart' | 'armour' | 'frost';
 
 export type ThingKind =
   | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' // numbered in the map, with parameters
@@ -47,12 +47,17 @@ export type UsableItem = Tool | Supply;
 /** Each one makes the sword stronger. */
 export type Blade = 'edge' | 'temper' | 'song' | 'dawn';
 /** Things that always work once you have them. */
-export type Perk = 'boots' | 'cape' | 'buckler' | 'coat' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+export type Perk = 'boots' | 'cape' | 'buckler' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+/** Each suit covers Fenn from head to foot, and only one can be worn at a time. From lightest to heaviest. */
+export const ARMOURS = ['coat', 'magpie', 'thorns', 'nightsilk', 'clinker', 'rimeguard', 'tide', 'warden'] as const;
+export type Armour = (typeof ARMOURS)[number];
+/** What enemies leave behind that somebody could make armour from. */
+export type Material = 'silk' | 'cinder';
 /** Things that matter to somebody, and get handed over. */
 export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell';
-export type Belonging = Tool | Blade | Perk | Keepsake;
+export type Belonging = Tool | Blade | Perk | Armour | Keepsake;
 
-export type LootKind = 'key' | 'coins' | 'vessel' | Supply | Belonging;
+export type LootKind = 'key' | 'coins' | 'vessel' | Supply | Material | Belonging;
 
 export interface Loot {
   item: LootKind;
@@ -68,6 +73,8 @@ export interface ThingDef {
   text?: string;
   loot?: Loot;
   price?: number;
+  /** Used up along with the price, for things made to order. */
+  cost?: Loot & { item: Material };
   /** Only there once this is owned or has happened. "!" in front turns it round. */
   when?: string;
 }

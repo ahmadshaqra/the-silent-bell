@@ -24,6 +24,8 @@ export const GEAR_ART: Record<string, Pixels> = {
   beamUp,
   beamSide: rotated(beamUp),
   beamDown: rotated(rotated(beamUp)),
+  wave0: mirrored(['...00', '.00ee', '0eee5', '0de50', '0cd0.', '.0cd0', '..00.']),
+  wave1: mirrored(['.....', '..000', '.0ee5', '0de55', '0cdd0', '.00d0', '...0.']),
   shield: ['.0000.', '0hiih0', '0inni0', '0inoi0', '0hiih0', '.0gg0.', '..00..'],
   buckler: mirrored(['...000', '.00hhi', '0hhiii', '0hiigg', '0hiigo', '0hiign', '0ghiig', '0ghhii', '.0gghh', '..00gg', '....00']),
   maul: ['....00000...', '...0433330..', '..04333330..', '..033332220.', '..03332220..', '...022200...', '...0gh00....', '..0gh0......', '.0gh0.......', '0gh0........', '0g0.........', '.0..........'],
@@ -33,7 +35,8 @@ export const GEAR_ART: Record<string, Pixels> = {
   spin: scroll('.ll l0.ll'.replace(' ', 'l').replaceAll('.', '5').replaceAll('0', '5')),
   lunge: scroll('555llllll'.replace('llllll', 'lll5l5')),
   cape: mirrored(['...000', '..0noo', '.0000n', '.0d0dd', '.0dddd', '0ddedd', '0dcedd', '0cceed', '0cc0ed', '0c0.0c', '.0...0']),
-  coat: mirrored(['..0000', '.0hh0j', '0hhii0', '0hihhi', '0h0iih', '0g0hhn', '0g0iih', '.00hhn', '..0ggh', '..0ggg', '..0000']),
+  silk: ['..000000000..', '.0qrr5rr5rr0.', '0qr5rr5rr5rq0', '0qrr5rrrrr5q0', '.0qr0nnn0rq0.', '0qrr0nnn05rq0', '0qr5rr5rr5rq0', '.0qrr5rr5qq0.', '..000000000..'],
+  cinder: ['....0000...', '..00uu330..', '.0uu3lm330.', '.0u1lnol30.', '0u1lnoonl30', '0uu1lmnl1u0', '.0u11ll1uu0', '.00uu11uu0.', '...000000..'],
   lodestone: ['.000...000.', '0ll0...0cc0', '0lm0...0cd0', '0ll0...0cc0', '0ll0...0cc0', '0kl0...0bc0', '0kll000ccb0', '.0klllcccb0', '..0kkkbbb0.', '...0000000.'],
   satchel: mirrored(['...000', '..0g00', '.0g0..', '.00000', '0hhhhh', '0hihhh', '0gggnn', '0hh0no', '0hhh00', '0ghhhh', '.00000']),
   boulder: [

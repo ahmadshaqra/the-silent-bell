@@ -11,11 +11,14 @@ describe('saving', () => {
       checkpoint: 'islet',
       keys: { undercroft: 1, cistern: 0 },
       coins: 23,
-      owned: new Set(['boomerang', 'boots']),
+      owned: new Set(['boomerang', 'boots', 'magpie']),
       caps: 4,
       darts: 7,
       tonic: 1,
+      silk: 3,
+      cinder: 8,
       equipped: 'caps',
+      worn: 'magpie',
       maxHp: 8,
       flags: new Set(['a:chest:1,2', 'b:solved']),
       frames: 5400,
@@ -40,6 +43,18 @@ describe('saving', () => {
     });
     const early = deserialize(JSON.stringify({ ...old, keys: 0, hasBoomerang: false }), 0, known);
     expect(early).toMatchObject({ owned: new Set(), equipped: null });
+  });
+
+  it('dresses anyone who owned the coat before armour had to be worn', () => {
+    const { silk: _, cinder: __, worn: ___, ...old } = JSON.parse(serialize(newProgress(0, 'islet')));
+    const load = (owned: string[]) => deserialize(JSON.stringify({ ...old, version: 3, owned }), 0, known);
+    expect(load(['boots', 'coat'])).toMatchObject({ worn: 'coat', silk: 0, cinder: 0 });
+    expect(load(['boots'])).toMatchObject({ worn: null });
+  });
+
+  it('never puts on armour that has not been found', () => {
+    const text = serialize({ ...newProgress(0, 'islet'), worn: 'warden' });
+    expect(deserialize(text, 0, known)).toMatchObject({ worn: null });
   });
 
   const good = JSON.parse(serialize(newProgress(0, 'meadow')));

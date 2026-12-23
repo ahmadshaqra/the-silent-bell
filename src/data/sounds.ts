@@ -8,6 +8,11 @@ export const SOUNDS = {
     { wave: 'noise', from: 1500, to: 6000, at: 0.14, len: 0.18, vol: 0.14 },
   ],
   lunge: [{ wave: 'noise', from: 900, to: 6200, len: 0.12, vol: 0.18 }],
+  equip: [
+    { wave: 'noise', from: 700, to: 2400, len: 0.12, vol: 0.12 },
+    { wave: 'triangle', from: 392, to: 523, at: 0.05, len: 0.16, vol: 0.12 },
+  ],
+  page: [{ wave: 'noise', from: 3200, to: 1400, len: 0.07, vol: 0.08 }],
   charged: [
     { wave: 'sine', from: 880, len: 0.08, vol: 0.1 },
     { wave: 'sine', from: 1320, at: 0.07, len: 0.16, vol: 0.1 },

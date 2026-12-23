@@ -3,12 +3,12 @@ import { bakeSprite, recoloured, type Pixels, type Sprite } from '../engine/spri
 import { Font } from '../engine/text';
 import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
+import { ARMOUR_ART } from '../data/sprites/armour';
 import { HUSH_ART } from '../data/sprites/hush';
 import { ENEMY_ART } from '../data/sprites/enemies';
 import { FOUNDRY_ART } from '../data/sprites/foundry';
 import { GEAR_ART } from '../data/sprites/gear';
 import { GULP_ART } from '../data/sprites/gulp';
-import { HERO_ART } from '../data/sprites/hero';
 import { ITEM_ART } from '../data/sprites/items';
 import { KEEPSAKE_ART } from '../data/sprites/keepsakes';
 import { MARO_ART } from '../data/sprites/maro';
@@ -23,7 +23,7 @@ import { THEMES } from '../data/themes';
 import type { ThemeName } from './types';
 
 const ALL_ART: Record<string, Pixels> = {
-  ...HERO_ART,
+  ...ARMOUR_ART,
   ...TERRAIN_ART,
   ...ENEMY_ART,
   ...ITEM_ART,

@@ -97,6 +97,15 @@ describe('parseMaps', () => {
     expect(def.spawn).toEqual({ x: 3, y: 2 });
   });
 
+  it('reads what things cost', () => {
+    const rows = ['.12.............', ...blank.slice(1)];
+    const [def] = parseMaps(room(rows, '  1 ware caps 5 for 20\n  2 ware clinker for 120 with cinder 10'));
+    expect(def.things.map(({ loot, price, cost }) => ({ loot, price, cost }))).toEqual([
+      { loot: { item: 'caps', amount: 5 }, price: 20, cost: undefined },
+      { loot: { item: 'clinker', amount: 1 }, price: 120, cost: { item: 'cinder', amount: 10 } },
+    ]);
+  });
+
   it('explains mistakes', () => {
     expect(() => parseMaps(room(blank.slice(1)))).toThrow('must be 16x13');
     expect(() => parseMaps(room(['?...............', ...blank.slice(1)]))).toThrow('unknown map character "?"');

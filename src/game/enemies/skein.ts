@@ -6,12 +6,12 @@ import { PALETTE as P } from '../../data/palette';
 import { ENEMY_STATS, FEEL, SKEIN as T } from '../../data/tuning';
 import { sprite } from '../assets';
 import { burst } from '../particles';
-import { hurtPlayer } from '../player';
+import { hurtPlayer } from '../harm';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
 import { ROOM_H, ROOM_W } from '../types';
 import { die, hurtBoss, playerInside, wake } from './boss';
-import { blockBlow, createEnemy, driftEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { blockBlow, createEnemy, driftEnemy, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
  * Mother Skein drops on the player from the dark, then hangs over the gap in the middle of the room
@@ -138,7 +138,7 @@ function react(w: World, e: Enemy, { damage, weapon }: Hit): boolean {
     return true;
   }
   if (e.z > 8) return false;
-  if (e.state === 'dazed' && weapon !== 'boomerang' && weapon !== 'hook') hurtBoss(w, e, damage, T.phases);
+  if (e.state === 'dazed' && !stuns(weapon)) hurtBoss(w, e, damage, T.phases);
   else blockBlow(w, e);
   return true;
 }

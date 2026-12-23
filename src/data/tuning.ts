@@ -64,6 +64,30 @@ export const SWORD = {
   knockFrames: 9,
 } as const;
 
+/** What each suit does when worn. Every point of guard turns aside a tenth of all harm. */
+export const ARMOUR = {
+  guard: { coat: 1, magpie: 1, thorns: 2, nightsilk: 2, clinker: 3, rimeguard: 3, tide: 4, warden: 5 },
+  /** The padded coat has this much more guard against any blow at least this hard. */
+  heavy: 2,
+  padding: 2,
+  /** Coins picked up are worth this many to the magpie. */
+  magpie: 2,
+  thorns: 2,
+  /** How far beyond the body a nightsilk dash cuts. */
+  silkReach: 3,
+  /** How far the rimeguard's cold carries when it is struck. */
+  frostRadius: 60,
+  /** Frames for the tide to give back half a heart, and the shots thrown by its spin. */
+  mendEvery: 540,
+  waveShots: 10,
+  waveSpeed: 2.6,
+  waveLife: 26,
+  waveShare: 0.5,
+} as const;
+
+/** What some enemies leave behind instead of the usual, and how often. */
+export const SPOILS = { skitter: { item: 'silk', chance: 0.45 }, ember: { item: 'cinder', chance: 0.45 }, clod: { item: 'cinder', chance: 0.6 } } as const;
+
 /** Hold the button to wind up, then let go. */
 export const SPIN = { charge: 36, frames: 20, sweep: 7.4, power: 2, pace: 0.75, moveFactor: 0.3 } as const;
 
@@ -453,7 +477,7 @@ export const BOOMERANG = {
 } as const;
 
 /** How long each of these holds an enemy still. */
-export const STUN = { boomerang: 150, hook: 75 } as const;
+export const STUN = { boomerang: 150, hook: 75, frost: 110 } as const;
 
 export const GRAPPLE = { speed: 6, returnSpeed: 8, pullSpeed: 4, range: 104 } as const;
 

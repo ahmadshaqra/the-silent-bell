@@ -6,8 +6,7 @@ import { font } from '../assets';
 import { drawHud } from '../hud';
 import { piecesHeld } from '../items';
 import { findRoom, START_ROOM } from '../maps';
-import { updateMenu, type Menu } from '../menu';
-import { createPauseMenu, drawPause } from '../pause';
+import { createPause, type Pause } from '../pause';
 import { RESTORED, writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
@@ -17,7 +16,6 @@ import { createWorld, drawWorld, updateWorld } from '../world';
 import { createEnding } from './ending';
 import { createGameOver } from './gameOver';
 import { createHomecoming } from './homecoming';
-import { createJournal } from './journal';
 import { createSettings } from './settings';
 import { createTitle } from './title';
 
@@ -25,24 +23,24 @@ import { createTitle } from './title';
 export function createPlay(game: Game, progress: Progress): Scene & { world: World } {
   const world = createWorld(findRoom(progress.checkpoint), progress, game);
   let transition: Transition | null = irisIn(world);
-  let pauseMenu: Menu | null = null;
-  let saved = { room: '', flags: -1 };
+  let pause: Pause | null = null;
+  let saved = '';
   let banner = { title: '', time: 0 };
 
-  /** Saves on entering a room and whenever something permanent happens. */
+  /** Saves on entering a room, on a change of armour, and whenever something permanent happens. */
   function autosave(): void {
     const { id, spawn } = world.room.def;
-    if (saved.room === id && saved.flags === progress.flags.size) return;
+    const now = [id, progress.flags.size, progress.worn].join();
+    if (saved === now) return;
     if (spawn) progress.checkpoint = id;
-    saved = { room: id, flags: progress.flags.size };
+    saved = now;
     writeSave(progress);
   }
 
   function openPause(): void {
     game.sfx('select');
-    pauseMenu = createPauseMenu(world, {
-      resume: () => (pauseMenu = null),
-      journal: () => game.go(createJournal(game, progress, scene)),
+    pause = createPause(world, {
+      resume: () => (pause = null),
       settings: () => game.go(createSettings(game, scene)),
       quit: () => {
         writeSave(progress);
@@ -88,9 +86,9 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
       game.music(fighting ? 'boss' : world.room.theme.music);
       if (transition) {
         if (transition.update()) transition = null;
-      } else if (pauseMenu) {
-        if (game.input.consume('pause')) pauseMenu = null;
-        else updateMenu(pauseMenu, game);
+      } else if (pause) {
+        if (game.input.consume('pause')) pause = null;
+        else pause.update();
       } else if (game.input.consume('pause')) openPause();
       else run();
     },
@@ -104,7 +102,7 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
         font.drawOutlined(ctx, banner.title, 128, HUD_H + ROOM_H - 22, P[5], P[0]);
       }
       drawHud(ctx, world);
-      if (pauseMenu) drawPause(ctx, world, pauseMenu);
+      pause?.draw(ctx);
     },
   };
   return scene;

@@ -6,12 +6,12 @@ import { PALETTE as P } from '../../data/palette';
 import { ENEMY_STATS, FEEL, GULP as T } from '../../data/tuning';
 import { sprite } from '../assets';
 import { burst } from '../particles';
-import { hurtPlayer } from '../player';
+import { hurtPlayer } from '../harm';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
 import { ROOM_H, ROOM_W } from '../types';
 import { die, hurtBoss, playerInside, wake } from './boss';
-import { blockBlow, dirOf, setState, toPlayer, type EnemyType, type Hit } from './common';
+import { blockBlow, dirOf, setState, stuns, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
  * The Gulp leaps after the player, sending out a wave each time it lands, or opens its mouth and
@@ -140,7 +140,7 @@ function swallow(w: World, e: Enemy, cap: World['caps'][number]): void {
 function react(w: World, e: Enemy, { weapon, damage }: Hit): boolean {
   if (e.state === 'dying') return true;
   if (e.z > 8) return false; // passes underneath
-  if (weapon === 'boomerang' || weapon === 'hook') {
+  if (stuns(weapon)) {
     if (e.state === 'gaze') {
       setState(e, 'dazed', T.stuffed);
       w.sfx('stun');

@@ -18,6 +18,7 @@ export const BLADES: readonly Blade[] = ['edge', 'temper', 'song', 'dawn'];
 const METAL = [[P[4], P[5], P.e], [P.d, P.e, P.e], [P.m, P.o, P.m], [P.r, P[5], P.r], [P.n, P[5], P.o]] as const;
 
 export const swordLevel = (p: Progress): number => BLADES.filter((blade) => p.owned.has(blade)).length;
+export const swordDamage = (p: Progress): number => T.damage[swordLevel(p)];
 
 function bladeAngle(p: Player, frame = p.timer): number {
   const base = BASE_ANGLE[p.facing];
@@ -43,7 +44,7 @@ function bladeBoxes(p: Player): Rect[] {
 }
 
 function strength(p: Player, progress: Progress): number {
-  const base = T.damage[swordLevel(progress)];
+  const base = swordDamage(progress);
   return p.state === 'spin' ? base * SPIN.power : p.state === 'lunge' ? base + LUNGE.bonus : base;
 }
 
@@ -81,7 +82,7 @@ function throwRing(w: World): void {
   const sings = progress.owned.has('dawn') || (progress.owned.has('song') && p.hp === p.maxHp);
   if (!sings || w.shots.some((s) => s.art === 'beam')) return;
   const { x, y } = DIRS[p.facing];
-  const damage = Math.ceil(T.damage[swordLevel(progress)] * BEAM.share);
+  const damage = Math.ceil(swordDamage(progress) * BEAM.share);
   fireShot(w, centerX(p) + x * 12, centerY(p) - 2 + y * 12, { x, y }, { speed: BEAM.speed, damage, art: 'beam', life: BEAM.life, friendly: true });
   w.sfx('beam');
 }

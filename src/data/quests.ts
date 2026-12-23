@@ -54,6 +54,12 @@ export const QUESTS: readonly Quest[] = [
     hint: (p) => (p.owned.has('iron') ? 'Take the star iron to Hilde.' : 'Something fell on the ridge north of Goldenbough Orchard. Hilde would like a piece of it.'),
   },
   {
+    title: 'Plate from the Fire',
+    started: (p) => p.flags.has('found:cinder'),
+    done: (p) => p.owned.has('clinker'),
+    hint: (p) => `Hilde can cast armour out of live cinders. Clods and cindlings leave them behind, out past Deepwood. You have ${p.cinder}.`,
+  },
+  {
     title: 'A Flower for Linn',
     started: (p) => met('linn')(p) || p.owned.has('snowbell'),
     done: (p) => p.flags.has(PLANTED),

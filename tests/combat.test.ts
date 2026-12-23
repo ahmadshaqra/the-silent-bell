@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heal, knockback, takeHit, tickInvuln, type Vitals } from '../src/game/combat';
+import { heal, knockback, soak, takeHit, tickInvuln, type Vitals } from '../src/game/combat';
 
 const vitals = (hp = 6): Vitals => ({ hp, maxHp: 6, invuln: 0 });
 
@@ -25,6 +25,34 @@ describe('takeHit', () => {
     expect(v.hp).toBe(0);
     expect(takeHit(v, 5, 0)).toBe('ignored');
   });
+});
+
+describe('soak', () => {
+  /** What a run of equal blows adds up to. */
+  const total = (damage: number, guard: number, blows: number) => {
+    let [soaked, taken] = [0, 0];
+    for (let i = 0; i < blows; i++) {
+      const blow = soak(damage, guard, soaked);
+      soaked = blow.soaked;
+      taken += blow.damage;
+    }
+    return taken;
+  };
+
+  it('turns aside a tenth of the harm for each point of guard', () => {
+    expect(total(1, 0, 20)).toBe(20);
+    expect(total(1, 1, 20)).toBe(18);
+    expect(total(1, 3, 20)).toBe(14);
+    expect(total(2, 5, 20)).toBe(20);
+  });
+
+  it('saves up until there is a whole half-heart to stop', () => {
+    expect(soak(1, 5, 0)).toEqual({ damage: 1, soaked: 5 });
+    expect(soak(1, 5, 5)).toEqual({ damage: 0, soaked: 0 });
+    expect(soak(2, 3, 8)).toEqual({ damage: 1, soaked: 4 });
+  });
+
+  it('never gives health back', () => expect(soak(0, 5, 20)).toEqual({ damage: 0, soaked: 20 }));
 });
 
 describe('heal', () => {

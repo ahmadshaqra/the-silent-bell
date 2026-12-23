@@ -103,5 +103,3 @@ export function heroFrames(name: string, { front, back, side, tint = {} }: Outfi
   };
   return Object.fromEntries(Object.entries(poses).map(([pose, px]) => [name + pose, px]));
 }
-
-export const HERO_ART = heroFrames('hero', TUNIC);

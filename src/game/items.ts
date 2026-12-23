@@ -36,7 +36,7 @@ export function cycleItem(p: Progress, step = 1): void {
 
 export function gainLoot(w: World, { item, amount }: Loot): void {
   const p = w.progress;
-  if (item === 'coins') p.coins += amount;
+  if (item === 'coins' || item === 'silk' || item === 'cinder') p[item] += amount;
   else if (item === 'key') p.keys[w.room.def.area] = (p.keys[w.room.def.area] ?? 0) + amount;
   else if (item === 'vessel') {
     p.maxHp = Math.min(PLAYER.maxHealth, p.maxHp + 2);

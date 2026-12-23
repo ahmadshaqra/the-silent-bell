@@ -2,7 +2,8 @@ import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
 import { NOTE_LINES } from '../data/script';
-import { DROPS, LODESTONE, PICKUP as T } from '../data/tuning';
+import { ARMOUR, DROPS, LODESTONE, PICKUP as T, SPOILS } from '../data/tuning';
+import { wears } from './armour';
 import { sprite } from './assets';
 import { heal } from './combat';
 import { say } from './dialogue';
@@ -12,7 +13,7 @@ import { gainLoot, PIECES } from './items';
 import { burst } from './particles';
 import { beatenFlag, noteFlag } from './save';
 import type { Pickup, World } from './state';
-import { isBoss, type BossKind, type RoomDef } from './types';
+import { isBoss, type BossKind, type EnemyKind, type Material, type RoomDef } from './types';
 
 /** Rolls a drop table and pops the result out at a point. */
 export function dropLoot(w: World, table: keyof typeof DROPS, x: number, y: number): void {
@@ -22,6 +23,14 @@ export function dropLoot(w: World, table: keyof typeof DROPS, x: number, y: numb
   // A heart is wasted on a healthy player, so give a coin instead.
   const wantsHeart = roll < heart && w.player.hp < w.player.maxHp;
   spawnPickup(w, wantsHeart ? 'heart' : roll >= heart + coin ? 'silver' : 'coin', x, y);
+}
+
+/** Some enemies leave something behind that somebody could use. Returns false if this one didn't. */
+export function dropSpoils(w: World, kind: EnemyKind, x: number, y: number): boolean {
+  const spoils = (SPOILS as Partial<Record<EnemyKind, { item: Material; chance: number }>>)[kind];
+  if (!spoils || Math.random() >= spoils.chance) return false;
+  spawnPickup(w, spoils.item, x, y);
+  return true;
 }
 
 function spawnPickup(w: World, kind: Pickup['kind'], x: number, y: number): void {
@@ -78,9 +87,21 @@ function collect(w: World, p: Pickup): void {
   if (p.kind === 'note') return takeNote(w);
   if (p.kind === 'echo') return catchEcho(w);
   if (p.kind === 'key') return giveLoot(w, { item: 'key', amount: 1 });
+  if (p.kind === 'silk' || p.kind === 'cinder') return gather(w, p.kind);
   if (p.kind === 'heart') heal(w.player, T.heartHeals);
-  else w.progress.coins += p.kind === 'silver' ? T.silverValue : T.coinValue;
+  else w.progress.coins += (p.kind === 'silver' ? T.silverValue : T.coinValue) * (wears(w.progress, 'magpie') ? ARMOUR.magpie : 1);
   w.sfx(p.kind === 'heart' ? 'heart' : 'coin');
+}
+
+/** The first of each kind gets an introduction. After that they just add up. */
+function gather(w: World, item: Material): void {
+  const flag = `found:${item}`;
+  if (!w.progress.flags.has(flag)) {
+    w.progress.flags.add(flag);
+    return giveLoot(w, { item, amount: 1 });
+  }
+  gainLoot(w, { item, amount: 1 });
+  w.sfx('echo');
 }
 
 function catchEcho(w: World): void {
