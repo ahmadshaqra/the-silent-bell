@@ -56,10 +56,14 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       : "Welcome, welcome! Blastcaps, tonics, and one very fine vessel.|Cracked walls hide things. That's all I'm saying, and the rest is in the price.",
   }),
   hilde: (p) => {
+    if (p.owned.has('sunsteel')) return { text: "I ordered that bar twenty years ago, and I never once had the nerve to go and fetch it.|Give me the blade. And don't look straight at it while I'm working.", errand: true };
     if (p.owned.has('moonsilver')) return { text: "Is that moonsilver? Breathe on it. Hear that?|I could draw that along the edge and your sword would sing. It's fiddly work, so it's not free, but I'd half do it just to listen.", errand: true };
     if (p.owned.has('iron')) return { text: 'Star iron! I watched that come down. Put it on the bench, quick, before I start crying.|Say the word and I will fold it into your blade.', errand: true };
     if (!p.owned.has('edge')) return { text: "I cast the clapper for that bell. Best thing I ever made, and I haven't heard it in weeks.|Your sword's as dull as a spoon, by the way. I can fix that." };
     if (p.cinder > 0 && !p.owned.has('clinker')) return { text: "Is that a cinder, still going? The ones out east never cool. I've always wanted to cast a suit from them.|Bring me ten, and it's yours for the cost of my time. My time isn't cheap.", errand: true };
+    if (p.flags.has(WHOLE) && p.owned.has('temper') && !p.owned.has('noon')) {
+      return { text: "There's one thing better than star iron, and that's sunsteel. The potters in the Scald fired me a bar of it once. Then something went wrong with their last batch, and they rolled a rock across the door.|If you're ever down that way, with a maul and a warm lantern...", errand: true };
+    }
     if (p.owned.has('temper')) return { text: "Looks right in your hand. Go for the back, if they're armoured in front." };
     return { text: "Looks right in your hand. I could do better, mind, if I had star iron.|A lump of it came down on the ridge past the orchard, the night of the big storm. Big rocks all round it, they say." };
   },

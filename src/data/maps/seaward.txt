@@ -6,7 +6,7 @@
 ;                                                              gorse  6 5    kittiwake 7 5    seacave       8 5
 ;
 ; A boat runs between Cocklehythe and the jetty once the bell is whole. Everything west of the coast has to be swum to.
-rank 2
+rank 1
 
 room saltroad
   area overworld 1 4
@@ -73,6 +73,8 @@ T..2......~~~~~^
 ~~~~.......~~~~^
 ~~~~~~~~~~~~~~~^
 ~~~~~~~~~~~~~~~^
+
+rank 2
 
 room jetty
   area overworld 6 4
@@ -181,12 +183,13 @@ room seacave
   area overworld 8 5
   theme isle
   title The Weeping Rocks
+  1 portal cavemouth
   2 sign Something in there has been snapping at the boats.|Leave it be.
 map
 ^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^~~~~~
-^^^.^^^^^^^~~~~~
+^^1.^^^^^^^~~~~~
 ^^..^^^^^^^~~~~~
 ,,,...~~~....~~~
 ,,,,.~~~~~...~~~

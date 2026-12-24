@@ -10,15 +10,18 @@ import emberfell from '../data/maps/emberfell.txt?raw';
 import extremes from '../data/maps/extremes.txt?raw';
 import farlands from '../data/maps/farlands.txt?raw';
 import interiors from '../data/maps/interiors.txt?raw';
+import kiln from '../data/maps/kiln.txt?raw';
 import lodgings from '../data/maps/lodgings.txt?raw';
+import longbarrow from '../data/maps/longbarrow.txt?raw';
 import merrow from '../data/maps/merrow.txt?raw';
 import oak from '../data/maps/oak.txt?raw';
 import overworld from '../data/maps/overworld.txt?raw';
 import rimehold from '../data/maps/rimehold.txt?raw';
 import seaward from '../data/maps/seaward.txt?raw';
+import snapping from '../data/maps/snapping.txt?raw';
 import southlands from '../data/maps/southlands.txt?raw';
-import star from '../data/maps/star.txt?raw';
 import stair from '../data/maps/stair.txt?raw';
+import star from '../data/maps/star.txt?raw';
 import steeple from '../data/maps/steeple.txt?raw';
 import threadhouse from '../data/maps/threadhouse.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
@@ -123,7 +126,7 @@ function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
 export const ROOMS: readonly RoomDef[] = [
   overworld, southlands, farlands, eastlands, seaward, extremes, interiors, lodgings,
   undercroft, cistern, rimehold, cinderworks, threadhouse,
-  drownedlight, duskholm, emberfell, dawnwatch, winterdeep, steeple, stair,
+  snapping, longbarrow, kiln, drownedlight, duskholm, emberfell, dawnwatch, winterdeep, steeple, stair,
   oak, star, merrow,
 ].flatMap(parseMaps);
 

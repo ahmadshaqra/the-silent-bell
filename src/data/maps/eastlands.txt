@@ -4,19 +4,20 @@
 ;   eastroad  5 1    larkrise  6 1    cliffpath  7 1
 ;
 ; Dawnwatch can only be reached over three paces of nothing, which takes the windcloak.
-rank 2
+rank 1
 
 room eastmoor
   area overworld 5 0
   theme moor
   title Heatherback
-  2 sign East: the Stargazer's Rise.|South: the long road to Larkrise. Mind the lights. They aren't anybody's.
+  1 portal kingdoor
+  2 sign East: the Stargazer's Rise.|South: the long road to Larkrise. Mind the lights. They aren't anybody's.|Under the hill: the long barrow. Walled up, and rocks behind the wall. He doesn't sleep.
 map
 ^^^^^^^^^^^^^^^^
 ^^^^^^^^^^^^^^^^
 T.^^^^^...""...T
-T.^^^^^..:.....T
-T..^^^..,,..""&T
+T.^^1^^..:.....T
+T..^X^..,,..""&T
 ,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,
 T...2..,,.....:T
@@ -91,6 +92,8 @@ TFFF..,,.HHH.:.T
 T"":..,,.H3H..:T
 T.":..,,,,,...TT
 TTTTTTTTTTTTTTTT
+
+rank 2
 
 room cliffpath
   area overworld 7 1

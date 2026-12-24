@@ -20,6 +20,7 @@ import { HOARD_ART } from '../data/sprites/hoard';
 import { HUSH_ART } from '../data/sprites/hush';
 import { ITEM_ART } from '../data/sprites/items';
 import { KEEPSAKE_ART } from '../data/sprites/keepsakes';
+import { KEEPER_ART } from '../data/sprites/keepers';
 import { LANDMARK_ART } from '../data/sprites/landmarks';
 import { MARO_ART } from '../data/sprites/maro';
 import { MECHANISM_ART } from '../data/sprites/mechanisms';
@@ -55,6 +56,7 @@ const ALL_ART: Record<string, Pixels> = {
   ...BRIAR_ART,
   ...GLIMMER_ART,
   ...HOARD_ART,
+  ...KEEPER_ART,
   ...CALLER_ART,
   ...FAR_ART,
   ...FAR_FOLK_ART,

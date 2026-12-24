@@ -13,6 +13,7 @@ import type { Enemy, World } from '../state';
 import { isBoss, type EnemyKind } from '../types';
 import { briar } from './briar';
 import { charger } from './charger';
+import { clay } from './clay';
 import { clod } from './clod';
 import { setState, stuns, type EnemyType, type Hit } from './common';
 import { digger } from './digger';
@@ -28,9 +29,11 @@ import { gulp } from './gulp';
 import { hoard } from './hoard';
 import { hush } from './hush';
 import { husk } from './husk';
+import { king } from './king';
 import { lurker } from './lurker';
 import { maro } from './maro';
 import { nipper } from './nipper';
+import { pincer } from './pincer';
 import { revenant } from './revenant';
 import { rime } from './rime';
 import { scorcher } from './scorcher';
@@ -49,7 +52,7 @@ import { wisp } from './wisp';
 const TYPES: Record<EnemyKind, EnemyType> = {
   wanderer, charger, shooter, lurker, flitter, husk, ember, clod, digger, skitter, fist, snapper, geode, filcher, image,
   nipper, wisp, scorcher, gazer, revenant, frostling,
-  hush, gulp, rime, slag, skein, squall, snuffer, glare, vane, still, maro, briar, glimmer, hoard,
+  hush, gulp, rime, slag, skein, squall, snuffer, glare, vane, still, maro, briar, glimmer, hoard, pincer, king, clay,
 };
 
 export function updateEnemies(w: World): void {

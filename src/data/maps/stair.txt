@@ -1,5 +1,5 @@
-; The Echoing Stair, open once the bell has been rung. One old enemy after another, then the best
-; sword there is: stairfoot > five echoes, with a rest halfway > summit.
+; The Echoing Stair, open once the bell has been rung. Everything that ever held a piece of it, one after another, and
+; then the best sword there is: stairfoot > three echoes > landing > two echoes > stairrest > five echoes > summit.
 
 rank 3
 
@@ -144,8 +144,128 @@ map
 #p............p#
 #######SS#######
 
-room summit
+room stairrest
   area stair 3 0
+  theme stair
+  title The Echoing Stair
+  1 sign Those were the parts of a bell. From here on up is what it had to say.
+map
+################
+#pp..........pp#
+#p....1.......p#
+#..............#
+#..~~~....~~~..#
+#..~~~....~~~..#
+...............#
+.......@.......#
+#..~~~....~~~..#
+#..~~~....~~~..#
+#p............p#
+#pp..........pp#
+#######..#######
+
+room stairsquall
+  area stair 3 1
+  theme stair
+  title Echo of the Storm
+  rules clear echo
+map
+#######SS#######
+#p............p#
+#..............#
+#...o......o...#
+#..............#
+#..............#
+#......(.......#
+#..............#
+#..............#
+#...o......o...#
+#..............#
+#p............p#
+#######GG#######
+
+room stairsnuffer
+  area stair 3 2
+  theme stair
+  title Echo of the Dusk
+  rules clear echo dark
+map
+#######SS#######
+#p............p#
+#..t........t..#
+#..............#
+#..............#
+#..............#
+#......).......G
+#..............G
+#..............#
+#..............#
+#..t........t..#
+#p............p#
+################
+
+room stairglare
+  area stair 4 2
+  theme stair
+  title Echo of the Noon
+  rules clear echo
+map
+#######GG#######
+#p............p#
+#..............#
+#...o......o...#
+#..............#
+#..............#
+S......[.......#
+S..............#
+#..............#
+#...o......o...#
+#..............#
+#p............p#
+################
+
+room stairvane
+  area stair 4 1
+  theme stair
+  title Echo of the Dawn
+  rules clear echo
+map
+#######GG#######
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#..............#
+#......].......#
+#..............#
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######SS#######
+
+room stairstill
+  area stair 4 0
+  theme stair
+  title Echo of the Farewell
+  rules clear echo
+map
+################
+#p............p#
+#..............#
+#..............#
+#...iiiiiiii...#
+#...iiiiiiii...#
+#...iii'iiii...G
+#...iiiiiiii...G
+#...iiiiiiii...#
+#..............#
+#..............#
+#p............p#
+#######SS#######
+
+room summit
+  area stair 5 0
   theme stair
   title The Last Echo
   1 chest dawn

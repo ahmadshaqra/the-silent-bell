@@ -1,0 +1,128 @@
+; The Slumbering Kiln, behind a boulder in the Scald, for anyone with the maul. Order of play: kilndoor > kilnfloor >
+; kilnpegs (key, by pegs, west) and kilnpans (key, over glass, east) > kilnfloor (two locks) > kilnheart > kilnstore.
+
+rank 2
+
+room kilndoor
+  area kiln 0 2
+  theme kiln
+  title The Slumbering Kiln
+  1 portal glasspans
+  2 sign Rules of the house.|Clay is no good to anybody until it has been fired. Once it has, for pity's sake don't drop it.
+map
+#######..#######
+#p............p#
+#..oo......oo..#
+#..oo......oo..#
+#..............#
+#~~~~..C...~~~~#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..............#
+#..oo......oo..#
+#..oo.2@...oo..#
+#p............p#
+#######1########
+
+room kilnfloor
+  area kiln 0 1
+  theme kiln
+  title The Slumbering Kiln
+map
+#######D########
+#######.########
+#######D########
+#..>>>>>>>>>}..#
+#..{~~~~~~~~}..#
+#..{~~~~~~~~}..#
+...{~~~~~~~~}...
+...{~~~~~~~~}...
+#..{~~~~~~~~}..#
+#..{<<<<<<<<<..#
+#...!......!...#
+#p............p#
+#######..#######
+
+room kilnpegs
+  area kiln -1 1
+  theme kiln
+  title The Slumbering Kiln
+  1 chest key
+map
+################
+#V..v......v..V#
+#....######....#
+#~~~~#.1..#~~~~#
+#~~~~##GG##~~~~#
+#..............#
+#..>>>>>>>>>>...
+#..<<<<<<<<<<...
+#...C......C...#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#V....v..v....V#
+################
+
+room kilnpans
+  area kiln 1 1
+  theme kiln
+  title The Slumbering Kiln
+  1 chest key
+  2 chest coins 100
+map
+################
+#~~~~~~~~~~~...#
+#~~ggggggg~~.1.#
+#~~g~~~~~g~~...#
+#~~g~~~~~gggg..#
+#..g~~~~~~~~...#
+...g~~~~~~~~~~~#
+...~~~~~~~~~~~~#
+#..~~~~~~~~~~~~#
+#..ggg..gggg...#
+#..~~~~~~~~~...#
+#p.~~~~~~~~~.2.#
+################
+
+room kilnheart
+  area kiln 0 0
+  theme kiln
+  title The Slumbering Kiln
+  rules clear
+map
+################
+#p............p#
+#..............#
+#..............#
+#..............#
+#..............#
+#......`.......G
+#..............G
+#..............#
+#..............#
+#..............#
+#p............p#
+#######S########
+
+room kilnstore
+  area kiln 1 0
+  theme kiln
+  title The Last Shelf
+  1 chest sunsteel
+  2 chest vessel
+  3 chest coins 150
+  4 sign The last thing we fired was a bar of noon, for the smith at Bellwick. She never came for it.|The last thing we didn't fire is out there. We shouldn't have left him damp.
+map
+################
+################
+###WW4WWWWWWW###
+###..........###
+###..1..2..3.###
+###..........###
+.............###
+.............###
+###..........###
+###...%%%%...###
+###p..%%%%..p###
+################
+################

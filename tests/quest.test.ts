@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ROOMS } from '../src/game/maps';
 import { RINGSTONES } from '../src/game/ringstones';
 import { BOSSES } from '../src/game/types';
-import { Solver, spotKey, type State } from './support/solver';
+import { Solver } from './support/solver';
+import { spotKey, type State } from './support/walk';
 
 describe('the quest', () => {
   const solver = new Solver(ROOMS);

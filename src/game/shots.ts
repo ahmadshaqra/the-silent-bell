@@ -11,7 +11,7 @@ import { hurtPlayer } from './harm';
 import type { Shot, ShotArt, World } from './state';
 import { DIRS, type Weapon } from './types';
 
-const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10, splash: 6, shard: 5, toll: 6, dart: 6, beam: 12, fire: 9, web: 7, wave: 9, ball: 9, petal: 6, gold: 7 };
+const SIZE: Record<ShotArt, number> = { shot: 6, wail: 6, flame: 10, splash: 6, shard: 5, toll: 6, dart: 6, beam: 12, fire: 9, web: 7, wave: 9, ball: 9, petal: 6, gold: 7, candle: 6, mud: 7 };
 /** What the player's own shots count as when they hit something. */
 const WEAPONS: Partial<Record<ShotArt, Weapon>> = { flame: 'flame', dart: 'dart', beam: 'sword', wave: 'sword' };
 /** Drawn pointing the way they fly. */

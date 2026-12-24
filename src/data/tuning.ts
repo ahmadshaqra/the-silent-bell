@@ -94,7 +94,6 @@ export const ARMOUR = {
 /** What some enemies leave behind instead of the usual, and how often. */
 export const SPOILS = { skitter: { item: 'silk', chance: 0.45 }, ember: { item: 'cinder', chance: 0.45 }, clod: { item: 'cinder', chance: 0.6 } } as const;
 
-/** Hold the button to wind up, then let go. */
 /** In the water. How much of full speed is left, and how often there is a stroke to be heard. */
 export const SWIM = { pace: 0.62, stroke: 34 } as const;
 
@@ -108,11 +107,12 @@ export const MEALS = { broth: { heals: 4, lasts: 4500 }, sherbet: { heals: 4, la
  * What changes as the story goes on, for rooms of rank 0 to 3: how much more health everything has, how much
  * harder it hits, and how many frames pass before it gets an extra one to act in.
  */
-export const RANK = { health: [1, 1.5, 3, 4.5], harm: [0, 0, 1, 2], haste: [Infinity, Infinity, 3, 2] } as const;
+export const RANK = { health: [1, 1.5, 3, 4.5], harm: [0, 0, 2, 3], haste: [Infinity, Infinity, 3, 2] } as const;
 
 /** However little a boss had the first time, its echo has all of this. */
-export const ECHO_HEALTH = 90;
+export const ECHO_HEALTH = 200;
 
+/** Hold the button to wind up, then let go. */
 export const SPIN = { charge: 36, frames: 20, sweep: 7.4, power: 2, pace: 0.75, moveFactor: 0.3 } as const;
 
 /** A thrust out of a dash. */
@@ -199,15 +199,18 @@ export const ENEMY_STATS = {
   rime: { w: 26, h: 22, hp: 24, touch: 1 },
   slag: { w: 38, h: 24, hp: 30, touch: 1 },
   skein: { w: 26, h: 20, hp: 32, touch: 1 },
-  squall: { w: 30, h: 16, hp: 84, touch: 0 },
-  snuffer: { w: 18, h: 18, hp: 72, touch: 1 },
-  glare: { w: 24, h: 18, hp: 80, touch: 1 },
-  vane: { w: 20, h: 18, hp: 88, touch: 1 },
-  still: { w: 12, h: 13, hp: 100, touch: 1 },
-  maro: { w: 14, h: 16, hp: 120, touch: 1 },
+  squall: { w: 30, h: 16, hp: 100, touch: 0 },
+  snuffer: { w: 18, h: 18, hp: 104, touch: 1 },
+  glare: { w: 24, h: 18, hp: 124, touch: 1 },
+  vane: { w: 20, h: 18, hp: 136, touch: 1 },
+  still: { w: 12, h: 13, hp: 176, touch: 1 },
+  maro: { w: 14, h: 16, hp: 240, touch: 1 },
   briar: { w: 32, h: 26, hp: 30, touch: 1 },
   glimmer: { w: 18, h: 22, hp: 46, touch: 1 },
   hoard: { w: 34, h: 22, hp: 48, touch: 1 },
+  pincer: { w: 28, h: 18, hp: 130, touch: 1 },
+  king: { w: 18, h: 20, hp: 124, touch: 1 },
+  clay: { w: 26, h: 20, hp: 120, touch: 1 },
 } as const;
 
 /** Pause after being hit or stunned before an enemy acts again. */
@@ -576,7 +579,7 @@ export const SKEIN = {
 } as const;
 
 export const SQUALL = {
-  phases: [46],
+  phases: [55],
   /** How high it hangs, and how fast it gets up there and comes down again. */
   height: 44,
   rise: 1.2,
@@ -604,7 +607,7 @@ export const SQUALL = {
 
 /** Values in threes are for each phase. */
 export const SNUFFER = {
-  phases: [48, 24],
+  phases: [69, 35],
   /** How near a lit torch it has to be before there is anything of it to hit. */
   light: 40,
   prowl: [85, 65, 50],
@@ -630,7 +633,7 @@ export const SNUFFER = {
 } as const;
 
 export const GLARE = {
-  phases: [54, 27],
+  phases: [84, 42],
   height: 16,
   fall: 3,
   /** The figure of eight it drifts in. */
@@ -661,7 +664,7 @@ export const GLARE = {
 } as const;
 
 export const VANE = {
-  phases: [60, 30],
+  phases: [93, 46],
   /** How fast it comes round, in radians a frame, and how far round counts as behind it. */
   turn: [0.026, 0.031, 0.036],
   guard: 1.75,
@@ -694,7 +697,7 @@ export const VANE = {
 } as const;
 
 export const STILL = {
-  phases: [66, 33],
+  phases: [116, 58],
   speed: 2.2,
   copy: [170, 140, 120],
   /** What it throws back when somebody swings at it. */
@@ -715,7 +718,7 @@ export const STILL = {
 } as const;
 
 export const MARO = {
-  phases: [80, 40],
+  phases: [160, 80],
   /** Chimes it takes to break the silence. */
   chimes: [1, 2, 3],
   /** Phase in which the light goes out. */
@@ -814,6 +817,76 @@ export const HOARD = {
   tired: 60,
   /** Thieves called in as the second phase starts. */
   thieves: 2,
+} as const;
+
+export const PINCER = {
+  phases: [75],
+  /** Sideways and head-on. It gets impatient, and comes straight over, once it has waited `patience`. */
+  sidle: [1.1, 1.5],
+  close: 0.35,
+  hurry: 1,
+  wait: [70, 46],
+  patience: 90,
+  /** Near enough to be worth rearing up at, how long it hangs there with nothing over its belly, and how far the claws come down. */
+  reach: 44,
+  rear: [46, 36],
+  slamPad: 13,
+  slamDamage: 2,
+  slam: 16,
+  /** Slams in a row, with this long to rear up again. */
+  slams: [1, 2],
+  again: 28,
+  spray: [10, 14],
+  sprayLife: 46,
+  bubbleEvery: [84, 58],
+  bubbleGap: 0.4,
+  bubbleSpeed: 1.25,
+  bubbleDamage: 1,
+  toppled: [115, 95],
+} as const;
+
+export const KING = {
+  phases: [70],
+  pace: [0.4, 0.55],
+  /** The candles that go round him: how many, how fast in radians a frame, and how far in and out they breathe. */
+  candles: [4, 6],
+  spin: [0.022, 0.028],
+  near: 22,
+  far: 46,
+  breath: 150,
+  candleDamage: 1,
+  /** How often he throws one, and how long he lifts a hand first. */
+  throwEvery: [120, 80],
+  lift: 26,
+  throwSpeed: 1.9,
+  /** Out of candles, he has to sit down. */
+  weary: [150, 125],
+  gone: 46,
+  /** The most of his household on its feet at once, in the second phase. */
+  household: 2,
+} as const;
+
+export const CLAY = {
+  phases: [66],
+  pace: [0.42, 0.55],
+  wait: [80, 54],
+  windup: 34,
+  /** Lumps thrown up when both fists come down. */
+  mud: [10, 14],
+  mudSpeed: 1.5,
+  mudDamage: 1,
+  /** Rolled up, it follows the player but can't turn sharply, in radians a frame. */
+  roll: [120, 150],
+  rollSpeed: [1.9, 2.3],
+  rollTurn: 0.026,
+  rollDamage: 2,
+  /** Breaths of flame that it takes to fire it, and how long it stays hard and brittle. */
+  bake: [2, 3],
+  fired: [170, 140],
+  /** What a maul does to it then, over a sword. */
+  mauled: 2,
+  shards: 14,
+  shardSpeed: 1.9,
 } as const;
 
 export const ENDING = { firstLine: 60, lineEvery: 75, tollEvery: 170, skipAfter: 120 } as const;

@@ -106,6 +106,9 @@ export const ENEMIES: Readonly<Record<string, EnemyKind>> = {
   y: 'briar',
   z: 'glimmer',
   m: 'hoard',
+  '?': 'pincer',
+  '|': 'king',
+  '`': 'clay',
 };
 
 /** Marks where the player appears when starting from this room. */

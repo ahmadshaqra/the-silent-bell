@@ -1,0 +1,128 @@
+; The Snapping Dark, under the Weeping Rocks, for anyone with the fins. Order of play: cavemouth > cavepools >
+; caverock (key, west) and cavetide (key, by chimes, east) > cavepools (two locks) > cavenest > cavehoard.
+
+rank 2
+
+room cavemouth
+  area tides 0 2
+  theme tidal
+  title The Snapping Dark
+  1 portal seacave
+  2 sign Cut into the rock with a good knife, by somebody who left it here.|It is all shell, except when it stands up to snap.
+map
+#######..#######
+#~~p........p~~#
+#~~..........~~#
+#~~..$....$..~~#
+#~~~........~~~#
+#~~~~......~~~~#
+#~~~~~....~~~~~#
+#~~l~~....~~l~~#
+#~~~~......~~~~#
+#~~..........~~#
+#~..2..@......~#
+#p............p#
+#######1########
+
+room cavepools
+  area tides 0 1
+  theme tidal
+  title The Snapping Dark
+map
+#######D########
+#######.########
+#######D########
+#p............p#
+#..$........$..#
+#~~~~~~..~~~~~~#
+.~~~~~~~~~~~~~..
+.~~~~~~~~~~~~~..
+#~~~~~~~~~~~~~~#
+#~~l~~~..~~~~~~#
+#......$.......#
+#p............p#
+#######..#######
+
+room caverock
+  area tides -1 1
+  theme tidal
+  title The Snapping Dark
+  rules clear
+  1 chest key
+map
+################
+######....######
+######.1..######
+#######GG#######
+#p............p#
+#..$........$..#
+#~~~~~....~~~~..
+#~~~~~....~~~~..
+#~~~~~....~~~~~#
+#..............#
+#..$........$..#
+#p............p#
+################
+
+room cavetide
+  area tides 1 1
+  theme tidal
+  title The Snapping Dark
+  1 chest key
+map
+################
+#*....~~~~....*#
+#.....~~~~.....#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#...~~~oo~~~...#
+....~~~oo~~~.f.#
+....~~~oo~~~...#
+#~~~~~~~~~~~~~~#
+#~l~~~#GG#~~~l~#
+#~~~~~#..#~~~~~#
+#*....#1.#....*#
+################
+
+room cavenest
+  area tides 0 0
+  theme tidal
+  title The Snapping Dark
+  rules clear
+map
+################
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#......?.......#
+#..............G
+#..............G
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######S########
+
+room cavehoard
+  area tides 1 0
+  theme tidal
+  title Where the Lightning Goes
+  1 chest stormglass
+  2 chest vessel
+  3 chest coins 150
+  4 sign Glass, all through the sand, in the shape of branches.|Every storm since the bell stopped has come down through the roof of this cave.
+map
+################
+################
+####~~~~~~~~####
+###~~......~~###
+###~..1..2..~###
+###~........~###
+............~###
+............~###
+###~..3..4..~###
+###~~......~~###
+####~~~~~~~~####
+################
+################

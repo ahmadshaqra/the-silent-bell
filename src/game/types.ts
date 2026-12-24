@@ -22,7 +22,7 @@ export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'
   | 'orchard' | 'ash' | 'dunes'
   | 'moor' | 'cliffs' | 'shore' | 'isle' | 'sunset' | 'scald' | 'waste'
-  | 'oak' | 'star' | 'wreck'
+  | 'oak' | 'star' | 'wreck' | 'tidal' | 'barrow' | 'kiln'
   | 'lamp' | 'dusk' | 'ember' | 'dawn' | 'winter'
   | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'foundry' | 'loom' | 'steeple' | 'stair' | 'house';
 
@@ -33,7 +33,7 @@ export type ThemeName =
 export const BOSSES = ['hush', 'gulp', 'rime', 'slag', 'skein', 'squall', 'snuffer', 'glare', 'vane', 'still', 'maro'] as const;
 export type BossKind = (typeof BOSSES)[number];
 /** What waits at the end of the dungeons that nobody has to visit. */
-export const GUARDIANS = ['briar', 'glimmer', 'hoard'] as const;
+export const GUARDIANS = ['briar', 'glimmer', 'hoard', 'pincer', 'king', 'clay'] as const;
 export type GuardianKind = (typeof GUARDIANS)[number];
 export type EnemyKind =
   | 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk'

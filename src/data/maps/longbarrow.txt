@@ -1,0 +1,130 @@
+; The Long Barrow, under Heatherback, for anyone with the maul. Order of play: kingdoor > kinghall >
+; kinglamps (key, by torchlight, west) and kinggraves (key, east) > kinghall (two locks) > kingseat > kingstore.
+
+rank 2
+
+room kingdoor
+  area longbarrow 0 2
+  theme barrow
+  title The Long Barrow
+  1 portal eastmoor
+  2 sign Here lies the king under the heather.|Candles we gave him, to see by. He has not had a wink of sleep since. Put them out, whoever you are, and let him sit down.
+map
+#######..#######
+#######..#######
+#######QQ#######
+#p.....%%.....p#
+#..t...%%...t..#
+#......%%......#
+#......%%......#
+#......%%......#
+#..t...%%...t..#
+#......%%......#
+#..o.2.@....o..#
+#p............p#
+#######1########
+
+room kinghall
+  area longbarrow 0 1
+  theme barrow
+  title The Long Barrow
+  rules dark
+map
+#######D########
+#######.########
+#######D########
+#..o..&%%...o..#
+#......%%......#
+#.o....%%....o.#
+.......%%.......
+.......%%.......
+#.o....%%....o.#
+#...t..%%..t...#
+#..o.../%...o..#
+#p............p#
+#######..#######
+
+room kinglamps
+  area longbarrow -1 1
+  theme barrow
+  title The Long Barrow
+  rules dark
+  1 chest key
+map
+################
+#t...#....#...t#
+#....#.1..#....#
+#~~~~##GG##~~~~#
+#~~~~......~~~~#
+#..............#
+#......&........
+#...............
+#.../......./..#
+#aa..........aa#
+#.a..........a.#
+#ta..........at#
+################
+
+room kinggraves
+  area longbarrow 1 1
+  theme barrow
+  title The Long Barrow
+  rules clear
+  1 chest key
+map
+################
+######....######
+######.1..######
+#######GG#######
+#p............p#
+#..o..o..o..o..#
+....../.../....#
+...............#
+#..o..o..o..o..#
+#...u......u...#
+#..............#
+#p............p#
+################
+
+room kingseat
+  area longbarrow 0 0
+  theme barrow
+  title The King Under the Heather
+  rules clear
+map
+################
+#p............p#
+#..o........o..#
+#..............#
+#......%%......#
+#......%%......#
+#......%|......G
+#......%%......G
+#......%%......#
+#......%%......#
+#..o...%%...o..#
+#p.....%%.....p#
+#######S########
+
+room kingstore
+  area longbarrow 1 0
+  theme barrow
+  title What He Took With Him
+  1 chest phial
+  2 chest coins 200
+  3 chest pie 2
+  4 sign He was a good king, and he was afraid of the dark. We meant it kindly.
+map
+################
+################
+####~~~~~~~~####
+###..........###
+###..1.2..3..###
+###..........###
+.....%%%%%%..###
+.....%%%%%%..###
+###..%%%%%%..###
+###......4...###
+###p........p###
+################
+################

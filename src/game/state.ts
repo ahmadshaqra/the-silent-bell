@@ -97,7 +97,7 @@ export interface Shot extends Rect {
   struck?: Set<object>;
 }
 
-export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave' | 'ball' | 'petal' | 'gold';
+export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave' | 'ball' | 'petal' | 'gold' | 'candle' | 'mud';
 
 /** Something about to land on a spot, marked by a growing shadow. */
 export interface Hazard {

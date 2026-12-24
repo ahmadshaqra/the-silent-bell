@@ -1,5 +1,5 @@
 import { ECHOES, echoesFound } from '../game/echoes';
-import { RESTORED } from '../game/save';
+import { RESTORED, WHOLE } from '../game/save';
 import type { Progress } from '../game/state';
 import { CRESTS, RELISHES, type Keepsake } from '../game/types';
 
@@ -107,7 +107,13 @@ export const QUESTS: readonly Quest[] = [
     title: 'Glass from the Storm',
     started: (p) => met('corliss')(p) || p.owned.has('stormglass'),
     done: (p) => p.owned.has('gale'),
-    hint: (p) => (p.owned.has('stormglass') ? 'Take the stormglass to Corliss, in Larkrise.' : 'Corliss, in Larkrise, could put a storm in your sword. It takes stormglass, from somewhere that lightning keeps coming back to.'),
+    hint: (p) => (p.owned.has('stormglass') ? 'Take the stormglass to Corliss, in Larkrise.' : 'Corliss, in Larkrise, could put a storm in your sword. It takes stormglass, from somewhere that lightning keeps coming back to. There are caves on Lantern Isle.'),
+  },
+  {
+    title: 'Steel from the Sun',
+    started: (p) => p.owned.has('sunsteel') || (met('hilde')(p) && p.owned.has('temper') && p.flags.has(WHOLE)),
+    done: (p) => p.owned.has('noon'),
+    hint: (p) => (p.owned.has('sunsteel') ? 'Take the sunsteel to Hilde, in Bellwick.' : 'There is a bar of sunsteel in an old kiln at the Glass Pans, in the Scald. A rock was rolled across the door, and not without reason.'),
   },
   {
     title: 'The Echoing Stair',

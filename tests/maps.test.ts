@@ -107,7 +107,7 @@ describe('parseMaps', () => {
 
   it('explains mistakes', () => {
     expect(() => parseMaps(room(blank.slice(1)))).toThrow('must be 16x13');
-    expect(() => parseMaps(room(['?...............', ...blank.slice(1)]))).toThrow('unknown map character "?"');
+    expect(() => parseMaps(room(['\\...............', ...blank.slice(1)]))).toThrow('unknown map character "\\"');
     expect(() => parseMaps(room(['3...............', ...blank.slice(1)]))).toThrow('missing "3"');
   });
 });

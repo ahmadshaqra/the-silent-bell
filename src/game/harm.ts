@@ -34,6 +34,9 @@ export function hurtPlayer(w: World, damage: number, source: Rect, fire = false)
   w.sfx(result === 'killed' ? 'die' : blow.damage > 0 ? 'hurt' : 'clink');
   // Clinker plate is too heavy to be knocked about in, or to be put off by anything.
   if (result === 'hurt' && wears(progress, 'clinker')) return true;
+  // Knocked out of a leap, the player is back where it began, never on the far side.
+  if (p.aloft > 0) Object.assign(p, p.footing);
+  p.aloft = 0;
   p.knock = knockback(source, p, T.knockSpeed);
   p.vel = { x: 0, y: 0 };
   p.charge = 0;
