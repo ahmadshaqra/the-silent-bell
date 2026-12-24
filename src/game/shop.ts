@@ -1,10 +1,11 @@
 import { ITEMS } from '../data/items';
+import { KEEPSAKES } from '../data/keepsakes';
 import { ask, say } from './dialogue';
 import { giveLoot } from './interact';
 import { capacity, isSupply } from './items';
 import type { World } from './state';
 import type { Thing } from './things';
-import type { Belonging } from './types';
+import type { Keepsake } from './types';
 
 /** Offers something for sale. Supplies can be bought again and again; anything else sells once. */
 export function offerWare(w: World, t: Thing): void {
@@ -27,7 +28,7 @@ export function offerWare(w: World, t: Thing): void {
       p.flags.add(t.id);
     }
     // Something made to order uses up what it was made from.
-    if (t.def.when) p.owned.delete(t.def.when as Belonging);
+    if (t.def.when && t.def.when in KEEPSAKES) p.owned.delete(t.def.when as Keepsake);
     giveLoot(w, loot);
   });
 }

@@ -65,6 +65,15 @@ describe('saving', () => {
     expect(load(['hush-note'])).toMatchObject({ checkpoint: 'islet', flags: new Set(['hush-note']) });
   });
 
+  it('puts new boots on the counter where the lodestone was, and has Moth hand over the satchel for eight echoes', () => {
+    const old = JSON.parse(serialize({ ...newProgress(0, 'islet'), owned: new Set(['lodestone']) }));
+    const load = (owned: string[], flags: string[]) => deserialize(JSON.stringify({ ...old, version: 5, owned, flags }), 0, known)!;
+    const halfway = load(['lodestone'], ['moth-4', 'moth-8', 'glassworks:ware:9,4', 'glassworks:ware:5,4']);
+    expect(halfway).toMatchObject({ owned: new Set(['lodestone']), flags: new Set(['moth-4', 'glassworks:ware:5,4']) });
+    const done = ['moth-4', 'moth-8', 'moth-12'];
+    expect(load(['lodestone', 'satchel'], done).flags).toEqual(new Set(done));
+  });
+
   it('never puts on armour that has not been found', () => {
     const text = serialize({ ...newProgress(0, 'islet'), worn: 'warden' });
     expect(deserialize(text, 0, known)).toMatchObject({ worn: null });

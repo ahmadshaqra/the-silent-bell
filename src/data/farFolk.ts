@@ -51,7 +51,13 @@ export const FAR_FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       : "Welcome to the Wick and Kettle! Larkrise gets the first of the morning, or it used to. It's been five past dawn for a month now, and it won't get any lighter.|Sherbet's the thing, if you are off to the Scald. It's snow, mostly. Don't ask how I keep it.",
   }),
   corliss: (p) => {
-    if (p.owned.has('gale')) return { text: 'Listen to it! It has not stopped since I closed it up. Swing it at something for me, would you? I like to think of it getting out now and then.' };
+    const selling = p.owned.has('windboots') && !p.owned.has('glassboots');
+    const boots = selling
+      ? "|Are those windrunners? Lift your foot. ... Oh, that's clever. That's star glass, in the soles. And whoever it was stopped just as it was getting interesting.|I didn't stop. There's a pair on the counter. Do try to turn corners."
+      : '';
+    if (p.owned.has('gale')) {
+      return { text: `Listen to it! It has not stopped since I closed it up. Swing it at something for me, would you? I like to think of it getting out now and then.${boots}`, errand: selling };
+    }
     if (p.owned.has('stormglass')) {
       return {
         text: "Put it down. Slowly. Is that STORMGLASS? Lightning made that. It takes a storm that has stayed in one place for weeks, and who ever heard of that?|Give me your sword. I'm going to draw it down the blade, and then we are both going to stand behind the counter.",
@@ -61,7 +67,7 @@ export const FAR_FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       };
     }
     return {
-      text: "Mind the step, mind the shelf, and don't sneeze.|What I'd like is stormglass. It's made where lightning hits the same sand over and over. If a storm ever sat still on some island, there'd be lumps of it lying about in the caves.",
+      text: `Mind the step, mind the shelf, and don't sneeze.|What I'd like is stormglass. It's made where lightning hits the same sand over and over. If a storm ever sat still on some island, there'd be lumps of it lying about in the caves.${boots}`,
       errand: true,
     };
   },

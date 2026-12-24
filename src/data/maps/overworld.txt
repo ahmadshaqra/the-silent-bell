@@ -144,7 +144,7 @@ room cove
   theme field
   title Pedlar's Cove
   1 npc tansy
-  2 ware boots 1 for 50
+  2 ware boots 1 for 50 when !windboots
   3 ware caps 10 for 25
   4 ware tonic 1 for 12
   5 portal grotto

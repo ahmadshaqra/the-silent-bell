@@ -2,7 +2,7 @@ import { ECHOES, echoesFound } from '../game/echoes';
 import type { Progress } from '../game/state';
 import { CRESTS, type Belonging, type Crest, type Loot } from '../game/types';
 import { FAR_FOLK_LINES, FAR_FOLK_THANKS } from './farFolk';
-import { PLANTED } from './quests';
+import { mothFlag, PLANTED } from './quests';
 
 /** What an NPC says. "|" starts a new page. */
 export interface Talk {
@@ -21,10 +21,12 @@ export const swap = (take: Belonging, give: Belonging, text: string): Talk => ({
 
 /** What Moth gives for echoes, and how many each one takes. */
 const REWARDS: readonly { at: number; give: Loot; text: string }[] = [
-  { at: 4, give: { item: 'lodestone', amount: 1 }, text: 'Four of them! Hold still. There. Now I have noon again, and most of a Tuesday.|Take this. Things come to those who listen.' },
-  { at: 8, give: { item: 'coins', amount: 80 }, text: 'Eight! I can hear the wedding at the mill, and somebody crying, and somebody being told it would be all right.|I never spend these. You should.' },
-  { at: ECHOES, give: { item: 'satchel', amount: 1 }, text: 'That is all of them. Every one. Shh.|...|There. That was the day the bell was hung. I was four.|I carried my jars in this for thirty years. I shan\'t need it now.' },
+  { at: 4, give: { item: 'coins', amount: 40 }, text: 'Four of them! Hold still. There. Now I have noon again, and most of a Tuesday.|These were in the bottom of a jar. I never spend them. You should.' },
+  { at: 8, give: { item: 'satchel', amount: 1 }, text: 'Eight! I can hear the wedding at the mill, and somebody crying, and somebody being told it would be all right.|I carried my jars in this for thirty years. The shelf is nearly full, so I shan\'t need it now.' },
+  { at: ECHOES, give: { item: 'lodestone', amount: 1 }, text: 'That is all of them. Every one. Shh.|...|There. That was the day the bell was hung. I was four.|Take this. Things come to those who listen.' },
 ];
+
+const REWARD_AGAIN: Loot = { item: 'coins', amount: 80 };
 
 const CREST_PLACES: Readonly<Record<Crest, string>> = {
   oakcrest: 'There is a tree with a hollow in it, east of the orchard.',
@@ -55,9 +57,13 @@ export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
     if (p.owned.has('honey')) {
       return swap('honey', 'moonsilver', "(It is hardly a whisper.) Is that... honey?|Oh, that's better. I've been humming the noon bell to myself for a month, so as not to forget it.|Have this. It rings when you breathe on it, and I can't sleep for the noise.");
     }
-    const reward = REWARDS.find(({ at }) => echoesFound(p) >= at && !p.flags.has(`moth-${at}`));
-    if (reward) return { text: reward.text, give: reward.give, flag: `moth-${reward.at}`, errand: true };
-    if (p.owned.has('satchel')) return { text: 'Listen. No, really listen. ... There. You brought that home.' };
+    const reward = REWARDS.find(({ at }) => echoesFound(p) >= at && !p.flags.has(mothFlag(at)));
+    if (reward) {
+      // There was a time when a lodestone could be had sooner, and nobody needs two.
+      const give = p.owned.has(reward.give.item as Belonging) ? REWARD_AGAIN : reward.give;
+      return { text: reward.text, give, flag: mothFlag(reward.at), errand: true };
+    }
+    if (p.flags.has(mothFlag(ECHOES))) return { text: 'Listen. No, really listen. ... There. You brought that home.' };
     return {
       text: `When a bell stops, the sound has to go somewhere. It hides in corners. I keep a few in jars.|If you see one glimmering, catch it for me. There are ${ECHOES} out there. You have ${echoesFound(p)}.`,
       errand: true,

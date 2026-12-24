@@ -12,6 +12,8 @@ export const PLAYER = {
   bootSpeed: 1.7,
   /** With the windrunners on instead. */
   windSpeed: 1.95,
+  /** And with the quickglass boots, which nothing is quicker than. */
+  glassSpeed: 2.2,
   /** How quickly you can change course on ice. */
   iceGrip: 0.05,
   /** How far off a gap you can be and still slide into it. */

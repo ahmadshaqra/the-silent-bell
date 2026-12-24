@@ -15,6 +15,8 @@ export const scroll = (mark: string): Pixels => [
   '.0000000000.',
 ];
 
+const WINDBOOTS = ['..00..........', '.0550.........', '055500000.....', '0e555ddd0.....', '.0e550dd0.....', '.00e55dd0000..', '..000cdddee00.', '..050cddddddd0', '..55500cccccc0', '...0500bbbbbb0', '....0.0000000.'];
+
 /** Things that make the player stronger, and what they look like in use. */
 export const GEAR_ART: Record<string, Pixels> = {
   dartUp,
@@ -28,7 +30,8 @@ export const GEAR_ART: Record<string, Pixels> = {
   wave1: mirrored(['.....', '..000', '.0ee5', '0de55', '0cdd0', '.00d0', '...0.']),
   shield: ['.0000.', '0hiih0', '0inni0', '0inoi0', '0hiih0', '.0gg0.', '..00..'],
   buckler: mirrored(['...000', '.00hhi', '0hhiii', '0hiigg', '0hiigo', '0hiign', '0ghiig', '0ghhii', '.0gghh', '..00gg', '....00']),
-  windboots: ['..00..........', '.0550.........', '055500000.....', '0e555ddd0.....', '.0e550dd0.....', '.00e55dd0000..', '..000cdddee00.', '..050cddddddd0', '..55500cccccc0', '...0500bbbbbb0', '....0.0000000.'],
+  windboots: WINDBOOTS,
+  glassboots: recoloured(WINDBOOTS, { d: 'o', c: 'n', b: 'h', e: 'j' }),
   mirror: ['.0000000000.', '0nnnonnnnnn0', '0n5o55eeedn0', '0n555eeed5n0', '0n55eeed5dn0', '0n5eeed5ddn0', '0neeed5ddcn0', '0need5ddccn0', '0nnd5ddccnn0', '.0n5ddcccn0.', '.0nndcccnn0.', '..00nnnn00..', '....0000....'],
   shieldMirror: ['.0000.', '0nnnn0', '0n5en0', '0neen0', '0nedn0', '.0nn0.', '..00..'],
   maul: ['....00000...', '...0433330..', '..04333330..', '..033332220.', '..03332220..', '...022200...', '...0gh00....', '..0gh0......', '.0gh0.......', '0gh0........', '0g0.........', '.0..........'],

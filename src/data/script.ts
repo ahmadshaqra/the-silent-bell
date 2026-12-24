@@ -69,7 +69,7 @@ export const NPC_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
   },
   ringer: () => ({ text: '...' }),
   tansy: (p) => ({
-    text: p.owned.has('boots')
+    text: p.owned.has('boots') || p.owned.has('windboots')
       ? "Look at you go! Caps by the ten, cheaper than Pim's. Don't tell Pim."
       : "Off the boat and onto your feet! Swift boots, barely worn.|And caps by the ten, cheaper than Pim's. Don't tell Pim.",
   }),

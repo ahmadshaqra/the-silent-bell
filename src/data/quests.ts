@@ -16,6 +16,8 @@ export interface Quest {
 export const THANKED = 'nettie-thanked';
 export const SWAPPING = 'nettie-feather';
 export const PLANTED = 'linn-flower';
+/** Set once Moth has given what this many echoes are worth. */
+export const mothFlag = (echoes: number) => `moth-${echoes}`;
 
 const met = (name: string) => (p: Progress) => p.flags.has(`met:${name}`);
 
@@ -86,7 +88,7 @@ export const QUESTS: readonly Quest[] = [
   {
     title: 'Echoes of the Bell',
     started: (p) => met('moth')(p) || echoesFound(p) > 0,
-    done: (p) => p.owned.has('satchel'),
+    done: (p) => p.flags.has(mothFlag(ECHOES)),
     hint: (p) =>
       echoesFound(p) === ECHOES
         ? 'You have caught every one. Moth will want to hear them, in the house in Mothwood.'

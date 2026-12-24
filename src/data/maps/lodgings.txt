@@ -124,7 +124,7 @@ room glassworks
   1 portal larkrise
   2 npc corliss
   3 ware vessel 1 for 180
-  4 ware lodestone 1 for 120 when !lodestone
+  4 ware glassboots 1 for 200 when windboots
   5 sign A window, not finished. It shows a bell, and somebody very small underneath it, waving.
 map
 ################

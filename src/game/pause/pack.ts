@@ -12,12 +12,12 @@ import { ARMOURS, CRESTS, RELISHES, type Armour, type Belonging } from '../types
 import type { Page, Turn } from './index';
 
 const KEPT: readonly Belonging[] = [
-  'handbell', 'boots', 'windboots', 'fins', 'cape', 'windcloak', 'quake', 'lens', 'buckler', 'mirror', 'lodestone',
+  'handbell', 'boots', 'windboots', 'glassboots', 'fins', 'cape', 'windcloak', 'quake', 'lens', 'buckler', 'mirror', 'lodestone',
   'satchel', 'hamper', 'phial', 'spin', 'lunge', 'twinstep',
   'whistle', 'feather', 'herring', 'coal', 'honey', 'moonsilver', 'iron', 'snowbell', 'stormglass', 'sunsteel', ...RELISHES, ...CRESTS,
 ];
 /** Not worth showing beside something that does the same job better. */
-const BETTERED: Partial<Record<Belonging, Belonging>> = { boots: 'windboots', buckler: 'mirror', cape: 'windcloak' };
+const BETTERED: Partial<Record<Belonging, Belonging>> = { boots: 'windboots', windboots: 'glassboots', buckler: 'mirror', cape: 'windcloak' };
 const LEFT = 86;
 const PER_ROW = 11;
 const MOST_GUARD = 5;

@@ -16,7 +16,7 @@ const slotKey = (slot: number) => `the-silent-bell-${slot + 1}`;
 /** Where the only save lived before there were three. */
 const SINGLE_KEY = 'the-silent-bell';
 /** Raise this when old saves would no longer make sense, for example after moving a chest. */
-const VERSION = 5;
+const VERSION = 6;
 
 export function newProgress(slot: number, checkpoint: string): Progress {
   return {
@@ -110,8 +110,10 @@ function upgrade(save: Record<string, unknown>): Record<string, unknown> {
       return upgrade({ ...save, version: 4, silk: 0, cinder: 0, worn: 'coat' });
     case 4: {
       const meals = { broth: 0, sherbet: 0, pie: 0 };
-      return { ...save, version: 5, ...meals, ...(isTextList(save.flags) && reopenStory(save.flags, save.checkpoint)) };
+      return upgrade({ ...save, version: 5, ...meals, ...(isTextList(save.flags) && reopenStory(save.flags, save.checkpoint)) });
     }
+    case 5:
+      return { ...save, version: 6, ...(isTextList(save.flags) && isTextList(save.owned) && { flags: restock(save.flags, save.owned) }) };
     default:
       return save;
   }
@@ -126,6 +128,13 @@ function reopenStory(old: string[], checkpoint: unknown): { flags: string[]; che
   const whole = (['hush', 'gulp', 'rime', 'slag', 'skein'] as const).every((boss) => old.includes(noteFlag(boss)));
   return { flags: [...old.filter((flag) => !undone(flag)), ...(whole ? [WHOLE] : [])], checkpoint: whole ? 'meadow' : checkpoint };
 }
+
+/**
+ * Corliss has boots on the counter where there used to be a lodestone, so having bought that says nothing about them.
+ * Moth gives the satchel for eight echoes, which used to be worth something else, so anyone still without it is owed it.
+ */
+const restock = (old: string[], owned: string[]): string[] =>
+  old.filter((flag) => flag !== 'glassworks:ware:9,4' && (flag !== 'moth-8' || owned.includes('satchel')));
 
 /** Storage can be missing or blocked, in private windows for example. The game still plays without it. */
 export function attempt<T>(use: () => T): T | null {

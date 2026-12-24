@@ -61,7 +61,7 @@ export type UsableItem = Tool | Supply;
 /** Each one makes the sword stronger. */
 export type Blade = 'edge' | 'temper' | 'song' | 'gale' | 'noon' | 'winter' | 'dawn';
 /** Things that always work once you have them. */
-export type Perk = 'handbell' | 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge'
+export type Perk = 'handbell' | 'boots' | 'windboots' | 'glassboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge'
   | 'fins' | 'windcloak' | 'quake' | 'lens' | 'twinstep' | 'hamper' | 'phial';
 /** Each suit covers Fenn from head to foot, and only one can be worn at a time. From lightest to heaviest. */
 export const ARMOURS = ['coat', 'magpie', 'thorns', 'nightsilk', 'clinker', 'rimeguard', 'tide', 'warden'] as const;

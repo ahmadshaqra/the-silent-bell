@@ -117,6 +117,11 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     found: () => 'The windrunners! Your feet are hardly touching the ground. Nobody in the vale can keep up with you now.',
     about: 'Quicker than swift boots. Quicker than most things.',
   },
+  glassboots: {
+    name: 'Quickglass boots',
+    found: () => 'The quickglass boots! They were poured, and they have never quite set. Nothing on two feet will ever catch you now.',
+    about: 'Quicker than the windrunners. Quicker than anything.',
+  },
   cape: {
     name: 'Skimmer cape',
     found: () => 'You found the skimmer cape! Dash with Space, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',

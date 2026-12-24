@@ -94,7 +94,7 @@ TTTTTTTTTTTTTTTT
   | `boat <room>`, one at each end, at the edge of the water | `boat jetty when whole` |
   | `ringstone <boss>`, where the handbell can take the player once that boss's piece is home | `ringstone hush` |
 
-  Add `when <name>` to any of them to have it appear only once the player owns something or a save flag is set, as in `portal stairfoot when restored`. `when !<name>` is the opposite. A ware with a `when` uses up the item it names.
+  Add `when <name>` to any of them to have it appear only once the player owns something or a save flag is set, as in `portal stairfoot when restored`. `when !<name>` is the opposite. If a ware names a keepsake, buying it uses that up. A ware that `when !<name>` takes off the counter for good still counts towards finishing the game, so nobody can miss it.
 
 - `src/data/legend.ts` lists every other character, for scenery, objects and enemies.
 - `@` marks a spawn point and makes the room a checkpoint.

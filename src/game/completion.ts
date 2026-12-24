@@ -3,13 +3,17 @@ import { isSupply } from './items';
 import { ROOMS } from './maps';
 import { beatenFlag, noteFlag, RESTORED } from './save';
 import type { Progress } from './state';
+import { isPresent } from './things';
 import { BOSSES, GUARDIANS, type ThingDef } from './types';
 
 /** Things that can be taken or bought once, and so count towards finishing the game completely. */
 const counts = (t: ThingDef) => t.kind === 'chest' || t.kind === 'echo' || (t.kind === 'ware' && !!t.loot && !isSupply(t.loot.item));
 
+/** Some things stop being sold to anyone who has something better. Nobody should have to have bought them in time. */
+const isWithdrawn = (t: ThingDef, p: Progress) => !!t.when?.startsWith('!') && !isPresent(t, p);
+
 const GOALS: readonly ((p: Progress) => boolean)[] = [
-  ...ROOMS.flatMap((r) => r.things.filter(counts).map((t) => (p: Progress) => p.flags.has(`${r.id}:${t.kind}:${t.tx},${t.ty}`))),
+  ...ROOMS.flatMap((r) => r.things.filter(counts).map((t) => (p: Progress) => p.flags.has(`${r.id}:${t.kind}:${t.tx},${t.ty}`) || isWithdrawn(t, p))),
   ...BOSSES.map((boss) => (p: Progress) => p.flags.has(noteFlag(boss))),
   ...GUARDIANS.map((kind) => (p: Progress) => p.flags.has(beatenFlag(kind))),
   ...QUESTS.map(({ done }) => done),

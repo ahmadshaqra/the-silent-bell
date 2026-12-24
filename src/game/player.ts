@@ -135,7 +135,8 @@ function startSwing(w: World, p: Player): void {
   w.sfx('swing');
 }
 
-const paceOf = ({ owned }: Progress) => (owned.has('windboots') ? T.windSpeed : owned.has('boots') ? T.bootSpeed : T.speed);
+const paceOf = ({ owned }: Progress) =>
+  owned.has('glassboots') ? T.glassSpeed : owned.has('windboots') ? T.windSpeed : owned.has('boots') ? T.bootSpeed : T.speed;
 
 /** Walks under player control. `pace` is a share of full speed. */
 function walk(w: World, p: Player, pace: number, turn: boolean): void {
