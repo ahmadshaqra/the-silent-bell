@@ -16,7 +16,7 @@ export const FIXED_KEYS: Readonly<Record<string, Action>> = {
   Space: 'dash',
   Enter: 'interact',
   Escape: 'pause',
-  ...Object.fromEntries(SLOT_KEYS.map((slot, i) => [`Digit${i + 1}`, slot])),
+  ...Object.fromEntries(SLOT_KEYS.map((slot, i) => [`Digit${(i + 1) % 10}`, slot])),
 };
 
 export interface Settings {

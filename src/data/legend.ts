@@ -3,7 +3,7 @@ import type { Dir, EnemyKind, ThingKind } from '../game/types';
 export interface Terrain {
   art:
     | 'ground' | 'path' | 'flags' | 'ice' | 'water' | 'bridge' | 'flowers' | 'rug' | 'belt'
-    | 'glass' | 'cloth' | 'hollowOak' | 'hull'
+    | 'glass' | 'lightway' | 'cloth' | 'hollowOak' | 'hull'
     | 'tree' | 'wall' | 'cliff' | 'pillar' | 'belfry' | 'house' | 'fence' | 'counter' | 'shelf';
   /** Can be walked on. */
   walk: boolean;
@@ -30,7 +30,8 @@ export const TERRAIN: Readonly<Record<string, Terrain>> = {
   '>': { art: 'belt', walk: true, fly: true, push: 'right' },
   '{': { art: 'belt', walk: true, fly: true, push: 'up' },
   '}': { art: 'belt', walk: true, fly: true, push: 'down' },
-  '~': { art: 'water', walk: false, fly: true }, // drawn as a chasm in some themes
+  '~': { art: 'water', walk: false, fly: true }, // a chasm or lava in some themes, and something to swim in the others
+  J: { art: 'lightway', walk: false, fly: true }, // a path over nothing, for anyone with the lens
   g: { art: 'glass', walk: true, fly: true, brittle: true },
   T: { art: 'tree', walk: false, fly: false }, // 2x2 groups become one large tree
   '#': { art: 'wall', walk: false, fly: false },
@@ -85,11 +86,22 @@ export const ENEMIES: Readonly<Record<string, EnemyKind>> = {
   n: 'snapper',
   j: 'geode',
   q: 'filcher',
+  $: 'nipper',
+  '&': 'wisp',
+  '!': 'scorcher',
+  '+': 'gazer',
+  '/': 'revenant',
+  ';': 'frostling',
   Z: 'hush',
   U: 'gulp',
   R: 'rime',
   K: 'slag',
   L: 'skein',
+  '(': 'squall',
+  ')': 'snuffer',
+  '[': 'glare',
+  ']': 'vane',
+  "'": 'still',
   M: 'maro',
   y: 'briar',
   z: 'glimmer',

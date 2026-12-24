@@ -1,5 +1,5 @@
 import { centerX, centerY } from '../engine/collision';
-import { PLAYER, SUPPLIES } from '../data/tuning';
+import { MEALS, PLAYER, SUPPLIES } from '../data/tuning';
 import { throwBoomerang } from './boomerang';
 import { plantCap } from './caps';
 import { heal } from './combat';
@@ -9,23 +9,28 @@ import { burst } from './particles';
 import { noteFlag } from './save';
 import type { PlayerState, Progress, World } from './state';
 import { throwDart } from './shots';
-import { BOSSES, type BossKind, type Loot, type LootKind, type Supply, type Tool, type UsableItem } from './types';
+import { BOSSES, type BossKind, type Food, type Loot, type LootKind, type Supply, type Tool, type UsableItem } from './types';
 
-const ORDER: readonly UsableItem[] = ['boomerang', 'grapple', 'lantern', 'maul', 'caps', 'darts', 'tonic'];
+const ORDER: readonly UsableItem[] = ['boomerang', 'grapple', 'lantern', 'maul', 'caps', 'darts', 'tonic', 'broth', 'sherbet', 'pie'];
 
-const SUPPLY: readonly string[] = ['caps', 'darts', 'tonic'] satisfies Supply[];
-export const isSupply = (item: LootKind): item is Supply => SUPPLY.includes(item);
+export const isSupply = (item: LootKind): item is Supply => item in SUPPLIES;
 /** The most the player can carry. */
 export const capacity = (p: Progress, item: Supply): number => SUPPLIES[item] * (p.owned.has('satchel') ? 2 : 1);
 
 /** Everything that could go on the item button right now. */
 export const usableItems = (p: Progress): UsableItem[] => ORDER.filter((item) => (isSupply(item) ? p[item] > 0 : p.owned.has(item)));
 
-/** The piece of the bell each boss guards. The last has nothing but the quiet. */
-export const PIECES: Readonly<Record<BossKind, string>> = { hush: 'note', gulp: 'note', rime: 'note', slag: 'clapper', skein: 'rope', maro: 'note' };
-const PARTS = BOSSES.filter((boss) => boss !== 'maro');
+/** What each boss guards: first the bell itself, then its five callings. The last has nothing but the quiet. */
+export const PIECES: Readonly<Record<BossKind, string>> = {
+  hush: 'note', gulp: 'note', rime: 'note', slag: 'clapper', skein: 'rope',
+  squall: 'callStorm', snuffer: 'callDusk', glare: 'callNoon', vane: 'callDawn', still: 'callFarewell',
+  maro: 'note',
+};
+/** Everything the bell needs, and the ones among them that it is made of. */
+export const PARTS: readonly BossKind[] = BOSSES.filter((boss) => boss !== 'maro');
+export const BODY = PARTS.slice(0, 5);
 export const piecesHeld = (p: Progress): BossKind[] => PARTS.filter((boss) => p.flags.has(noteFlag(boss)));
-export const hasEveryPiece = (p: Progress): boolean => piecesHeld(p).length === PARTS.length;
+export const holds = (p: Progress, pieces: readonly BossKind[]): boolean => pieces.every((boss) => p.flags.has(noteFlag(boss)));
 
 /** Puts the next item in the player's hand. */
 export function cycleItem(p: Progress, step = 1): void {
@@ -61,6 +66,9 @@ const USES: Record<UsableItem, (w: World) => PlayerState | null> = {
   caps: (w) => (plantCap(w) ? 'throw' : null),
   darts: (w) => (throwDart(w) ? 'throw' : null),
   tonic: drinkTonic,
+  broth: (w) => eat(w, 'broth'),
+  sherbet: (w) => eat(w, 'sherbet'),
+  pie: (w) => eat(w, 'pie'),
 };
 
 export function useItem(w: World): PlayerState | null {
@@ -78,5 +86,15 @@ function drinkTonic(w: World): PlayerState | null {
   heal(p, p.maxHp);
   burst(w, 'spark', centerX(p), centerY(p) - 6);
   w.sfx('tonic');
+  return 'throw';
+}
+
+/** Food mends a little at once, and goes on helping for a while. */
+function eat(w: World, food: Food): PlayerState {
+  const { heals, lasts } = MEALS[food];
+  heal(w.player, heals);
+  w.player.meal = { food, left: lasts * (w.progress.owned.has('hamper') ? MEALS.hamper : 1) };
+  burst(w, 'steam', centerX(w.player), centerY(w.player) - 6);
+  w.sfx('eat');
   return 'throw';
 }

@@ -123,7 +123,7 @@ function spit(w: World, e: Enemy): void {
 function callBrood(w: World): void {
   const corners = [[2, 2], [13, 2], [2, 10], [13, 10]] as const;
   const room = T.brood - (w.enemies.length - 1);
-  for (const [tx, ty] of corners.slice(0, Math.max(0, room))) w.enemies.push(createEnemy('skitter', tx, ty));
+  for (const [tx, ty] of corners.slice(0, Math.max(0, room))) w.enemies.push(createEnemy('skitter', tx, ty, w.room.def));
 }
 
 function react(w: World, e: Enemy, { damage, weapon }: Hit): boolean {

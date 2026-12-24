@@ -1,6 +1,8 @@
 ; The Glass Hollow, for anyone with the maul and the cape. Order of play: fallgate > geodes (opens the
 ; north gate) > shardway (key) > geodes (lock) > prism (pegs) > glimmerden > stargift.
 
+rank 1
+
 room fallgate
   area star 0 1
   theme star

@@ -9,7 +9,8 @@ import type { Dialogue } from './dialogue';
 import type { Ringstone } from './ringstones';
 import type { Room } from './room';
 import type { Settings } from './settings';
-import type { Action, Armour, Belonging, BossKind, Dir, EnemyKind, Material, UsableItem } from './types';
+import type { Thing } from './things';
+import type { Action, Armour, Belonging, BossKind, Dir, EnemyKind, Food, Material, UsableItem } from './types';
 
 export type PlayerState = 'walk' | 'swing' | 'spin' | 'lunge' | 'dash' | 'pound' | 'throw' | 'hook' | 'hurt' | 'hold' | 'dead';
 
@@ -42,6 +43,12 @@ export interface Player extends Rect, Vitals {
   soaked: number;
   mending: number;
   spent: boolean;
+  /** Up to the neck in water. */
+  swimming: boolean;
+  /** Frames spent out in weather that does harm, since it last did any. */
+  exposed: number;
+  /** The last thing eaten, for as long as it goes on helping. */
+  meal: { food: Food; left: number } | null;
 }
 
 export type EnemyState = 'rest' | 'walk' | 'windup' | 'rush' | 'dazed' | BossOnlyState;
@@ -72,6 +79,10 @@ export interface Enemy extends Rect {
   shell: number;
   /** For the ones that turn: which way they are pointing, in radians. */
   angle: number;
+  /** How far into the story it belongs, which sets its strength and its colours. */
+  rank: number;
+  /** Bosses only: every blow counts for this much less. */
+  tough: number;
 }
 
 export interface Shot extends Rect {
@@ -82,13 +93,15 @@ export interface Shot extends Rect {
   /** The player's own shots hurt enemies and light things. */
   friendly: boolean;
   life: number;
+  /** Set on the ones that go on through whatever they hit, so that each thing is only hit once. */
+  struck?: Set<object>;
 }
 
 export type ShotArt = 'shot' | 'wail' | 'flame' | 'splash' | 'shard' | 'toll' | 'dart' | 'beam' | 'fire' | 'web' | 'wave' | 'ball' | 'petal' | 'gold';
 
 /** Something about to land on a spot, marked by a growing shadow. */
 export interface Hazard {
-  art: 'icicle' | 'stone';
+  art: 'icicle' | 'stone' | 'bolt';
   x: number;
   y: number;
   timer: number;
@@ -151,6 +164,9 @@ export interface Progress {
   caps: number;
   darts: number;
   tonic: number;
+  broth: number;
+  sherbet: number;
+  pie: number;
   silk: number;
   cinder: number;
   /** What the item button does. */
@@ -207,4 +223,6 @@ export interface World extends Pick<Game, 'input' | 'sfx' | 'settings'> {
   homeward: BossKind | null;
   /** Set when the player rings the handbell: the ringstone that answered. */
   calling: Ringstone | null;
+  /** Set when the player casts off: the boat they are in. */
+  sailing: Thing | null;
 }

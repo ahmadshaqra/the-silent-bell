@@ -1,7 +1,7 @@
 import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { drawSprite } from '../engine/sprites';
-import { NOTE_LINES } from '../data/script';
+import { STORY } from '../data/story';
 import { ARMOUR, DROPS, LODESTONE, PICKUP as T, SPOILS } from '../data/tuning';
 import { wears } from './armour';
 import { sprite } from './assets';
@@ -22,7 +22,9 @@ export function dropLoot(w: World, table: keyof typeof DROPS, x: number, y: numb
   if (roll >= heart + coin + silver) return;
   // A heart is wasted on a healthy player, so give a coin instead.
   const wantsHeart = roll < heart && w.player.hp < w.player.maxHp;
-  spawnPickup(w, wantsHeart ? 'heart' : roll >= heart + coin ? 'silver' : 'coin', x, y);
+  // Further from home, there is more to be had.
+  const rich = table === 'enemy' && w.room.def.rank > 1;
+  spawnPickup(w, wantsHeart ? 'heart' : rich || roll >= heart + coin ? 'silver' : 'coin', x, y);
 }
 
 /** Some enemies leave something behind that somebody could use. Returns false if this one didn't. */
@@ -117,7 +119,7 @@ function takeNote(w: World): void {
   const boss = bossOf(w.room.def);
   if (!boss) return;
   gainLoot(w, { item: 'vessel', amount: 1 });
-  showOff(w, PIECES[boss], NOTE_LINES[boss], () => (w.homeward = boss));
+  showOff(w, PIECES[boss], STORY[boss].note, () => (w.homeward = boss));
 }
 
 const SPIN = [0, 1, 2, 1];

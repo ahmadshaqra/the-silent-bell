@@ -80,7 +80,7 @@ function pour(w: World, e: Enemy): void {
 }
 
 function callThieves(w: World): void {
-  for (let i = 0; i < T.thieves; i++) w.enemies.push(createEnemy('filcher', i ? 13 : 2, 2));
+  for (let i = 0; i < T.thieves; i++) w.enemies.push(createEnemy('filcher', i ? 13 : 2, 2, w.room.def));
 }
 
 /** Something thrown under the lid keeps it from closing. Every blow that lands shakes a coin loose. */

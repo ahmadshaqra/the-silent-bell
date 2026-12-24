@@ -1,6 +1,8 @@
 ; The Cinderworks. Order of play: clinkergate > beltway > smelter (key) > beltway (west lock) > casting
 ; (maul) > pourhouse (key, by grapple) > beltway (pegs open the north gate) > crusher (lock) > slagpool > forge.
 
+rank 1
+
 room clinkergate
   area cinderworks 1 3
   theme foundry

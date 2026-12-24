@@ -1,6 +1,8 @@
 ; The Echoing Stair, open once the bell has been rung. One old enemy after another, then the best
 ; sword there is: stairfoot > five echoes, with a rest halfway > summit.
 
+rank 3
+
 room stairfoot
   area stair 0 2
   theme stair

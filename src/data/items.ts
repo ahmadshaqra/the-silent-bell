@@ -1,6 +1,7 @@
 import type { LootKind } from '../game/types';
+import { KEEPSAKES } from './keepsakes';
 
-interface ItemInfo {
+export interface ItemInfo {
   name: string;
   /** Said when it is found or bought. */
   found: (amount: number) => string;
@@ -52,6 +53,22 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   },
   tonic: { name: 'Tonic', found: () => 'A tonic! Drink it with X to heal completely.', about: 'One sip and you are good as new.' },
 
+  broth: {
+    name: 'Ember broth',
+    found: () => 'A flask of ember broth! Drink it with X, and you will feel no cold for a good while.',
+    about: 'It mends two hearts, and keeps out the cold for a while.',
+  },
+  sherbet: {
+    name: 'Snow sherbet',
+    found: () => 'A tub of snow sherbet! Eat it with X, and you will feel no heat for a good while.',
+    about: 'It mends two hearts, and keeps off the heat for a while.',
+  },
+  pie: {
+    name: 'Cockle pie',
+    found: () => 'A cockle pie, still warm! Eat it with X. Nothing hurts as much on a full stomach.',
+    about: 'It mends four hearts, and blows hurt less for a while.',
+  },
+
   edge: { name: 'Keen edge', found: () => 'Your sword has a keen edge now! It cuts twice as deep.', about: 'Your sword will cut twice as deep.' },
   temper: {
     name: 'Tempered blade',
@@ -62,6 +79,21 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     name: 'Singing blade',
     found: () => 'Your sword hums in your hand! At full health, every swing throws a ring of sound.',
     about: 'At full health, it will throw a ring of sound.',
+  },
+  gale: {
+    name: 'Gale blade',
+    found: () => 'The gale blade! The storm is still going round in there. The ring it throws goes straight through whatever it hits.',
+    about: 'Its ring goes through whatever it hits, and out of the other side.',
+  },
+  noon: {
+    name: 'Noon blade',
+    found: () => 'The noon blade! It throws no shadow. The ring it throws will light whatever it touches.',
+    about: 'Its ring burns, and lights whatever will take a flame.',
+  },
+  winter: {
+    name: 'Winter blade',
+    found: () => 'The winter blade! It makes no sound at all. A full spin will stop your enemies where they stand.',
+    about: 'A full spin stops enemies where they stand.',
   },
   dawn: {
     name: 'Dawn blade',
@@ -100,11 +132,42 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     found: () => 'The mirror shield! Face whatever is thrown at you, and it goes back twice as hard.',
     about: 'Face what is thrown at you and it goes back twice as hard.',
   },
+  windcloak: {
+    name: 'Windcloak',
+    found: () => 'You found the windcloak! A dash will carry you over three paces of empty air now.|Not four. It is a cloak, not a pair of wings.',
+    about: 'A dash will carry you over three paces of empty air.',
+  },
+  fins: {
+    name: "Keeper's fins",
+    found: () => "You found the keeper's fins! Walk into deep water, and you will swim.|You need both hands for it, so keep away from anything with teeth.",
+    about: 'Walk into deep water, and you will swim.',
+  },
+  quake: {
+    name: 'Quakestone',
+    found: () => 'You found the quakestone! Set in the head of your maul, it wakes the ground. Every blow runs outwards, and cracked walls will not stand it.',
+    about: 'Blows from your maul run outwards, and bring down cracked walls.',
+  },
+  lens: {
+    name: 'Dawn lens',
+    found: () => 'You found the dawn lens! Look through it, and there are paths of light where there was only air. They will hold you.',
+    about: 'It shows you paths of light, and they will hold you.',
+  },
+  twinstep: {
+    name: 'Twinstep',
+    found: () => 'You learned the twinstep! You can dash again the moment you land.',
+    about: 'Dash again the moment you land. And again.',
+  },
+  hamper: { name: 'Hamper', found: () => 'A good stout hamper! Whatever you eat will last you twice as long.', about: 'Whatever you eat lasts twice as long.' },
+  phial: {
+    name: "King's phial",
+    found: () => "The king's phial! Keep a tonic in it. If you are about to fall, it will see to it that you drink.",
+    about: 'If a blow would finish you, a tonic drinks itself.',
+  },
   lodestone: { name: 'Lodestone', found: () => 'A lodestone! Coins and hearts will come to you.', about: 'Coins and hearts will come to you.' },
   satchel: {
     name: 'Big satchel',
-    found: () => 'A big satchel! You can carry twice as many blastcaps, darts and tonics.',
-    about: 'It holds twice as many blastcaps, darts and tonics.',
+    found: () => 'A big satchel! You can carry twice as much of everything that gets used up.',
+    about: 'It holds twice as much of everything that gets used up.',
   },
 
   coat: {
@@ -130,12 +193,12 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   clinker: {
     name: 'Clinker plate',
     found: () => 'The clinker plate! Fire knows it, and leaves it alone. Nothing will knock you off your feet.',
-    about: "Fire can't hurt you, and nothing knocks you back.",
+    about: "Heat and fire can't hurt you, and nothing knocks you back.",
   },
   rimeguard: {
     name: 'Rimeguard',
     found: () => 'The rimeguard! Strike it, and the cold jumps out. You will never slip on ice again.',
-    about: 'A blow freezes everything near you. You never slip on ice.',
+    about: 'A blow freezes everything near you. The cold is no trouble, and ice holds still.',
   },
   tide: {
     name: 'Tidecaller',
@@ -159,27 +222,5 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
     about: 'Clods and cindlings leave them behind. Hilde would want them.',
   },
 
-  whistle: { name: 'Tin whistle', found: () => 'You found a tin whistle. Someone small must be missing it.', about: 'Somebody small is missing it.' },
-  feather: { name: 'Goose feather', found: () => 'A long white goose feather. It would tie a fine fishing fly.', about: 'It would tie a fine fishing fly.' },
-  herring: {
-    name: 'Smoked herring',
-    found: () => 'A smoked herring, wrapped in paper. Somebody working hard would be glad of it.',
-    about: 'Somebody working hard would be glad of it.',
-  },
-  coal: { name: 'Sack of coal', found: () => 'A small sack of coal. It gives a good thick smoke, says Juno.', about: 'It gives a good thick smoke.' },
-  honey: { name: 'Heather honey', found: () => 'A jar of heather honey. Just the thing for a sore throat.', about: 'Just the thing for a sore throat.' },
-  moonsilver: {
-    name: 'Moonsilver',
-    found: () => 'A bar of moonsilver! It rings when you breathe on it. A smith would know what to do.',
-    about: 'It rings when you breathe on it. A smith would want it.',
-  },
-  iron: {
-    name: 'Star iron',
-    found: () => 'A lump of star iron, still warm! A good smith could fold it into a blade.',
-    about: 'Still warm. A smith could fold it into a blade.',
-  },
-  oakcrest: { name: 'Oak crest', found: () => 'A badge with an oak leaf on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
-  starcrest: { name: 'Star crest', found: () => 'A badge with a star on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
-  tidecrest: { name: 'Tide crest', found: () => 'A badge with a wave on it, very old. A warden must have worn this once.', about: 'A warden wore it once. It belongs with two others.' },
-  snowbell: { name: 'Snowbell', found: () => 'A snowbell, growing where nothing should. Somebody used to love these.', about: 'Somebody used to love these.' },
+  ...KEEPSAKES,
 };

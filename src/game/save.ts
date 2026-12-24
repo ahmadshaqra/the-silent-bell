@@ -6,6 +6,8 @@ import type { Armour, Belonging, BossKind, GuardianKind, UsableItem } from './ty
 export const beatenFlag = (boss: BossKind | GuardianKind) => `${boss}-beaten`;
 export const noteFlag = (boss: BossKind) => `${boss}-note`;
 
+/** Set once the bell has all its parts, and it turns out that there is more to a bell than that. */
+export const WHOLE = 'whole';
 /** Set once the bell has been rung again. The file lives on, in a vale that is awake. */
 export const RESTORED = 'restored';
 
@@ -14,7 +16,7 @@ const slotKey = (slot: number) => `the-silent-bell-${slot + 1}`;
 /** Where the only save lived before there were three. */
 const SINGLE_KEY = 'the-silent-bell';
 /** Raise this when old saves would no longer make sense, for example after moving a chest. */
-const VERSION = 4;
+const VERSION = 5;
 
 export function newProgress(slot: number, checkpoint: string): Progress {
   return {
@@ -26,6 +28,9 @@ export function newProgress(slot: number, checkpoint: string): Progress {
     caps: 0,
     darts: 0,
     tonic: 0,
+    broth: 0,
+    sherbet: 0,
+    pie: 0,
     silk: 0,
     cinder: 0,
     equipped: null,
@@ -51,14 +56,14 @@ export function deserialize(text: string | null, slot: number, isCheckpoint: (ro
   }
   if (typeof data !== 'object' || data === null) return null;
   const save = upgrade(data as Record<string, unknown>);
-  const { checkpoint, keys, coins, owned, caps, darts, tonic, silk, cinder, equipped, worn, maxHp, flags, frames } = save;
+  const { checkpoint, keys, coins, owned, caps, darts, tonic, broth, sherbet, pie, silk, cinder, equipped, worn, maxHp, flags, frames } = save;
   const valid =
     save.version === VERSION &&
     typeof checkpoint === 'string' &&
     isCheckpoint(checkpoint) &&
     typeof keys === 'object' &&
     keys !== null &&
-    [...Object.values(keys), coins, caps, darts, tonic, silk, cinder, maxHp, frames].every((n) => Number.isInteger(n) && (n as number) >= 0) &&
+    [...Object.values(keys), coins, caps, darts, tonic, broth, sherbet, pie, silk, cinder, maxHp, frames].every((n) => Number.isInteger(n) && (n as number) >= 0) &&
     (maxHp as number) >= PLAYER.health &&
     (equipped === null || typeof equipped === 'string') &&
     isTextList(owned) &&
@@ -73,6 +78,9 @@ export function deserialize(text: string | null, slot: number, isCheckpoint: (ro
     caps: caps as number,
     darts: darts as number,
     tonic: tonic as number,
+    broth: broth as number,
+    sherbet: sherbet as number,
+    pie: pie as number,
     silk: silk as number,
     cinder: cinder as number,
     equipped: equipped as UsableItem | null,
@@ -99,10 +107,24 @@ function upgrade(save: Record<string, unknown>): Record<string, unknown> {
       return upgrade({ ...save, version: 3, darts: 0 });
     case 3:
       // The coat always worked. Now it has to be worn.
-      return { ...save, version: 4, silk: 0, cinder: 0, worn: 'coat' };
+      return upgrade({ ...save, version: 4, silk: 0, cinder: 0, worn: 'coat' });
+    case 4: {
+      const meals = { broth: 0, sherbet: 0, pie: 0 };
+      return { ...save, version: 5, ...meals, ...(isTextList(save.flags) && reopenStory(save.flags, save.checkpoint)) };
+    }
     default:
       return save;
   }
+}
+
+/**
+ * The bell turned out to need more than its five parts, so a story that was over has further to go. Maro is back in
+ * the Steeple, behind a door that wants more than it did. Everything found and owned along the way is kept.
+ */
+function reopenStory(old: string[], checkpoint: unknown): { flags: string[]; checkpoint: unknown } {
+  const undone = (flag: string) => flag === RESTORED || flag.startsWith('maro-') || flag.startsWith('steeple:seal') || /^stair\w*:solved$/.test(flag);
+  const whole = (['hush', 'gulp', 'rime', 'slag', 'skein'] as const).every((boss) => old.includes(noteFlag(boss)));
+  return { flags: [...old.filter((flag) => !undone(flag)), ...(whole ? [WHOLE] : [])], checkpoint: whole ? 'meadow' : checkpoint };
 }
 
 /** Storage can be missing or blocked, in private windows for example. The game still plays without it. */

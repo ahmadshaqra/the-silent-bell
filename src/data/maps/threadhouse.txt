@@ -1,6 +1,8 @@
 ; The Threadhouse. Order of play: webgate > ropewalk > shuttle (key) > ropewalk (west lock) > bobbin
 ; (blocks) > wardrobe (cape) > attic, by leaping > warp (key) > attic (north lock) > nest.
 
+rank 1
+
 room webgate
   area loom 1 3
   theme loom

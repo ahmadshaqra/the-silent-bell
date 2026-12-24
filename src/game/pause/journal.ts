@@ -1,3 +1,4 @@
+import { clamp } from '../../engine/math';
 import { PALETTE as P } from '../../data/palette';
 import { QUESTS } from '../../data/quests';
 import { font } from '../assets';
@@ -5,6 +6,8 @@ import type { World } from '../state';
 import type { Page } from './index';
 
 const STEP = 11;
+/** How many fit on the page at once. */
+const SHOWN = 11;
 
 /** Favours asked and favours done, with a reminder of what to do next. */
 export function createJournal({ input, progress, sfx }: World): Page {
@@ -22,8 +25,11 @@ export function createJournal({ input, progress, sfx }: World): Page {
     },
     draw(ctx) {
       if (known.length === 0) font.drawCentered(ctx, 'Nobody has asked you for anything yet.', 128, 110, P[4]);
-      known.forEach((quest, i) => {
-        const [y, done] = [46 + i * STEP, quest.done(progress)];
+      const top = clamp(index - (SHOWN >> 1), 0, Math.max(0, known.length - SHOWN));
+      if (top > 0) font.drawCentered(ctx, '-', 128, 38, P[4]);
+      if (top + SHOWN < known.length) font.drawCentered(ctx, '-', 128, 163, P[4]);
+      known.slice(top, top + SHOWN).forEach((quest, row) => {
+        const [i, y, done] = [top + row, 46 + row * STEP, quest.done(progress)];
         const colour = i === index ? P.o : done ? P[3] : P[5];
         if (i === index) font.draw(ctx, '>', 18, y, P.n);
         font.draw(ctx, quest.title, 28, y, colour);

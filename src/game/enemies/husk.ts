@@ -19,7 +19,7 @@ export const husk: EnemyType = {
   },
 };
 
-function inFront(e: Enemy, { from }: Hit): boolean {
+export function inFront(e: Enemy, { from }: Hit): boolean {
   const { x, y } = DIRS[e.facing];
   const [dx, dy] = [centerX(from) - centerX(e), centerY(from) - centerY(e)];
   return dx * x + dy * y > Math.hypot(dx, dy) * 0.35;

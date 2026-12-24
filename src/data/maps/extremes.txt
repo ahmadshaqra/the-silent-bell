@@ -1,0 +1,178 @@
+; The two places nobody can stand for long: the Scald in the south-east, and the Whitewaste in the far north.
+;
+;   whitewold  -1 -2    whitegate  0 -2    hermitage  1 -2    winterdeep  2 -2
+;   scaldgate   4 2     cinderflats  5 2
+;   glasspans   4 3     emberfell    5 3
+rank 2
+
+room scaldgate
+  area overworld 4 2
+  theme scald
+  rules heat
+  title The Scald
+  2 sign No water past this point. No shade, either.|If you must, have a Larkrise sherbet inside you.
+map
+TTTTTTTTTT,,TTTT
+^^^^^^^^^^,,^^^^
+^^......2.,,..^^
+^...C.....,,...^
+^..~~~....,,.!.^
+^.~~~~~...,,,,,,
+^.~~~~~..,,,,,,,
+^..~~~..,,,...^^
+^......,,,..h.^^
+^.h..,,,..~~~..^
+^^..,,,..~~~~~.^
+^^^^,,^^^^~~~^^^
+^^^^,,^^^^^^^^^^
+
+room cinderflats
+  area overworld 5 2
+  theme scald
+  rules heat
+  title Cinder Flats
+  1 chest pepper
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^....h......^^^
+^....~~~~~....^^
+^...~~~~~~~..!.^
+,,,,..~~~~~~...^
+,,,,,...~~~~...^
+^..,,,,..~~..C.^
+^.!..,,,.~~....^
+^.....,,~~.,,..^
+^^.1...~~..,,,^^
+^^^^^^^^^^^^,,^^
+^^^^^^^^^^^^,,^^
+
+room glasspans
+  area overworld 4 3
+  theme scald
+  rules heat
+  title The Glass Pans
+map
+^^^^,,^^^^^^^^^^
+^^^^,,^^^^^^^^^^
+^^..,,..^^^^^^^^
+^...,,..^^^^^^^^
+^.h.,,..^^^^^^^^
+^...,,,....C...^
+^..~~,,,,,,,,,,,
+^.~~~~.,,,,,,,,,
+^.~~~~...~~...^^
+^..~~.!.~~~~..^^
+^^.....~~~~~.^^^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room emberfell
+  area overworld 5 3
+  theme scald
+  rules heat
+  title Emberfell
+  1 portal emberdoor
+  3 ringstone glare
+  2 sign Emberfell. The sundial of the world.|When the shadow is gone, eat your dinner.
+map
+^^^^^^^^^^^^,,^^
+^^^########^,,^^
+^^.########.,,^^
+^..####1###.,,.^
+^..####N###.,,.^
+^.....___..,,..^
+,,,,,,,3,,,,...^
+,,,,,,,,,,,..!.^
+^..~~~.2....~~.^
+^.~~~~~.h..~~~~^
+^..~~~....~~~~~^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room whitegate
+  area overworld 0 -2
+  theme waste
+  rules cold
+  title The Whitewaste
+  1 sign The ringers went no further than this.|Take something hot, or take the road back.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^^.:.......^^^^
+^^....TT..;...^^
+^...".TT......^^
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+^.1..,,,...iii.^
+^....,,..iiiii.^
+^.;..,,..iiiii^^
+^^...,,....ii.^^
+TTTTT,,TTTTTTTTT
+TTTTT,,TTTTTTTTT
+
+room whitewold
+  area overworld -1 -2
+  theme waste
+  rules cold
+  title The Hollow Drifts
+  1 chest vessel
+  2 chest coins 80
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^^1..~~~~^^^^^^
+^^....~~~~..."^^
+^^....~~~~....^^
+^^^..~~~~~..,,,,
+^^~~~~~~~...,,,,
+^^~~~~~...;....^
+^..:......iiii.^
+^.;....iiiiiii.^
+^^..2..iiii..;^^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room hermitage
+  area overworld 1 -2
+  theme waste
+  rules cold
+  title The Lee of the Hill
+  1 portal hut
+  2 sign Winterdeep is over there.|You can't get to it. People have tried walking. People have tried jumping.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^~~~~~~^
+^^.HHH...~~~~~~^
+^..HHH.."~~~~~~^
+^..H1H...~~~~~~^
+,,,,,,,,,JJJJJ,,
+,,,,,,,,,~~~~~,,
+^......2.~~~~~~^
+^.;..:...~~~~~~^
+^....TT.~~~~~~~^
+^^...TT~~~~~~~~^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room winterdeep
+  area overworld 2 -2
+  theme waste
+  rules cold
+  title Winterdeep
+  1 portal winterdoor
+  3 ringstone still
+map
+^^^^^^^^^^^^^^^^
+^^^^########^^^^
+^^..########..^^
+^...####1###...^
+^...####N###...^
+,,,...___...;..^
+,,,,,,,,3......^
+^......,,..iii.^
+^..o.......iiio^
+^.;...iiii.iii.^
+^^...iiiiii...^^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^

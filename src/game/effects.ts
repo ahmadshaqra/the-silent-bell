@@ -38,11 +38,11 @@ function wither(w: World, t: Thing): void {
 /** What each weapon does to the things in a room. */
 const EFFECTS: Partial<Record<ThingKind, Effect>> = {
   grass: { by: ['sword', 'flame', 'blast', 'maul'], run: smash('leaf', 'cut', 'stub') },
-  pot: { by: ['sword', 'blast', 'maul', 'dart'], run: smash('shard', 'smash') },
+  pot: { by: ['sword', 'blast', 'maul', 'quake', 'dart'], run: smash('shard', 'smash') },
   bramble: { by: ['flame', 'blast'], run: clear('ember', 'burn') },
   creeper: { by: ['flame', 'blast'], run: wither },
   ice: { by: ['flame'], run: clear('steam', 'melt') },
-  crack: { by: ['blast'], run: clear('rubble', 'smash') },
+  crack: { by: ['blast', 'quake'], run: clear('rubble', 'smash') },
   boulder: { by: ['maul'], run: clear('rubble', 'smash') },
   chime: { by: ['sword', 'boomerang', 'hook', 'blast', 'maul', 'dart'], run: (w, t) => activate(w, t, 'spark', 'chime') },
   peg: { by: ['maul'], run: (w, t) => activate(w, t, 'puff', 'bonk') },

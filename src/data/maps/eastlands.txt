@@ -1,0 +1,137 @@
+; Over the moor to the eastern cliffs. Same area as the overworld, so the same grid.
+;
+;   eastmoor  5 0    highmoor  6 0    dawngate   7 0
+;   eastroad  5 1    larkrise  6 1    cliffpath  7 1
+;
+; Dawnwatch can only be reached over three paces of nothing, which takes the windcloak.
+rank 2
+
+room eastmoor
+  area overworld 5 0
+  theme moor
+  title Heatherback
+  2 sign East: the Stargazer's Rise.|South: the long road to Larkrise. Mind the lights. They aren't anybody's.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+T.^^^^^...""...T
+T.^^^^^..:.....T
+T..^^^..,,..""&T
+,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,
+T...2..,,.....:T
+T.o....,,..""..T
+T.&.:..,,...o.TT
+TT.."".,,..c..TT
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
+
+room highmoor
+  area overworld 6 0
+  theme moor
+  title Stargazer's Rise
+  1 portal observatory
+  2 chest saffron
+  3 sign O. Thessaly, observer. Please knock during the day. Please do not knock at night.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^...:..HHH^^..^
+^2^^....HHH.^^.^
+^.^^.."3H1H..^.^
+,,,,,,,,,,....:^
+,,,,,,,,,,...&.^
+^..."..,,.."...^
+^.&....,,..""..^
+^...o..,,....o.^
+^^....:,,.....^^
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
+
+room eastroad
+  area overworld 5 1
+  theme moor
+  title The Long Road East
+  1 chest coins 60
+  2 sign Larkrise, one mile.|(Scratched underneath: It is not one mile.)
+map
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
+TT..:..,,..""..T
+T.."...,,......T
+T...TT.,,..TT..T
+T...TT.,,..TT:.T
+T......,,,,,,,,,
+,,,,,,,,,,,,,,,,
+,,,,,,,,,2..."TT
+T..:..."....../T
+TT.TT......TT.TT
+TT1TT.".u..TTTTT
+TTTTTTTTTTTTTTTT
+
+room larkrise
+  area overworld 6 1
+  theme cliffs
+  title Larkrise
+  1 portal inn
+  2 portal glassworks
+  3 portal dancehall
+  4 sign Larkrise. First light, every day, and no charge for it.|The Wick and Kettle. C. Corliss, glass. Dancing, all hours.
+map
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
+T.HHH..,,..HHH.T
+T:HHH".,,.:HHH"T
+T.H1H..,,..H2H.T
+T..,...,,...,..T
+,,,,,,,,,,,,,,,,
+,,,,,,@,,,,,,,,,
+T.4..,,,.HHH...T
+TFFF..,,.HHH.:.T
+T"":..,,.H3H..:T
+T.":..,,,,,...TT
+TTTTTTTTTTTTTTTT
+
+room cliffpath
+  area overworld 7 1
+  theme cliffs
+  title Farewell Cliffs
+  1 sign The bridge to Dawnwatch.|It was five paces long. The wind has kept three of them.
+  2 chest vessel
+  3 chest coins 40
+map
+^^^^^^^,,^^^^^^^
+^^^^^^.,,.^^^^^^
+^^....,,,,...^^^
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+,,,,,,,,,,..^^^^
+,,,,,,,,,,,..^^^
+T.1......,,...^^
+T..".:....~~~~~^
+TT....c...~~~~~^
+TT.3......~~~.2^
+TTTTTTTTTTTTTTTT
+
+room dawngate
+  area overworld 7 0
+  theme cliffs
+  title The Dawnwatch
+  1 portal dawndoor
+  3 ringstone vane
+  2 sign Dawnwatch.|We looked east so that everybody else could sleep.
+map
+^^^^^^^^^^^^^^^^
+^^^^########^^^^
+^^^.########.^^^
+^^..###1####..^^
+^...###N####...^
+^..o..___..o...^
+^.....__3__....^
+^..".2.,,...:..^
+^......,,...&..^
+^.&.o..,,..o...^
+^^.....,,.."..^^
+^^^^^^.,,.^^^^^^
+^^^^^^^,,^^^^^^^

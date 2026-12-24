@@ -1,0 +1,147 @@
+; Winterdeep. Order of play: winterdoor > winterhub > winterslide (blocks on ice, key) and winterwell (paths of light,
+; key) > winterhub (north lock) > winterkeep (clear it) > winterblade (east lock, the winter blade) > winterstill.
+
+rank 3
+
+room winterdoor
+  area farewell 0 3
+  theme winter
+  title Winterdeep
+  1 portal winterdeep
+map
+#######..#######
+#p............p#
+#..iiiiiiiiii..#
+#..iiiiiiiiii..#
+#..ii~~~~~~ii..#
+#..ii~~~~~~ii..#
+#..ii~~~~~~ii..#
+#..iiiiiiiiii..#
+#..iiii;iiiii..#
+#..............#
+#......@.......#
+#p............p#
+#######1########
+
+room winterhub
+  area farewell 0 2
+  theme winter
+  title Winterdeep
+  1 sign Whoever comes this far has come to say something.|Say it.
+map
+#######D########
+#p............p#
+#..1...........#
+#..o........o..#
+#....iiiiii....#
+#....iiiiii....#
+.....iiiiii.....
+.....iiiiii.....
+#....iiiiii....#
+#..o........o..#
+#....;....;....#
+#p............p#
+#######..#######
+
+room winterslide
+  area farewell 1 2
+  theme winter
+  title Winterdeep
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#..siiiiiiiB...#
+#..............#
+...............#
+...............#
+#..............#
+#...Biiiiii.s..#
+#..............#
+#p....;..;....p#
+################
+
+room winterwell
+  area farewell -1 2
+  theme winter
+  title Winterdeep
+  1 chest key
+  2 chest coins 100
+map
+################
+#~~~~~~~~~~~~~~#
+#~...~~~~~~~~~~#
+#~.1.JJJJJ~~~~~#
+#~...~~~~J~~~~~#
+#~~J~~~~~J~~...#
+#~~J~~JJJJ~~....
+#~~J~~J~~~~~....
+#~~J~~JJJJJJ...#
+#~~J~~~~~~~~...#
+#~..~~~~~~~~~~~#
+#~2.~~~~~~~~~~~#
+################
+
+room winterkeep
+  area farewell 0 1
+  theme winter
+  title Winterdeep
+  rules clear
+  1 sign A page, with frost for ink.|They asked me to ring the farewell for her. I said she was late, that was all. Nobody rings a farewell for somebody who is late.|If it is never rung, then she has never gone.
+  2 sign Scratched in the ice, back to front:|It does as you do, until it doesn't.|That is when to move. What comes after is when to strike.
+map
+#######G########
+#p............p#
+#..1...@....2..#
+#..............#
+#..o........o..#
+#..............#
+#....../.......D
+#..............#
+#...;......;...#
+#..o........o..#
+#..............#
+#p............p#
+#######.########
+
+room winterblade
+  area farewell 1 1
+  theme winter
+  title Winterdeep
+  1 chest winter
+  2 grave A sword, laid down by somebody who had finished with it.|There is no name. There is room for one.
+map
+################
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~......~~~#
+#~~~~~..1...~~~#
+#~~~~~......~~~#
+....JJ......~~~#
+#...~~..2...~~~#
+#...~~......~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+################
+
+room winterstill
+  area farewell 0 0
+  theme winter
+  title The End of Everything
+map
+################
+#p............p#
+#..............#
+#..............#
+#...iiiiiiii...#
+#...iiiiiiii...#
+#...iii'iiii...#
+#...iiiiiiii...#
+#...iiiiiiii...#
+#..............#
+#..............#
+#p............p#
+#######S########

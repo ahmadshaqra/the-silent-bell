@@ -7,17 +7,22 @@ import { affectThing } from './effects';
 import { hitEnemy } from './enemies';
 import { fireShot, popShot } from './shots';
 import type { Player, Progress, World } from './state';
-import { DIRS, type Blade, type Dir } from './types';
+import { DIRS, isBoss, type Blade, type Dir } from './types';
 
 export const SWING_FRAMES = T.windup + T.active + T.recover;
 const BASE_ANGLE: Record<Dir, number> = { right: 0, down: Math.PI / 2, left: Math.PI, up: -Math.PI / 2 };
 const HILT = 7;
 
 /** From plainest to finest, with the colours of the metal: body, shine and trail. */
-export const BLADES: readonly Blade[] = ['edge', 'temper', 'song', 'dawn'];
-const METAL = [[P[4], P[5], P.e], [P.d, P.e, P.e], [P.m, P.o, P.m], [P.r, P[5], P.r], [P.n, P[5], P.o]] as const;
+export const BLADES: readonly Blade[] = ['edge', 'temper', 'song', 'gale', 'noon', 'winter', 'dawn'];
+const METAL = [
+  [P[4], P[5], P.e], [P.d, P.e, P.e], [P.m, P.o, P.m], [P.r, P[5], P.r],
+  [P.c, P.e, P.d], [P.n, P.o, P.m], [P.e, P[5], P[5]], [P.n, P[5], P.o],
+] as const;
 
-export const swordLevel = (p: Progress): number => BLADES.filter((blade) => p.owned.has(blade)).length;
+export const finestBlade = (p: Progress): Blade | undefined => BLADES.filter((blade) => p.owned.has(blade)).at(-1);
+/** Every blade adds to the ones before it, except that nothing could be better than the last. */
+export const swordLevel = (p: Progress): number => (p.owned.has('dawn') ? BLADES.length : BLADES.filter((blade) => p.owned.has(blade)).length);
 export const swordDamage = (p: Progress): number => T.damage[swordLevel(p)];
 
 function bladeAngle(p: Player, frame = p.timer): number {
@@ -63,6 +68,8 @@ export function updateSwing(w: World): void {
     if (!hits(e)) continue;
     p.struck.add(e);
     hitEnemy(w, e, { weapon: 'sword', damage, from: p });
+    // The winter blade stops them where they stand.
+    if (p.state === 'spin' && w.progress.owned.has('winter') && !isBoss(e.kind) && e.hp > 0) hitEnemy(w, e, { weapon: 'frost', damage: 0, from: p });
   }
   // Grass and pots are generous targets: clipping any part of the tile will do.
   for (const t of w.room.things.filter(hits)) {
@@ -83,12 +90,12 @@ function throwRing(w: World): void {
   if (!sings || w.shots.some((s) => s.art === 'beam')) return;
   const { x, y } = DIRS[p.facing];
   const damage = Math.ceil(swordDamage(progress) * BEAM.share);
-  fireShot(w, centerX(p) + x * 12, centerY(p) - 2 + y * 12, { x, y }, { speed: BEAM.speed, damage, art: 'beam', life: BEAM.life, friendly: true });
+  fireShot(w, centerX(p) + x * 12, centerY(p) - 2 + y * 12, { x, y }, { speed: BEAM.speed, damage, art: 'beam', life: BEAM.life, friendly: true, piercing: progress.owned.has('gale') });
   w.sfx('beam');
 }
 
-export function drawSword(ctx: Ctx, p: Player, level: number): void {
-  const [body, shine, trail] = METAL[level];
+export function drawSword(ctx: Ctx, p: Player, blade: Blade | undefined): void {
+  const [body, shine, trail] = METAL[blade ? BLADES.indexOf(blade) + 1 : 0];
   const cx = centerX(p);
   const cy = centerY(p) - 2;
   const plot = (angle: number, from: number, to: number, size: number, colour: string) => {

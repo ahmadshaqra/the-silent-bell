@@ -1,16 +1,17 @@
 import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import { ITEMS } from '../data/items';
-import { LOCKED_LINE, NPC_LINES, SEALED_LINE, THANKS } from '../data/script';
+import { LOCKED_LINE, NPC_LINES, sealedLine, THANKS } from '../data/script';
 import { PLAYER } from '../data/tuning';
 import { isArmour, wear } from './armour';
-import { say } from './dialogue';
-import { gainLoot, hasEveryPiece } from './items';
+import { ask, say } from './dialogue';
+import { BODY, gainLoot, holds, PARTS } from './items';
+import { findRoom } from './maps';
 import { burst } from './particles';
 import { RESTORED } from './save';
 import { offerWare } from './shop';
 import type { World } from './state';
 import { isUsable, type Thing } from './things';
-import { ARMOURS, DIRS, type Loot } from './types';
+import { ARMOURS, BOSSES, DIRS, type BossKind, type Loot, type RoomDef } from './types';
 
 /** The thing the player would use by pressing interact right now. */
 export function usableThing(w: World): Thing | undefined {
@@ -27,13 +28,22 @@ export function useThing(w: World, t: Thing): void {
   if (t.kind === 'sign' || t.kind === 'grave') say(w, text);
   else if (t.kind === 'npc') talk(w, text);
   else if (t.kind === 'ware') offerWare(w, t);
+  else if (t.kind === 'boat') ask(w, `Cast off for ${findRoom(text).title}?`, 'Cast off', () => (w.sailing = t));
   else if (t.kind === 'chest' && loot) {
     t.on = true;
     w.progress.flags.add(t.id);
     w.sfx('chest');
     giveLoot(w, loot);
   } else if (t.kind === 'lock' && !tryUnlock(w, t)) say(w, LOCKED_LINE);
-  else if (t.kind === 'seal' && !tryUnlock(w, t)) say(w, SEALED_LINE);
+  else if (t.kind === 'seal' && !tryUnlock(w, t)) say(w, sealedLine(sealNeeds(w.room.def).length));
+}
+
+/** What a sealed door is waiting for. The stone outside it says whose door it is. */
+export function sealNeeds(room: RoomDef): readonly BossKind[] {
+  const boss = room.things.find((t) => t.kind === 'ringstone')?.text as BossKind;
+  const before = BOSSES.indexOf(boss);
+  // Most of them only want a whole bell. The last two want everything else brought home first.
+  return before >= PARTS.length - 1 ? PARTS.slice(0, before) : BODY;
 }
 
 function talk(w: World, name: string): void {
@@ -70,11 +80,11 @@ export function showOff(w: World, icon: string, text: string, onClose?: () => vo
   });
 }
 
-/** Opens a lock with a key from this dungeon, or the seal with every piece of the bell. */
+/** Opens a lock with a key from this dungeon, or a seal with whatever it asks for. */
 export function tryUnlock(w: World, t: Thing): boolean {
   const { keys, flags } = w.progress;
   const { area } = w.room.def;
-  if (t.kind === 'seal' ? !hasEveryPiece(w.progress) : !keys[area]) return false;
+  if (t.kind === 'seal' ? !holds(w.progress, sealNeeds(w.room.def)) : !keys[area]) return false;
   if (t.kind === 'lock') keys[area]--;
   t.on = true;
   flags.add(t.id);

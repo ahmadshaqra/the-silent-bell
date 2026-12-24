@@ -1,6 +1,8 @@
 ; The Hollow Oak, for anyone with the lantern. Order of play: roots > trunk > galls (key, west side)
 ; and thicket (key, by torchlight) > trunk (two locks) > crownheart > oakhoard.
 
+rank 1
+
 room roots
   area oak 1 2
   theme oak

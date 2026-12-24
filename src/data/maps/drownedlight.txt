@@ -1,0 +1,146 @@
+; The Drowned Light. Order of play: lamphall > lampstore (key) > lampwell (chimes) > fins > back down and swim west
+; from lamphall > lamptank (key) > lampwell (north lock) > lampsteps, swimming > lamproom.
+
+rank 2
+
+room lamphall
+  area light 0 3
+  theme lamp
+  title The Drowned Light
+  1 portal drownedlight
+  2 sign Lit at dusk. Out at dawn. In between, nobody sleeps.
+map
+#######..#######
+#p............p#
+#..............#
+#~~~........~~~#
+#~~~~......~~~~#
+#~~~~......~~~~#
+~~~~~...........
+~~~~~...........
+#~~~~......~~~~#
+#~~~........~~~#
+#.2....@.......#
+#p............p#
+#######1########
+
+room lampstore
+  area light 1 3
+  theme lamp
+  title The Drowned Light
+  rules clear
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#~~..........~~#
+#~......$.....~#
+.........$.....#
+...............#
+#~......$.....~#
+#~~..........~~#
+#~~~........~~~#
+#p............p#
+################
+
+room lampwell
+  area light 0 2
+  theme lamp
+  title The Drowned Light
+map
+#######D########
+#p............p#
+#..............#
+#..o........o..#
+#~~~~......~~~~#
+#~*~~......~~*~#
+#~~~~......~~~~#
+#..............#
+#..o.....$......
+#......&.......#
+#..............#
+#p............p#
+#######..#######
+
+room lampfins
+  area light 1 2
+  theme lamp
+  title The Drowned Light
+  1 chest fins
+map
+################
+#~~~~~~~~~~~~~~#
+#~~..........~~#
+#~....o..o....~#
+#~............~#
+#~.....1......~#
+#~............~#
+#~....o..o....~#
+..............~#
+#~~..........~~#
+#~~~~~~l~~~~~~~#
+#~~~~~~~~~~~~~~#
+################
+
+room lamptank
+  area light -1 3
+  theme lamp
+  title The Drowned Light
+  1 chest key
+  2 sign A page, stiff with salt.|I was only going to shut my eyes until the wind turned. It turned. Nobody rang the boats in, and nobody rang for her.|So let the storm keep its own bell, from now on.
+  3 chest coins 60
+map
+################
+#~~~~~~~~~~~~~~#
+#~..~~~~~~~l~~~#
+#~1.~~~~~~~~~~~#
+#~..~~~~o~~~~~~#
+#~~~~~~~~~~..~~#
+#~~l~~~~~~~..~~~
+#~~~~~~~~~~~~~~~
+#~~~~o~~~~~~~~~#
+#~~~~~~~~~l~~~~#
+#~...~~~~~~~..~#
+#~.2.~~~~~~~.3~#
+################
+
+room lampsteps
+  area light 0 1
+  theme lamp
+  title The Drowned Light
+  1 sign The keeper's rules, painted on the wall.|One. Lightning goes looking for whoever is out in it.|Two. It would much rather have an iron rod.|Three. So show it one, and don't stay to watch.
+map
+#######.########
+#p............p#
+#..1...@.......#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~l~~~~~~l~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#..............#
+#....&....&....#
+#p............p#
+#######.########
+
+room lamproom
+  area light 0 0
+  theme lamp
+  title The Lamp Room
+map
+################
+#p............p#
+#..............#
+#...o......o...#
+#..............#
+#..............#
+#......(.......#
+#..............#
+#..............#
+#...o......o...#
+#..............#
+#p............p#
+#######S########

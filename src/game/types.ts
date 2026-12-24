@@ -15,17 +15,22 @@ export const DIRS: Readonly<Record<Dir, Vec>> = {
 };
 
 /** The number keys pick an item straight from the row on the pause screen. */
-export const SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7'] as const;
+export const SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8', 'slot9', 'slot10'] as const;
 export type Action = Dir | 'sword' | 'item' | 'swap' | 'dash' | 'interact' | 'pause' | 'mute' | (typeof SLOT_KEYS)[number];
 
 export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'
   | 'orchard' | 'ash' | 'dunes'
+  | 'moor' | 'cliffs' | 'shore' | 'isle' | 'sunset' | 'scald' | 'waste'
   | 'oak' | 'star' | 'wreck'
+  | 'lamp' | 'dusk' | 'ember' | 'dawn' | 'winter'
   | 'crypt' | 'cave' | 'cistern' | 'rimehold' | 'foundry' | 'loom' | 'steeple' | 'stair' | 'house';
 
-/** Bosses in the order they are met. Each guards one piece of the bell; the last one guards the ending. */
-export const BOSSES = ['hush', 'gulp', 'rime', 'slag', 'skein', 'maro'] as const;
+/**
+ * Bosses in the order the story expects them. The first five have the body of the bell, the next five have what
+ * it was for, and the last one guards the ending.
+ */
+export const BOSSES = ['hush', 'gulp', 'rime', 'slag', 'skein', 'squall', 'snuffer', 'glare', 'vane', 'still', 'maro'] as const;
 export type BossKind = (typeof BOSSES)[number];
 /** What waits at the end of the dungeons that nobody has to visit. */
 export const GUARDIANS = ['briar', 'glimmer', 'hoard'] as const;
@@ -33,35 +38,41 @@ export type GuardianKind = (typeof GUARDIANS)[number];
 export type EnemyKind =
   | 'wanderer' | 'charger' | 'shooter' | 'lurker' | 'flitter' | 'husk'
   | 'ember' | 'clod' | 'digger' | 'skitter' | 'fist'
-  | 'snapper' | 'geode' | 'filcher' | 'image' | BossKind | GuardianKind;
+  | 'snapper' | 'geode' | 'filcher' | 'image'
+  | 'nipper' | 'wisp' | 'scorcher' | 'gazer' | 'revenant' | 'frostling' | BossKind | GuardianKind;
 
 export const isStoryBoss = (kind: EnemyKind): kind is BossKind => (BOSSES as readonly string[]).includes(kind);
 /** Anything that shuts the doors behind the player and only has to be beaten once. */
 export const isBoss = (kind: EnemyKind): kind is BossKind | GuardianKind => isStoryBoss(kind) || (GUARDIANS as readonly string[]).includes(kind);
 
-export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'dart' | 'armour' | 'frost';
+export type Weapon = 'sword' | 'boomerang' | 'hook' | 'flame' | 'blast' | 'maul' | 'quake' | 'dart' | 'armour' | 'frost';
 
 export type ThingKind =
-  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' | 'cannon' | 'ringstone' // numbered in the map, with parameters
+  | 'sign' | 'grave' | 'npc' | 'chest' | 'portal' | 'ware' | 'cannon' | 'ringstone' | 'boat' // numbered in the map, with parameters
   | 'grass' | 'pot' | 'bramble' | 'creeper' | 'ice' | 'crack' | 'boulder' // breakable, each by its own weapons
   | 'block' | 'plate' | 'chime' | 'torch' | 'peg' | 'gate' // puzzles
   | 'vent' | 'lock' | 'seal' | 'shutter' | 'post' | 'key' | 'echo';
 
 /** Tools are kept for good; supplies are used up. Either can go on the item button. */
 export type Tool = 'boomerang' | 'grapple' | 'lantern' | 'maul';
-export type Supply = 'caps' | 'darts' | 'tonic';
+export type Food = 'broth' | 'sherbet' | 'pie';
+export type Supply = 'caps' | 'darts' | 'tonic' | Food;
 export type UsableItem = Tool | Supply;
 /** Each one makes the sword stronger. */
-export type Blade = 'edge' | 'temper' | 'song' | 'dawn';
+export type Blade = 'edge' | 'temper' | 'song' | 'gale' | 'noon' | 'winter' | 'dawn';
 /** Things that always work once you have them. */
-export type Perk = 'handbell' | 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge';
+export type Perk = 'handbell' | 'boots' | 'windboots' | 'cape' | 'buckler' | 'mirror' | 'lodestone' | 'satchel' | 'spin' | 'lunge'
+  | 'fins' | 'windcloak' | 'quake' | 'lens' | 'twinstep' | 'hamper' | 'phial';
 /** Each suit covers Fenn from head to foot, and only one can be worn at a time. From lightest to heaviest. */
 export const ARMOURS = ['coat', 'magpie', 'thorns', 'nightsilk', 'clinker', 'rimeguard', 'tide', 'warden'] as const;
 export type Armour = (typeof ARMOURS)[number];
 /** What enemies leave behind that somebody could make armour from. */
 export type Material = 'silk' | 'cinder';
 /** Things that matter to somebody, and get handed over. */
-export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell' | Crest;
+export type Keepsake = 'whistle' | 'feather' | 'herring' | 'coal' | 'honey' | 'moonsilver' | 'iron' | 'snowbell' | 'stormglass' | 'sunsteel' | Relish | Crest;
+/** What the cook in Cocklehythe can't get hold of. */
+export const RELISHES = ['salt', 'saffron', 'pepper'] as const;
+export type Relish = (typeof RELISHES)[number];
 /** One from each guardian. */
 export const CRESTS = ['oakcrest', 'starcrest', 'tidecrest'] as const;
 export type Crest = (typeof CRESTS)[number];
@@ -79,7 +90,7 @@ export interface ThingDef {
   kind: ThingKind;
   tx: number;
   ty: number;
-  /** Sign text, NPC name, portal destination, the way a cannon points or the boss that keeps a ringstone asleep. */
+  /** Sign text, NPC name, portal destination, the way a cannon points, the boss that keeps a ringstone asleep or where a boat goes. */
   text?: string;
   loot?: Loot;
   price?: number;
@@ -89,8 +100,11 @@ export interface ThingDef {
   when?: string;
 }
 
-/** Special conditions: a dark room, gates that open once every enemy is beaten, or a memory of a boss to fight again. */
-export const RULES = ['dark', 'clear', 'echo'] as const;
+/**
+ * Special conditions: a dark room, gates that open once every enemy is beaten, a memory of a boss to fight again,
+ * or weather that nobody can stand for long without the right suit or a meal inside them.
+ */
+export const RULES = ['dark', 'clear', 'echo', 'heat', 'cold'] as const;
 export type Rule = (typeof RULES)[number];
 
 /** A room as written in a map file. Never changes at run time. */
@@ -102,6 +116,8 @@ export interface RoomDef {
   theme: ThemeName;
   title: string;
   rules: ReadonlySet<Rule>;
+  /** How far into the story this is, from 0. Everything that lives here is tougher the higher it goes. */
+  rank: number;
   terrain: readonly string[];
   things: readonly ThingDef[];
   enemies: readonly { kind: EnemyKind; tx: number; ty: number }[];

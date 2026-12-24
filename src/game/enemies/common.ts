@@ -1,10 +1,10 @@
 import { centerX, centerY, moveBox, type Rect } from '../../engine/collision';
 import { clamp, normalize, randomBetween, type Vec } from '../../engine/math';
 import type { Ctx } from '../../engine/renderer';
-import { ENEMY_STATS, STUN } from '../../data/tuning';
+import { ECHO_HEALTH, ENEMY_STATS, RANK, STUN } from '../../data/tuning';
 import { burst } from '../particles';
 import type { Enemy, EnemyState, World } from '../state';
-import { ROOM_H, ROOM_W, type Dir, type EnemyKind, type Weapon } from '../types';
+import { isBoss, ROOM_H, ROOM_W, type Dir, type EnemyKind, type RoomDef, type Weapon } from '../types';
 
 export interface Hit {
   weapon: Weapon;
@@ -39,11 +39,14 @@ export interface EnemyType {
   /** Whether it casts a shadow. Everything does unless it says otherwise. */
   shadow?(e: Enemy): boolean;
   /** Takes over drawing entirely. */
-  draw?(ctx: Ctx, e: Enemy, time: number): void;
+  draw?(ctx: Ctx, e: Enemy, time: number, w: World): void;
 }
 
-/** A new enemy in the middle of a tile. */
-export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
+/** Parts of a boss, which break the same way wherever they are met. */
+const isPart = (kind: EnemyKind) => kind === 'fist' || kind === 'image';
+
+/** A new enemy in the middle of a tile, as strong as anything else that lives in the same room. */
+export function createEnemy(kind: EnemyKind, tx: number, ty: number, { rank, rules }: Pick<RoomDef, 'rank' | 'rules'>): Enemy {
   const { w, h, hp } = ENEMY_STATS[kind];
   return {
     kind,
@@ -51,7 +54,7 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     y: ty * 16 + 8 - h / 2,
     w,
     h,
-    hp,
+    hp: isBoss(kind) || isPart(kind) ? hp : Math.ceil(hp * RANK.health[rank]),
     state: 'rest',
     timer: 20 + Math.random() * 60,
     dir: { x: 1, y: 0 },
@@ -67,6 +70,8 @@ export function createEnemy(kind: EnemyKind, tx: number, ty: number): Enemy {
     z: 0,
     shell: 0,
     angle: 0,
+    rank,
+    tough: rules.has('echo') ? Math.max(1, ECHO_HEALTH / hp) : 1,
   };
 }
 

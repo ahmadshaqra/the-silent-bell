@@ -32,6 +32,8 @@ function artFor(t: Thing, time: number): string {
       return t.art ?? 'sign';
     case 'ware':
       return 'counter';
+    case 'boat':
+      return t.on ? '' : 'boat'; // drawn by whoever is sailing it
     case 'portal':
       return t.art ?? '';
     case 'lock':

@@ -45,6 +45,7 @@ const TRAITS: Record<ThingKind, Traits> = {
   ware: { solid: true, usable: true, fixed: true },
   portal: { flat: true },
   ringstone: { flat: true },
+  boat: { solid: true, usable: true, fixed: true },
   grass: {},
   pot: { solid: true },
   bramble: { solid: true, tall: true },

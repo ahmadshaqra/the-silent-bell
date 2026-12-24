@@ -3,7 +3,7 @@ import { pick } from '../../engine/math';
 import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
 import { LURKER as T } from '../../data/tuning';
-import { sprite } from '../assets';
+import { rankedSprite } from '../assets';
 import { fireShot } from '../shots';
 import type { Enemy, World } from '../state';
 import { setState, toPlayer, type EnemyType } from './common';
@@ -20,7 +20,7 @@ export const lurker: EnemyType = {
   draw(ctx, e, time) {
     const [cx, cy] = [Math.round(centerX(e)), Math.round(centerY(e))];
     if (isUp(e)) {
-      const img = sprite(e.stun === 0 && Math.abs(e.timer - T.spitAt) < 9 ? 'lurkerSpit' : `lurker${(time >> 4) & 1}`);
+      const img = rankedSprite(e.stun === 0 && Math.abs(e.timer - T.spitAt) < 9 ? 'lurkerSpit' : `lurker${(time >> 4) & 1}`, e.rank);
       drawSprite(ctx, img, cx - img.w / 2, cy - 9, { flash: e.flash > 0 });
     } else if (e.state === 'windup') {
       ctx.fillStyle = P[5];
@@ -31,14 +31,18 @@ export const lurker: EnemyType = {
 
 function update(w: World, e: Enemy): void {
   if (e.state === 'walk') {
-    if (e.timer === T.spitAt) {
+    if (e.phase === 0 && e.timer <= T.spitAt) {
+      e.phase = 1;
       const { dir } = toPlayer(w, e);
       fireShot(w, centerX(e), centerY(e) - 4, dir, { speed: T.shotSpeed, damage: T.shotDamage, art: 'splash' });
       w.sfx('shoot');
     }
     if (e.timer <= 0) setState(e, 'rest', T.sunk);
   } else if (e.timer > 0) return;
-  else if (e.state === 'windup') setState(e, 'walk', T.up);
+  else if (e.state === 'windup') {
+    e.phase = 0;
+    setState(e, 'walk', T.up);
+  }
   else {
     surfaceNear(w, e);
     w.sfx('bubble');

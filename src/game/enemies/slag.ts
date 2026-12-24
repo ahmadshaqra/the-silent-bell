@@ -42,7 +42,7 @@ function update(w: World, e: Enemy): void {
   switch (e.state) {
     case 'rest':
       if (!playerInside(w)) return;
-      for (const side of [0, 1]) w.enemies.push({ ...createEnemy('fist', side ? 11 : 4, 5), phase: side, z: T.height, shell: 1 });
+      for (const side of [0, 1]) w.enemies.push({ ...createEnemy('fist', side ? 11 : 4, 5, w.room.def), phase: side, z: T.height, shell: 1 });
       return wake(w, e);
     case 'shriek':
       w.shake = Math.max(w.shake, 3);
@@ -155,7 +155,7 @@ function land(w: World, f: Enemy, stuck: number): void {
 
 function reactFist(w: World, f: Enemy, { weapon }: Hit): boolean {
   if (f.shell === 0 || f.z > 8) return false;
-  if (weapon !== 'maul' && weapon !== 'blast') {
+  if (weapon !== 'maul' && weapon !== 'quake' && weapon !== 'blast') {
     blockBlow(w, f);
     return true;
   }

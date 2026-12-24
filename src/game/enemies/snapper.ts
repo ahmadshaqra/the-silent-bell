@@ -15,7 +15,7 @@ export const snapper: EnemyType = {
   update,
   free: true, // rooted, so nothing pushes it about
   react(w: World, e: Enemy, { weapon }: Hit) {
-    if (!isShut(e) || weapon === 'flame' || weapon === 'blast' || weapon === 'maul') return undefined;
+    if (!isShut(e) || weapon === 'flame' || weapon === 'blast' || weapon === 'maul' || weapon === 'quake') return undefined;
     blockBlow(w, e);
     return true;
   },

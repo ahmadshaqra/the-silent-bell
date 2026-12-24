@@ -1,6 +1,8 @@
 ; The wreck of the Merrow, for anyone with the cape. Order of play: bilge > gundeck > brig (key) >
 ; gundeck (lock) > galley (chimes) > strongroom > cabin.
 
+rank 1
+
 room bilge
   area merrow 0 1
   theme wreck

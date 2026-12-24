@@ -1,7 +1,8 @@
 import { centerX, centerY, cornerNudge, eject, moveBox } from '../engine/collision';
 import { approach, clamp, normalize, type Vec } from '../engine/math';
-import { BOOMERANG, DASH, FEEL, PLAYER as T, SPIN, SWORD } from '../data/tuning';
+import { BOOMERANG, DASH, FEEL, PLAYER as T, SPIN, SWIM, SWORD } from '../data/tuning';
 import { tendArmour, wears } from './armour';
+import { updateClimate } from './climate';
 import { tickInvuln } from './combat';
 import { usableThing, useThing } from './interact';
 import { useItem } from './items';
@@ -11,6 +12,7 @@ import { dash, isCharging, lunge, markFooting, spin, tryMove } from './moves';
 import { burst } from './particles';
 import { pushThing } from './puzzles';
 import type { Room } from './room';
+import { checkWater } from './swim';
 import { SWING_FRAMES, updateSwing } from './sword';
 import type { Player, PlayerState, Progress, World } from './state';
 import { DIRS, type Dir } from './types';
@@ -42,6 +44,9 @@ export function createPlayer(tx: number, ty: number, maxHp: number): Player {
     soaked: 0,
     mending: 0,
     spent: false,
+    swimming: false,
+    exposed: 0,
+    meal: null,
   };
 }
 
@@ -56,6 +61,8 @@ export function updatePlayer(w: World): void {
   if (p.state !== 'hook' && p.state !== 'dash') eject(p, w.room.solid);
   tickInvuln(p);
   tendArmour(w);
+  checkWater(w, p);
+  if (p.hp > 0) updateClimate(w);
   p.timer++;
   if (p.state === 'walk') markFooting(w, p);
   STATES[p.state](w, p);
@@ -65,6 +72,7 @@ export function updatePlayer(w: World): void {
 
 const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
   walk(w, p) {
+    if (p.swimming) return swim(w, p);
     if (w.input.consume('sword', T.inputBuffer)) return startSwing(w, p);
     if (tryMove(w, p)) return;
     const target = usableThing(w);
@@ -105,6 +113,14 @@ const STATES: Record<PlayerState, (w: World, p: Player) => void> = {
     if (p.timer === T.vanishAt) burst(w, 'puff', centerX(p), centerY(p));
   },
 };
+
+/** It takes both hands, so there is nothing to do in the water but get out of it, or look about. */
+function swim(w: World, p: Player): void {
+  p.charge = 0;
+  const target = usableThing(w);
+  if (target && w.input.consume('interact', T.inputBuffer)) return useThing(w, target);
+  walk(w, p, SWIM.pace, true);
+}
 
 const TURN: Record<Dir, Dir> = { down: 'left', left: 'up', up: 'right', right: 'down' };
 

@@ -8,7 +8,8 @@ import { ghost, sprite } from './assets';
 import { drawMaul } from './maul';
 import { isCharging } from './moves';
 import type { Player, Progress } from './state';
-import { drawSword, swordLevel } from './sword';
+import { drawSword, finestBlade } from './sword';
+import { drawSwimmer } from './swim';
 import { DIRS, type Dir } from './types';
 
 const WALK_CYCLE = [1, 0, 2, 0];
@@ -17,7 +18,7 @@ const FACING_ART: Record<Dir, string> = { up: 'Up', down: 'Down', left: 'Right',
 /** Which set of sprites Fenn is wearing. */
 export const suitOf = ({ worn }: Progress): string => worn ?? 'hero';
 
-export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
+export function drawPlayer(ctx: Ctx, p: Player, progress: Progress, ripple: string): void {
   const suit = suitOf(progress);
   if (p.state === 'hold') {
     const item = sprite(p.holding);
@@ -26,6 +27,7 @@ export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
     return;
   }
   if (p.state === 'dead' ? p.timer >= T.vanishAt : p.invuln > 0 && (p.invuln >> 2) & 1) return;
+  if (p.swimming) return drawSwimmer(ctx, p, sprite(`${suit}${FACING_ART[p.facing]}0`), ripple);
   drawTrail(ctx, p, progress);
   if (p.state === 'dash') {
     const img = sprite(`${suit}Dash${FACING_ART[p.facing]}`);
@@ -40,15 +42,15 @@ export function drawPlayer(ctx: Ctx, p: Player, progress: Progress): void {
   const lunge = swinging ? 2 : 0;
   const { x, y } = DIRS[p.facing];
   const img = sprite(suit + FACING_ART[p.facing] + step);
-  const level = swordLevel(progress);
-  if (armed && p.facing === 'up') drawSword(ctx, p, level);
+  const blade = finestBlade(progress);
+  if (armed && p.facing === 'up') drawSword(ctx, p, blade);
   const low = p.state === 'pound' && p.timer >= MAUL.windup - 2 && p.facing === 'up';
   if (low) drawMaul(ctx, p);
   drawSprite(ctx, img, centerX(p) - img.w / 2 + x * lunge, p.y + p.h - img.h + 1 - bob + y * lunge, {
     flip: p.facing === 'left',
     flash: p.state === 'hurt' && p.timer < 4,
   });
-  if (armed && p.facing !== 'up') drawSword(ctx, p, level);
+  if (armed && p.facing !== 'up') drawSword(ctx, p, blade);
   if (p.state === 'pound' && !low) drawMaul(ctx, p);
   const shield = progress.owned.has('mirror') ? 'shieldMirror' : progress.owned.has('buckler') ? 'shield' : '';
   if (shield && p.state === 'walk' && !armed) drawShield(ctx, p, shield, bob);

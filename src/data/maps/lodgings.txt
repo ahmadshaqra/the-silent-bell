@@ -1,0 +1,210 @@
+; Houses and caves beyond the old vale. Each is an area of its own.
+rank 2
+
+room cookhouse
+  area cookhouse 0 0
+  theme house
+  title Hob's Cookhouse
+  1 portal cocklehythe
+  2 npc hob
+  3 ware broth 1 for 20
+  4 ware pie 1 for 25
+map
+################
+################
+###tWW-WW-WWt###
+###..........###
+###.....2....###
+###..3...4...###
+###..........###
+###.---..---.###
+###..........###
+###.---..---.###
+###..........###
+#######1########
+################
+
+room netshed
+  area netshed 0 0
+  theme house
+  title The Net Shed
+  1 portal cocklehythe
+  2 npc nessa
+  3 ware darts 15 for 20
+  4 ware caps 10 for 25
+map
+################
+################
+###EEEE..EEEE###
+###..........###
+###.....2....###
+###..3...4...###
+###..........###
+###EEE...EEE.###
+###..........###
+###p.......pp###
+###..........###
+#######1########
+################
+
+room saltcave
+  area saltcave 0 0
+  theme cave
+  title The Salt Cave
+  1 portal strand
+  2 chest salt
+  3 chest coins 40
+map
+################
+####~~~~~~~~####
+###~~.3~~2.~~###
+###~~~~~~~~~~###
+###~~~~~~~~~~###
+###~l~~~~~~l~###
+###~~~~~~~~~~###
+###..~~~~~~..###
+###.$..~~..$.###
+###..........###
+####p......p####
+#######1########
+################
+
+room keephouse
+  area keephouse 0 0
+  theme house
+  title The Keeper's House
+  1 portal lane
+  2 npc keeper
+  3 ware tonic 1 for 18
+  4 ware broth 1 for 20
+  5 sign The keeper's log. Every page says the same thing, in the same hand: "Lit at dusk. Out at dawn. All home."|The last page is blank.
+map
+################
+################
+###WW5W--WWWW###
+###..........###
+###..3..2..4.###
+###..........###
+###...%%%%...###
+###...%%%%...###
+###...%%%%...###
+###p.......p.###
+###..........###
+#######1########
+################
+
+room inn
+  area inn 0 0
+  theme house
+  title The Wick and Kettle
+  1 portal larkrise
+  2 npc wick
+  3 ware sherbet 1 for 20
+  4 ware pie 1 for 25
+  5 ware tonic 1 for 18
+map
+################
+################
+###tWWW--WWWt###
+###..........###
+###-----2----###
+###..........###
+###..3..4..5.###
+###..........###
+###.--..--.%%###
+###........%%###
+###.--..--...###
+#######1########
+################
+
+room glassworks
+  area glassworks 0 0
+  theme house
+  title Corliss, Glass
+  1 portal larkrise
+  2 npc corliss
+  3 ware vessel 1 for 180
+  4 ware lodestone 1 for 120 when !lodestone
+  5 sign A window, not finished. It shows a bell, and somebody very small underneath it, waving.
+map
+################
+################
+###WW5W--WWWW###
+###..........###
+###..3.2.4...###
+###..........###
+###.t--..--t.###
+###..........###
+###...%%%%...###
+###...%%%%...###
+###p.......p.###
+#######1########
+################
+
+room dancehall
+  area dancehall 0 0
+  theme house
+  title The Long Floor
+  1 portal larkrise
+  2 npc ferrol
+  3 ware twinstep 1 for 140
+map
+################
+################
+###WWWWWWWWWW###
+###....3.....###
+###..2.......###
+###%%%%%%%%%%###
+###%%%%%%%%%%###
+###%%%%%%%%%%###
+###%%%%%%%%%%###
+###%%%%%%%%%%###
+###..........###
+#######1########
+################
+
+room observatory
+  area observatory 0 0
+  theme house
+  title The Observatory
+  1 portal highmoor
+  2 npc orrin
+  3 sign A chart of the sky, and beside it a chart of the vale. Somebody has drawn lines from one to the other.
+  4 sign "Third night. The light over the cliffs is walking. I have written to the ringers about it. I expect they are busy."
+map
+################
+################
+###W3WW--WW4W###
+###..........###
+###.....2....###
+###..%%%%%%..###
+###..%%%%%%..###
+###..%%%%%%..###
+###..........###
+###.---..---.###
+###..........###
+#######1########
+################
+
+room hut
+  area hut 0 0
+  theme house
+  title Sorrel's Hut
+  1 portal hermitage
+  2 npc sorrel
+  3 ware broth 1 for 24
+  4 ware tonic 1 for 20
+map
+################
+################
+###WWWt--tWWW###
+###..........###
+###..3..2..4.###
+###..........###
+###...%%%%...###
+###...%%%%...###
+###...%%%%...###
+###p........p###
+###..........###
+#######1########
+################

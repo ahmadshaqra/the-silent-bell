@@ -1,7 +1,7 @@
 import { ECHOES, echoesFound } from '../game/echoes';
 import { RESTORED } from '../game/save';
 import type { Progress } from '../game/state';
-import { CRESTS, type Keepsake } from '../game/types';
+import { CRESTS, RELISHES, type Keepsake } from '../game/types';
 
 /** A favour for somebody, listed in the journal from when it starts. */
 export interface Quest {
@@ -91,6 +91,23 @@ export const QUESTS: readonly Quest[] = [
       echoesFound(p) === ECHOES
         ? 'You have caught every one. Moth will want to hear them, in the house in Mothwood.'
         : `${echoesFound(p)} of ${ECHOES} caught. They glimmer in quiet corners. Moth, in Mothwood, collects them.`,
+  },
+  {
+    title: "The Cook's Three",
+    started: (p) => met('hob')(p) || RELISHES.some((relish) => p.owned.has(relish)),
+    done: (p) => p.owned.has('hamper'),
+    hint: (p) => {
+      const found = RELISHES.filter((relish) => p.owned.has(relish)).length;
+      return found === RELISHES.length
+        ? 'Take the salt, the saffron and the pepper to Hob, in Cocklehythe.'
+        : `Hob, in Cocklehythe, wants cave salt from the strand, saffron from the moor and a fire pepper from the Scald. You have ${found} of them.`;
+    },
+  },
+  {
+    title: 'Glass from the Storm',
+    started: (p) => met('corliss')(p) || p.owned.has('stormglass'),
+    done: (p) => p.owned.has('gale'),
+    hint: (p) => (p.owned.has('stormglass') ? 'Take the stormglass to Corliss, in Larkrise.' : 'Corliss, in Larkrise, could put a storm in your sword. It takes stormglass, from somewhere that lightning keeps coming back to.'),
   },
   {
     title: 'The Echoing Stair',

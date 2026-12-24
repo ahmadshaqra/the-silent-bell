@@ -62,14 +62,14 @@ function startDash(w: World, p: Player): boolean {
   return true;
 }
 
-/** Over solid ground this is a quick dodge. With the cape, it carries on across small gaps. */
+/** Over solid ground this is a quick dodge. With the cape, it carries on across small gaps, and with the windcloak across wider ones. */
 export function dash(w: World, p: Player): void {
   const { owned } = w.progress;
-  const solid = owned.has('cape') ? w.room.leapSolid : w.room.solid;
+  const solid = owned.has('cape') || owned.has('windcloak') ? w.room.leapSolid : w.room.solid;
   moveBox(p, p.heading.x * DASH.speed, p.heading.y * DASH.speed, solid);
   if (wears(w.progress, 'nightsilk')) cutThrough(w, p);
   if (touchesSolid(p, w.room.solid)) {
-    if (++p.aloft > DASH.aloft) fallShort(w, p);
+    if (++p.aloft > (owned.has('windcloak') ? DASH.glide : DASH.aloft)) fallShort(w, p);
     return;
   }
   // Gaps crossed one after another each count on their own.
@@ -80,7 +80,7 @@ export function dash(w: World, p: Player): void {
     p.struck.clear();
     w.sfx('lunge');
   } else if (p.timer >= DASH.frames) {
-    p.rest = DASH.rest;
+    p.rest = owned.has('twinstep') ? DASH.twinRest : DASH.rest;
     setState(p, 'walk');
   }
 }

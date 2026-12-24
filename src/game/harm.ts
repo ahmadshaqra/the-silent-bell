@@ -1,10 +1,10 @@
 import { centerX, centerY, type Rect } from '../engine/collision';
-import { ARMOUR, DASH, FEEL, PLAYER as T } from '../data/tuning';
+import { ARMOUR, DASH, FEEL, MEALS, PLAYER as T, RANK } from '../data/tuning';
 import { guardOf, wears } from './armour';
-import { knockback, soak, takeHit } from './combat';
+import { heal, knockback, soak, takeHit } from './combat';
 import { hitEnemy } from './enemies';
 import { burst } from './particles';
-import type { World } from './state';
+import type { Progress, World } from './state';
 import { isBoss } from './types';
 
 /** Returns true if the hit landed, even if armour took all the harm out of it. */
@@ -15,12 +15,17 @@ export function hurtPlayer(w: World, damage: number, source: Rect, fire = false)
   if (w.hook?.state === 'pull' || (p.state === 'dash' && p.timer <= DASH.safe)) return false;
   if (fire && wears(progress, 'clinker')) return false;
 
-  const padding = wears(progress, 'coat') && damage >= ARMOUR.heavy ? ARMOUR.padding : 0;
-  const blow = soak(damage, guardOf(progress.worn) + padding, p.soaked);
+  // Nobody hits themselves any harder for being a long way from home.
+  const harm = damage + (source === p ? 0 : RANK.harm[w.room.def.rank]);
+  const padding = wears(progress, 'coat') && harm >= ARMOUR.heavy ? ARMOUR.padding : 0;
+  const blow = soak(harm, guardOf(progress.worn) + padding + (p.meal?.food === 'pie' ? MEALS.guard : 0), p.soaked);
   p.soaked = blow.soaked;
-  const saved = blow.damage >= p.hp && wears(progress, 'warden') && !p.spent;
-  const result = takeHit(p, saved ? p.hp - 1 : blow.damage, T.invulnFrames);
+  const fatal = blow.damage >= p.hp;
+  const saved = fatal && wears(progress, 'warden') && !p.spent;
+  const revived = fatal && !saved && hasPhial(progress);
+  const result = takeHit(p, saved || revived ? p.hp - 1 : blow.damage, T.invulnFrames);
   if (saved) lastStand(w);
+  else if (revived) drinkPhial(w);
   else if (wears(progress, 'rimeguard')) freezeAround(w, ARMOUR.frostRadius);
 
   w.shake = Math.max(w.shake, FEEL.shakeLight);
@@ -36,6 +41,24 @@ export function hurtPlayer(w: World, damage: number, source: Rect, fire = false)
   p.state = result === 'killed' ? 'dead' : 'hurt';
   w.hook = null;
   return true;
+}
+
+const hasPhial = ({ owned, tonic }: Progress) => owned.has('phial') && tonic > 0;
+
+/** The phial sees to it that somebody who is about to fall drinks their tonic. */
+function drinkPhial(w: World): void {
+  w.progress.tonic--;
+  heal(w.player, w.player.maxHp);
+  w.sfx('tonic');
+}
+
+/** Harm that no armour can turn aside, such as the weather. */
+export function wearDown(w: World, damage: number): void {
+  const { player: p, progress } = w;
+  if (p.hp <= damage && hasPhial(progress)) return drinkPhial(w);
+  p.hp = Math.max(0, p.hp - damage);
+  w.sfx(p.hp > 0 ? 'hurt' : 'die');
+  if (p.hp === 0) Object.assign(p, { state: 'dead', timer: 0, charge: 0 });
 }
 
 /** The warden's plate rings, and everything in the room stops to listen. */

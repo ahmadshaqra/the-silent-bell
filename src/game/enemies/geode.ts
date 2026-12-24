@@ -32,7 +32,7 @@ function split(w: World, e: Enemy): void {
   w.sfx('shatter');
   const { size, hp } = T.small;
   for (const side of [-1, 1]) {
-    const piece = { ...createEnemy('geode', 0, 0), x: centerX(e) - size / 2 + side * 4, y: centerY(e) - size / 2, w: size, h: size, hp, phase: 1 };
+    const piece = { ...createEnemy('geode', 0, 0, w.room.def), x: centerX(e) - size / 2 + side * 4, y: centerY(e) - size / 2, w: size, h: size, hp, phase: 1 };
     piece.dir = { x: side * 0.7, y: Math.random() < 0.5 ? -0.7 : 0.7 };
     w.enemies.push(piece);
     // The blow that broke it doesn't count against the pieces.

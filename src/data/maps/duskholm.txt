@@ -1,0 +1,148 @@
+; Duskholm, where the lamps were made. Order of play: duskdoor (torches) > duskhub > duskstore (torches, key) and
+; dusklong (chimes, by grapple) > windcloak > duskhub (north lock) > dusksteps, over three paces of nothing > duskhall.
+
+rank 2
+
+room duskdoor
+  area dusk 0 3
+  theme dusk
+  title Duskholm
+  rules dark
+  1 portal duskholm
+map
+#######GG#######
+#p............p#
+#..............#
+#...t......t...#
+#..............#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..............#
+#..&........&..#
+#......@.......#
+#p............p#
+#######1########
+
+room duskhub
+  area dusk 0 2
+  theme dusk
+  title Duskholm
+  1 chest coins 100
+  2 sign Three hundred lamps left this hall every spring.|Not one of them was ever carried back unlit.
+map
+#######D########
+#p............p#
+#.2............#
+#....~~~~~~~...#
+#....~~~~~~~...#
+#....~~~1~~~...#
+.....~~~.~~~....
+.....~~~~~~~....
+#....~~~~~~~...#
+#....~~~~~~~...#
+#.....u..u.....#
+#p............p#
+#######..#######
+
+room duskstore
+  area dusk -1 2
+  theme dusk
+  title Duskholm
+  rules dark
+  1 chest key
+map
+################
+######.1..######
+######....######
+#######GG#######
+#t...~~..~~...t#
+#....~~..~~....#
+#....~~&.~~.....
+#....~~..~~.....
+#~~~~~~..~~~~~~#
+#~~~~~~..~~~~~~#
+#....~~.&~~....#
+#t...~~..~~...t#
+################
+
+room dusklong
+  area dusk 1 2
+  theme dusk
+  title Duskholm
+map
+#######GG#######
+#p.P..........p#
+#..........*...#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+.........~~....#
+.........~~....#
+#..P.f...~~.f..#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~*~~~~~~*~~#
+################
+
+room duskcloak
+  area dusk 1 1
+  theme dusk
+  title Duskholm
+  1 chest windcloak
+  2 chest coins 60
+map
+################
+#p.....2......p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#..............#
+#......1.......#
+#..............#
+#.../......./..#
+#..............#
+#p............p#
+#######..#######
+
+room dusksteps
+  area dusk 0 1
+  theme dusk
+  title Duskholm
+  1 sign A page, folded up inside a lamp.|After the storm I rang dusk every night, and then rang it again, in case she was only late.|I can't be the one to do it any more. The lamplighters can have it.
+  2 sign A lesson for apprentices, in chalk.|What lives in the dark can't be hit in the dark. So light a lamp. It can't bear a lamp.|It will have to come and see to it, and then you will see it.
+map
+#######.########
+#p............p#
+#..1...@....2..#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#..............#
+#...o......o...#
+#....&....&....#
+#..............#
+#p............p#
+#######.########
+
+room duskhall
+  area dusk 0 0
+  theme dusk
+  title The Lampwrights' Hall
+  rules dark
+map
+################
+#p............p#
+#..t........t..#
+#..............#
+#..............#
+#..............#
+#......).......#
+#..............#
+#..............#
+#..............#
+#..t........t..#
+#p............p#
+#######S########

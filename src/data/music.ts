@@ -157,6 +157,49 @@ export const SONGS = {
       { wave: 'noise', vol: 0.03, ring: 0.4, notes: times(16, 'h:3 h') },
     ],
   },
+  // Five things a bell is for, each asked twice and not answered, in A flat minor.
+  calling: {
+    step: 0.23,
+    voices: [
+      { wave: 'triangle', vol: 0.13, ring: 1.2, notes: times(2, 'g#2:2 d#3 g#3 b3:2 g#3:2  e2:2 b2 e3 g#3:2 e3:2  c#3:2 g#2 c#3 e3:2 c#3:2  d#3:2 a#2 d#3 g3:2 d#3:2') },
+      {
+        wave: 'triangle', vol: 0.08, ring: 1.7,
+        notes: 'd#5:6 b4:2  g#4:3 a#4 b4:4  c#5:3 e5 d#5:2 c#5:2  a#4:6 -:2   d#5:6 g#5:2  f#5:3 e5 d#5:4  c#5:2 b4:2 a#4:3 g4  g#4:6 -:2',
+      },
+      { wave: 'sine', vol: 0.06, ring: 3, notes: times(4, '-:8 g#5:4 d#5:4') },
+      { wave: 'noise', vol: 0.03, ring: 0.4, notes: times(16, 'k:2 h h') },
+    ],
+  },
+  // A ferryman's jig, unhurried because the tide is, in D.
+  harbour: {
+    step: 0.2,
+    voices: [
+      {
+        wave: 'triangle', vol: 0.11, ring: 1.3,
+        notes: `
+          d5:2 f#5 a5:2 f#5  g5:2 e5 c#5:2 e5  d5:2 f#5 a5:2 d6  b5:2 a5 f#5:3
+          g5:2 b5 d6:2 b5  a5:2 f#5 d5:2 f#5  e5:2 g5 f#5:2 e5  d5:3 -:3
+          b4:2 d5 g5:2 d5  a4:2 d5 f#5:2 d5  b4:2 e5 g5:2 b5  a5:3 e5:3
+          f#5:2 a5 d6:2 a5  b5:2 g5 e5:2 g5  f#5:2 e5 c#5:2 e5  d5:6`,
+      },
+      {
+        wave: 'triangle', vol: 0.12,
+        notes: `
+          d3:3 a2:3  a2:3 e3:3  d3:3 a2:3  g2:3 d3:3  g2:3 d3:3  d3:3 a2:3  a2:3 c#3:3  d3:3 a2:3
+          g2:3 b2:3  d3:3 a2:3  e3:3 b2:3  a2:3 c#3:3  d3:3 f#3:3  g2:3 b2:3  a2:3 c#3:3  d3:3 d2:3`,
+      },
+      { wave: 'noise', vol: 0.022, ring: 0.3, notes: times(16, 'h:2 h h:3') },
+    ],
+  },
+  // High ground and a long way to look, in F lydian.
+  moor: {
+    step: 0.26,
+    voices: [
+      { wave: 'sine', vol: 0.11, ring: 2, notes: 'c5:3 f5 a5:4  g5:3 f5 e5:4  d5:2 f5:2 b5:3 a5  g5:8   a5:3 c6 b5:2 g5:2  a5:2 f5:2 d5:4  e5:2 g5:2 c5:2 e5:2  f5:6 -:2' },
+      { wave: 'triangle', vol: 0.12, ring: 1.3, notes: 'f2:4 c3:4  c3:4 g2:4  g2:4 d3:4  c3:4 e3:4   f2:4 c3:4  d3:4 a2:4  c3:4 g2:4  f2:4 f2:4' },
+      { wave: 'triangle', vol: 0.032, notes: roll('f4 a4 c5', 'e4 g4 c5', 'd4 g4 b4', 'e4 g4 c5', 'f4 a4 c5', 'f4 a4 d5', 'e4 g4 c5', 'f4 a4 c5') },
+    ],
+  },
   // Quick and driving, in D minor.
   boss: {
     step: 0.13,

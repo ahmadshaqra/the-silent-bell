@@ -29,7 +29,7 @@ export function shriek(w: World, e: Enemy): void {
 
 /** Takes health off a boss. `phases` lists the health at which each new phase starts. */
 export function hurtBoss(w: World, e: Enemy, damage: number, phases: readonly number[]): void {
-  e.hp -= damage;
+  e.hp -= damage / e.tough;
   e.flash = FEEL.flashFrames;
   w.freeze = FEEL.hitFreeze;
   w.sfx('hit');

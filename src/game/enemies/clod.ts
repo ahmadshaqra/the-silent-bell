@@ -16,7 +16,7 @@ const isBare = (e: Enemy) => e.phase > 0;
 
 function react(w: World, e: Enemy, { weapon }: Hit): boolean | undefined {
   if (isBare(e) || stuns(weapon)) return undefined;
-  if (weapon !== 'maul' && weapon !== 'blast') {
+  if (weapon !== 'maul' && weapon !== 'quake' && weapon !== 'blast') {
     blockBlow(w, e);
     return true;
   }

@@ -58,34 +58,37 @@ export function drawWall(t: Tile): void {
 }
 
 /** Natural rock: a craggy face where it drops away, a bare top elsewhere. */
+const CLAY = [P.f, P.g, P.h, P.i] as const;
+
 export function drawCliff(t: Tile): void {
-  const { ctx, x, y, tx, ty, at } = t;
+  const { ctx, x, y, tx, ty, theme, at } = t;
+  const [dark, shade, base, light] = theme.cliff ?? CLAY;
   const open = (dx: number, dy: number) => at(dx, dy) !== 'cliff';
   const face = open(0, 1);
-  fill(ctx, face ? P.g : P.h, x, y, 16, 16);
+  fill(ctx, face ? shade : base, x, y, 16, 16);
   if (face) {
     // Each vertical slab catches the light on its left.
     for (let i = 0; i < 4; i++) {
       const top = 3 + Math.floor(hash2(tx * 4 + i, ty) * 4);
-      fill(ctx, P.h, x + i * 4, y + top, 2, 15 - top);
-      fill(ctx, P.f, x + i * 4 + 3, y + 3 + Math.floor(hash2(tx * 4 + i, ty + 9) * 5), 1, 12);
+      fill(ctx, base, x + i * 4, y + top, 2, 15 - top);
+      fill(ctx, dark, x + i * 4 + 3, y + 3 + Math.floor(hash2(tx * 4 + i, ty + 9) * 5), 1, 12);
     }
-    fill(ctx, P.i, x, y, 16, 2);
+    fill(ctx, light, x, y, 16, 2);
     fill(ctx, P[0], x, y + 2, 16, 1);
     fill(ctx, P[0], x, y + 15, 16, 1);
   } else {
     for (let i = 0; i < 3; i++) {
       const [px, py] = [x + Math.floor(hash2(tx + i, ty * 3) * 12), y + 2 + Math.floor(hash2(tx * 3, ty + i) * 11)];
-      fill(ctx, P.g, px, py + 1, 4, 1);
-      fill(ctx, P.i, px, py, 3, 1);
+      fill(ctx, shade, px, py + 1, 4, 1);
+      fill(ctx, light, px, py, 3, 1);
     }
     if (open(0, -1)) {
       fill(ctx, P[0], x, y, 16, 1);
-      fill(ctx, P.i, x, y + 1, 16, 1);
+      fill(ctx, light, x, y + 1, 16, 1);
     }
   }
-  if (open(-1, 0)) sideLines(t, P[0], P.i, 'left');
-  if (open(1, 0)) sideLines(t, P[0], P.f, 'right');
+  if (open(-1, 0)) sideLines(t, P[0], light, 'left');
+  if (open(1, 0)) sideLines(t, P[0], dark, 'right');
 }
 
 export function drawChasm({ ctx, x, y, tx, ty, theme, at }: Tile): void {

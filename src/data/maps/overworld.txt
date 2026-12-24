@@ -55,13 +55,14 @@ room lakeside
   theme field
   title Glasswater Lake
   1 sign Wicklings keep their distance and spit sparks.|A quick sword can swat a spark aside.
+  2 chest coins 60
 map
 TTTT..,,..TTTTTT
 TTTT..,,..TTTTTT
 TT.:1.,,....""TT
 TT~~~~==~~~~""TT
 T~~~~~==~~~~~.TT
-T~~~~~==~~~~~.TT
+T~~2~~==~~~~~.TT
 TT~~~~==~~~~..,,
 TT~~~~==~~~..,,,
 TT""..,,.r..,,TT
@@ -124,7 +125,7 @@ room coast
   2 sign South: the cove. Pedlars land there when the tide is right.
   3 chest coins 10
 map
-~~TTTT.,,.TTTTTT
+TTTTTT.,,.TTTTTT
 ~~TTTT.,,.TTTTTT
 ~~~..:.,,...""TT
 ~~~~...,,..w."TT
@@ -159,8 +160,8 @@ map
 ~~..%%%%%%%%%..T
 ~~.""...w....""T
 ~~~..:....".:""T
-~~~~~~~~~QQTTTTT
-~~~~~~~~~,,TTTTT
+^~~~~~~~~QQTTTTT
+^^^^^^^^^,,TTTTT
 
 room rest
   area overworld 0 2
@@ -272,15 +273,15 @@ room pass
   title Whitestep Pass
   1 sign The bridge went in the spring floods.|Only the mooring posts are left.
 map
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
-T..:....""....TT
-T......w.....".T
+TTTTT,,TTTTTTTTT
+TTTTT,,TTTTTTTTT
+T..:.,,.""....TT
+T....,,w.....".T
 ,,,,P,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,
-~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~
+^~~~~~~~~~~~~~~^
+^~~~~~~~~~~~~~~^
+^~~~~~~~~~~~~~~^
 TT......,,....TT
 TT..1.:.,,P..:TT
 TTTTTTTT,,TTTTTT

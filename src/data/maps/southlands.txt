@@ -7,6 +7,8 @@
 ;                                              kilnyard   3 2
 ;   dunes  -1 3    beach  0 3    tanglewood  1 3    webwood  2 3    mothwood  3 3
 
+rank 1
+
 room crater
   area overworld 3 -1
   theme snow
@@ -142,7 +144,7 @@ room tanglewood
   theme wood
   title Tanglewood
   1 chest coins 25
-  2 sign East: Webwood.|West: the Long Sands.
+  2 sign East: Webwood.|West: the Long Sands.|South: the Salt Road, and Cocklehythe.
 map
 TTTTT,,TTTTTTTTT
 TTTTT,,TTTTTTTTT
@@ -155,8 +157,8 @@ T.....2.,,,,,,,,
 TT..b,,,..TT...T
 TT..bb....TT.."T
 TT.1bb.d.....""T
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
 
 room beach
   area overworld 0 3
@@ -173,10 +175,10 @@ T..............T
 ................
 ................
 T....d......d..T
-~~...........~~~
-~~~~~..e..~~~~~~
-~~~~~~~~~~~~~~~~
-~~~~~~~~~~~~~~~~
+T~...........~~^
+~~~~~..e..~~~~~^
+~~~~~~~~~~~~~~~^
+~~~~~~~~~~~~~~~^
 
 room dunes
   area overworld -1 3

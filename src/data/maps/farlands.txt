@@ -7,6 +7,8 @@
 ;   shoals     -2 3     off dunes
 ;   gullrock   -2 2     north of shoals
 
+rank 1
+
 room shiverpeak
   area overworld 4 -1
   theme snow
@@ -40,8 +42,8 @@ TTTTTTTTTTTTTTTT
 TT.bb.OOO.bb..TT
 T..b..OOO..b...T
 T.....O1O......T
-,,,,,,,,,..w...T
-,,,,,,,,,,.....T
+,,,,,,,,,..w,,,,
+,,,,,,,,,,,,,,,,
 T..2...,,..bb..T
 TT.b..:,,.bb"".T
 TTbbb..,,..b""TT
@@ -54,7 +56,7 @@ room tenterfield
   theme field
   title The Tenterfield
   1 portal weavery
-  2 sign Merrin, weaver.|Knock loudly. The loom is louder.
+  2 sign Merrin, weaver. Knock loudly. The loom is louder.|East: Larkrise. South: the Scald, and don't.
   3 chest coins 25
 map
 TTTTTT.,,.TTTTTT
@@ -64,12 +66,12 @@ T..HHH.,,......T
 T..HHH.,,..EEE.T
 T..H1H.,,......T
 T...,,,,,..EEE.T
-T.2.,,,,,......T
-T"..FFF.,,.....T
+T.2.,,,,,,,,,,,,
+T"..FFF.,,,,,,,,
 T""......,,.c..T
 TT"..:....,,3..T
-TTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTT
+TTTTTTTTTT,,TTTT
+TTTTTTTTTT,,TTTT
 
 room shoals
   area overworld -2 3

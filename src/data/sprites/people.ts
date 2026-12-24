@@ -2,11 +2,11 @@ import { mirrored, recoloured, type Pixels } from '../../engine/sprites';
 import { THING_ART } from './things';
 
 /** Face and clothes shared by the villagers. H is hair, C the coat and D its shaded side. */
-const FACE = ['..0pj0jj', '...0jjjp', '...0jjjj'];
-const COAT = ['..0CCCjj', '.0CCCCCC', '.0CDCCCC', '.0pDCCCC', '..0DCCCC', '..0DDDDD', '...00000'];
+export const FACE = ['..0pj0jj', '...0jjjp', '...0jjjj'];
+export const COAT = ['..0CCCjj', '.0CCCCCC', '.0CDCCCC', '.0pDCCCC', '..0DCCCC', '..0DDDDD', '...00000'];
 
 /** Two frames: standing, and settled one pixel lower as they breathe out. */
-function villager(name: string, half: Pixels, colours: Record<string, string>): Record<string, Pixels> {
+export function villager(name: string, half: Pixels, colours: Record<string, string>): Record<string, Pixels> {
   const stand = recoloured(mirrored(half), colours);
   const settle = ['.'.repeat(16), ...stand.filter((_, i) => i !== stand.length - 3)];
   return { [`${name}0`]: stand, [`${name}1`]: settle };

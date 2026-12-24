@@ -82,7 +82,7 @@ function hide(w: World, e: Enemy): void {
 function appear(w: World, e: Enemy): void {
   const count = T.images[e.phase] + 1;
   const start = Math.random() * Math.PI * 2;
-  const all = [e, ...Array.from({ length: count - 1 }, () => createEnemy('image', 0, 0))];
+  const all = [e, ...Array.from({ length: count - 1 }, () => createEnemy('image', 0, 0, w.room.def))];
   all.forEach((one, i) => {
     one.phase = e.phase;
     one.angle = start + (i / count) * Math.PI * 2;

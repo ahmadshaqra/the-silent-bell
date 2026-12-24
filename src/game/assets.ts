@@ -5,8 +5,12 @@ import { FONT } from '../data/font';
 import { PALETTE } from '../data/palette';
 import { ARMOUR_ART } from '../data/sprites/armour';
 import { BRIAR_ART } from '../data/sprites/briar';
+import { CALLER_ART } from '../data/sprites/callers';
 import { DELVER_ART } from '../data/sprites/delvers';
 import { ENEMY_ART } from '../data/sprites/enemies';
+import { FAR_ART } from '../data/sprites/far';
+import { FAR_FOLK_ART } from '../data/sprites/farFolk';
+import { FAR_GEAR_ART, SEA_ART } from '../data/sprites/farGear';
 import { FOUNDRY_ART } from '../data/sprites/foundry';
 import { GEAR_ART } from '../data/sprites/gear';
 import { GLIMMER_ART } from '../data/sprites/glimmer';
@@ -51,6 +55,11 @@ const ALL_ART: Record<string, Pixels> = {
   ...BRIAR_ART,
   ...GLIMMER_ART,
   ...HOARD_ART,
+  ...CALLER_ART,
+  ...FAR_ART,
+  ...FAR_FOLK_ART,
+  ...FAR_GEAR_ART,
+  ...SEA_ART,
 };
 
 /** Sprites are baked the first time they are needed. */
@@ -71,6 +80,23 @@ export function tintedSprite(name: string, theme: ThemeName): Sprite {
   const key = `${name} ${theme}`;
   let s = baked.get(key);
   if (!s) baked.set(key, (s = bakeSprite(recoloured(ALL_ART[name], tint), PALETTE, PALETTE[5])));
+  return s;
+}
+
+/** What a stronger breed of something looks like, by rank. The first two are as nature made them. */
+const BREEDS = [
+  {},
+  {},
+  { '6': 'b', '7': 's', '8': 't', '9': 'r', a: 'e', k: 'b', l: 'c', m: 'd', q: 'u', r: 'v', g: 'u', h: 'v', i: 'e', c: 's', d: 't', f: 'b' },
+  { '6': 'k', '7': 'k', '8': 'l', '9': 'm', a: 'n', s: 'k', t: 'l', q: 'k', r: 'm', b: 'f', c: 'k', d: 'l', g: '1', h: '2', i: '3', f: '1', '3': 'v' },
+] as const;
+
+/** An enemy in the colours of its rank. */
+export function rankedSprite(name: string, rank: number): Sprite {
+  if (rank < 2) return sprite(name);
+  const key = `${name} ${rank}`;
+  let s = baked.get(key);
+  if (!s) baked.set(key, (s = bakeSprite(recoloured(ALL_ART[name], BREEDS[rank]), PALETTE, PALETTE[5])));
   return s;
 }
 

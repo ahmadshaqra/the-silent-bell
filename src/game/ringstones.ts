@@ -25,10 +25,11 @@ export function answering({ progress, room }: Pick<World, 'progress'> & { room: 
   return RINGSTONES.filter((_, i) => progress.flags.has(noteFlag(BOSSES[i])));
 }
 
-/** The nearest stone on the map that lies in a direction from this one. */
+/** The nearest stone on the map that lies in a direction from this one. Being off to one side counts double, or some could never be picked. */
 export function stoneBeyond(stones: readonly Ringstone[], from: Ringstone, dir: Dir): Ringstone | undefined {
   const { x, y } = DIRS[dir];
-  const away = ({ room }: Ringstone) => ({ dx: room.gx - from.room.gx, dy: room.gy - from.room.gy });
-  const distance = (stone: Ringstone) => Math.hypot(away(stone).dx, away(stone).dy);
-  return stones.filter((s) => away(s).dx * x + away(s).dy * y > 0).sort((a, b) => distance(a) - distance(b))[0];
+  const along = ({ room }: Ringstone) => (room.gx - from.room.gx) * x + (room.gy - from.room.gy) * y;
+  const across = ({ room }: Ringstone) => Math.abs((room.gx - from.room.gx) * y) + Math.abs((room.gy - from.room.gy) * x);
+  const distance = (stone: Ringstone) => along(stone) + across(stone) * 2;
+  return stones.filter((s) => along(s) > 0).sort((a, b) => distance(a) - distance(b))[0];
 }

@@ -30,7 +30,7 @@ function canSlide(w: World, block: Thing, dir: Vec): boolean {
   const tx = block.tx + dir.x;
   const ty = block.ty + dir.y;
   const there = w.room.thingAt(tx, ty);
-  if (!blockAllowed(tx, ty) || w.room.solid(tx, ty) || (there && there.kind !== 'plate')) return false;
+  if (!blockAllowed(tx, ty) || w.room.enemySolid(tx, ty) || (there && there.kind !== 'plate')) return false;
   return ![w.player, ...w.enemies].some((e) => overlaps(e, tileRect(tx, ty)));
 }
 

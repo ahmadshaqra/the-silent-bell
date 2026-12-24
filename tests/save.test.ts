@@ -15,6 +15,9 @@ describe('saving', () => {
       caps: 4,
       darts: 7,
       tonic: 1,
+      broth: 2,
+      sherbet: 0,
+      pie: 1,
       silk: 3,
       cinder: 8,
       equipped: 'caps',
@@ -50,6 +53,16 @@ describe('saving', () => {
     const load = (owned: string[]) => deserialize(JSON.stringify({ ...old, version: 3, owned }), 0, known);
     expect(load(['boots', 'coat'])).toMatchObject({ worn: 'coat', silk: 0, cinder: 0 });
     expect(load(['boots'])).toMatchObject({ worn: null });
+  });
+
+  it('reopens a finished story, and keeps everything that was found on the way', () => {
+    const { broth: _, sherbet: __, pie: ___, ...old } = JSON.parse(serialize({ ...newProgress(0, 'islet'), owned: new Set(['dawn']), coins: 300 }));
+    const pieces = ['hush', 'gulp', 'rime', 'slag', 'skein'].map((boss) => `${boss}-note`);
+    const load = (flags: string[]) => deserialize(JSON.stringify({ ...old, version: 4, flags }), 0, known)!;
+    const done = load([...pieces, 'maro-beaten', 'maro-note', 'restored', 'steeple:seal:7,4', 'stairhush:solved', 'a:chest:1,2']);
+    expect(done).toMatchObject({ checkpoint: 'meadow', coins: 300, broth: 0, owned: new Set(['dawn']) });
+    expect(done.flags).toEqual(new Set([...pieces, 'a:chest:1,2', 'whole']));
+    expect(load(['hush-note'])).toMatchObject({ checkpoint: 'islet', flags: new Set(['hush-note']) });
   });
 
   it('never puts on armour that has not been found', () => {

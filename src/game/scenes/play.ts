@@ -1,17 +1,18 @@
 import type { Ctx } from '../../engine/renderer';
 import { PALETTE as P } from '../../data/palette';
-import { HANDBELL_LINE, HOMECOMING_LINES, PIECES_HOME, STONE_LINE, WHOLE_LINE } from '../../data/script';
+import { CALLINGS_LINE, HANDBELL_LINE, PIECES_HOME, STONE_LINE, STORY, WHOLE_LINE } from '../../data/story';
 import { FEEL } from '../../data/tuning';
 import { font } from '../assets';
 import { say } from '../dialogue';
 import { drawHud } from '../hud';
 import { giveLoot } from '../interact';
-import { piecesHeld } from '../items';
+import { BODY, holds, piecesHeld } from '../items';
 import { findRoom, START_ROOM } from '../maps';
 import { createPause, type Pause } from '../pause';
-import { RESTORED, writeSave } from '../save';
+import { RESTORED, WHOLE, writeSave } from '../save';
 import { exitDirection, iris, irisIn, portalUnder, slideTo, takePortal, type Transition } from '../transitions';
 import type { Game, Progress, Scene, World } from '../state';
+import { sail } from '../sail';
 import { ringFor } from '../travel';
 import { DAWN } from '../vista';
 import { HUD_H, isBoss, ROOM_H, type BossKind } from '../types';
@@ -56,33 +57,40 @@ export function createPlay(game: Game, progress: Progress): Scene & { world: Wor
   function carryHome(boss: BossKind): void {
     if (boss === 'maro') return game.go(createEnding(game, progress));
     progress.checkpoint = START_ROOM;
+    if (holds(progress, BODY)) progress.flags.add(WHOLE);
     writeSave(progress);
     const held = piecesHeld(progress).length;
     const awake = progress.flags.has(RESTORED);
-    const lines = [...HOMECOMING_LINES[boss], STONE_LINE, awake ? WHOLE_LINE : PIECES_HOME[held]];
-    game.go(createHomecoming(game, lines, awake ? DAWN : held, () => game.go(createPlay(game, progress))));
+    const lines = [...STORY[boss].home, STONE_LINE, awake ? WHOLE_LINE : PIECES_HOME[held]];
+    game.go(createHomecoming(game, lines, awake ? DAWN : Math.ceil(held / 2), () => game.go(createPlay(game, progress))));
   }
 
-  /** There is no use for the handbell until something is awake to hear it. */
-  function offerHandbell(): void {
-    if (world.dialogue || progress.owned.has('handbell') || piecesHeld(progress).length === 0) return;
-    say(world, HANDBELL_LINE, () => giveLoot(world, { item: 'handbell', amount: 1 }));
+  /** Odda has something to say when the first piece comes home, and again when the bell is whole and it isn't enough. */
+  function hearOdda(): void {
+    const { owned, flags } = progress;
+    if (world.dialogue) return;
+    if (!owned.has('handbell') && piecesHeld(progress).length > 0) say(world, HANDBELL_LINE, () => giveLoot(world, { item: 'handbell', amount: 1 }));
+    else if (flags.has(WHOLE) && !flags.has('callings')) {
+      flags.add('callings');
+      say(world, CALLINGS_LINE);
+    }
   }
 
   function run(): void {
     updateWorld(world);
-    if (world.room.def.id === START_ROOM && world.player.state === 'walk') offerHandbell();
+    if (world.room.def.id === START_ROOM && world.player.state === 'walk') hearOdda();
     autosave();
     if (banner.title !== world.room.def.title) banner = { title: world.room.def.title, time: 0 };
     banner.time++;
     // Once it has been rung again, the bell keeps the hours.
     if (progress.flags.has(RESTORED) && world.room.def.id === START_ROOM && world.time % FEEL.tollEvery === FEEL.firstToll) game.sfx('bell');
 
-    const { homeward, calling, player } = world;
+    const { homeward, calling, sailing, player } = world;
     const exit = exitDirection(world);
     const door = portalUnder(world);
     if (homeward) transition = iris(world, () => carryHome(homeward));
     else if (calling && player.state === 'walk') transition = ringFor(world, calling);
+    else if (sailing) transition = sail(world, sailing);
     else if (exit) transition = slideTo(world, exit);
     else if (door) transition = takePortal(world, door);
     else if (player.state === 'dead' && player.timer > FEEL.deathFrames) {

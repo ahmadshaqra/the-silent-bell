@@ -1,0 +1,145 @@
+; Emberfell. Order of play: emberdoor > emberhub > emberwell (blocks) > quakestone > emberhub (cracked west wall)
+; > embervault (key) > emberhub (north lock) > embersteps, through a cracked wall > embereye.
+
+rank 2
+
+room emberdoor
+  area noon 0 3
+  theme ember
+  title Emberfell
+  1 portal emberfell
+  2 sign When it looks at you, look for a pillar.
+map
+#######..#######
+#p............p#
+#..+........+..#
+#..............#
+#~~~~..oo..~~~~#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#~~~~..oo..~~~~#
+#..............#
+#..............#
+#.2....@.......#
+#p............p#
+#######1########
+
+room emberhub
+  area noon 0 2
+  theme ember
+  title Emberfell
+map
+#######D########
+#p............p#
+#..o........o..#
+#..............#
+#..o..~~~~..o..#
+#.....~~~~.....#
+X.....~~~~......
+X.....~~~~......
+#..o..~~~~..o..#
+#..!........!..#
+#..o........o..#
+#p............p#
+#######..#######
+
+room emberwell
+  area noon 1 2
+  theme ember
+  title Emberfell
+map
+#######GG#######
+#p............p#
+#..............#
+#..s........s..#
+#..............#
+#....B....B....#
+......~~~~.....#
+......~~~~.....#
+#....o....o....#
+#......!.......#
+#..............#
+#p............p#
+################
+
+room emberkiln
+  area noon 1 1
+  theme ember
+  title Emberfell
+  1 chest quake
+  2 chest coins 60
+  3 chest tonic
+map
+################
+#2.#........#3.#
+#..#...1....#..#
+#XX#........#XX#
+#..............#
+#~~~~......~~~~#
+#~~~~......~~~~#
+#..............#
+#...!......!...#
+#..............#
+#p............p#
+#p............p#
+#######..#######
+
+room embervault
+  area noon -1 2
+  theme ember
+  title Emberfell
+  1 chest key
+  2 sign A page, gone brown at the edges.|She ran home for soup at the noon bell, with her boots undone, every day of her life. I still put out two bowls.|I have brought it where it is always noon. It can ring there, and leave my table alone.
+map
+################
+#p............p#
+#.1.2.o..+.o...#
+#..............#
+#~~~~~~~~~~~~..#
+#~~~~~~~~~~~~..#
+#...............
+#...............
+#..~~~~~~~~~~~~#
+#..~~~~~~~~~~~~#
+#......!.......#
+#pp..........pp#
+################
+
+room embersteps
+  area noon 0 1
+  theme ember
+  title Emberfell
+  1 sign Carved beside the door:|At noon, stand behind something.|When noon has passed, don't.
+map
+#######.########
+#p............p#
+#..1...@.......#
+#..............#
+######XXXX######
+#..............#
+#..!........!..#
+#..............#
+#~~~~~~..~~~~~~#
+#~~~~~~..~~~~~~#
+#..............#
+#p............p#
+#######.########
+
+room embereye
+  area noon 0 0
+  theme ember
+  title The Sundial
+map
+################
+#p............p#
+#..............#
+#...o......o...#
+#..............#
+#..............#
+#......[.......#
+#..............#
+#..............#
+#...o......o...#
+#..............#
+#p............p#
+#######S########

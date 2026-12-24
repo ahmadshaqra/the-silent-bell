@@ -2,22 +2,32 @@ import { ITEMS } from '../data/items';
 import { ENEMIES, SPAWN, TERRAIN, THINGS } from '../data/legend';
 import cinderworks from '../data/maps/cinderworks.txt?raw';
 import cistern from '../data/maps/cistern.txt?raw';
+import dawnwatch from '../data/maps/dawnwatch.txt?raw';
+import drownedlight from '../data/maps/drownedlight.txt?raw';
+import duskholm from '../data/maps/duskholm.txt?raw';
+import eastlands from '../data/maps/eastlands.txt?raw';
+import emberfell from '../data/maps/emberfell.txt?raw';
+import extremes from '../data/maps/extremes.txt?raw';
 import farlands from '../data/maps/farlands.txt?raw';
 import interiors from '../data/maps/interiors.txt?raw';
+import lodgings from '../data/maps/lodgings.txt?raw';
 import merrow from '../data/maps/merrow.txt?raw';
 import oak from '../data/maps/oak.txt?raw';
 import overworld from '../data/maps/overworld.txt?raw';
 import rimehold from '../data/maps/rimehold.txt?raw';
+import seaward from '../data/maps/seaward.txt?raw';
 import southlands from '../data/maps/southlands.txt?raw';
 import star from '../data/maps/star.txt?raw';
 import stair from '../data/maps/stair.txt?raw';
 import steeple from '../data/maps/steeple.txt?raw';
 import threadhouse from '../data/maps/threadhouse.txt?raw';
 import undercroft from '../data/maps/undercroft.txt?raw';
+import winterdeep from '../data/maps/winterdeep.txt?raw';
 import { THEMES } from '../data/themes';
 import { BOSSES, COLS, DIRS, ROWS, RULES, type BossKind, type Dir, type Loot, type LootKind, type RoomDef, type Rule, type ThemeName, type ThingDef } from './types';
 
 type Params = Omit<ThingDef, 'tx' | 'ty'>;
+type Owned = ReadonlySet<string>;
 const SPECIAL_FLOORS = ',_%i=<>{}';
 type Fail = (why: string) => never;
 
@@ -25,17 +35,20 @@ type Fail = (why: string) => never;
 export function parseMaps(source: string): RoomDef[] {
   const lines = source.split('\n').map((line) => line.trimEnd());
   const rooms: RoomDef[] = [];
+  let rank = 0;
   for (let i = 0; i < lines.length; i++) {
+    // A line of its own, for every room below it.
+    if (lines[i].startsWith('rank ')) rank = Number(lines[i].slice(5));
     if (!lines[i].startsWith('room ')) continue;
     const mapAt = lines.indexOf('map', i);
     if (mapAt < 0) throw new Error(`"${lines[i]}" has no map`);
-    rooms.push(parseRoom(lines[i].slice(5).trim(), lines.slice(i + 1, mapAt), lines.slice(mapAt + 1, mapAt + 1 + ROWS)));
+    rooms.push(parseRoom(lines[i].slice(5).trim(), lines.slice(i + 1, mapAt), lines.slice(mapAt + 1, mapAt + 1 + ROWS), rank));
     i = mapAt + ROWS;
   }
   return rooms;
 }
 
-function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
+function parseRoom(id: string, header: string[], grid: string[], rank: number): RoomDef {
   const fail: Fail = (why) => {
     throw new Error(`Room "${id}": ${why}`);
   };
@@ -67,12 +80,15 @@ function parseRoom(id: string, header: string[], grid: string[]): RoomDef {
         enemies.push({ kind: ENEMIES[ch], tx, ty });
         if (ENEMIES[ch] === 'lurker') return '~';
       } else if (ch === SPAWN) spawn = { x: tx, y: ty };
-      else if (/\d/.test(ch)) things.push({ ...parseParams(field(ch), fail), tx, ty });
-      else fail(`unknown map character "${ch}"`);
+      else if (/\d/.test(ch)) {
+        const params = parseParams(field(ch), fail);
+        things.push({ ...params, tx, ty });
+        if (params.kind === 'boat') return '~';
+      } else fail(`unknown map character "${ch}"`);
       return under;
     }).join('');
   });
-  return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), rules, terrain, things, enemies, spawn };
+  return { id, area, gx: Number(gx), gy: Number(gy), theme, title: field('title'), rules, rank, terrain, things, enemies, spawn };
 }
 
 /**
@@ -87,7 +103,7 @@ function parseParams(line: string, fail: Fail): Params {
 
 function parseObject(text: string, fail: Fail): Params {
   const [kind, ...rest] = text.split(' ');
-  if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal') return { kind, text: rest.join(' ') };
+  if (kind === 'sign' || kind === 'grave' || kind === 'npc' || kind === 'portal' || kind === 'boat') return { kind, text: rest.join(' ') };
   if (kind === 'cannon' && rest[0] in DIRS) return { kind, text: rest[0] };
   if (kind === 'ringstone' && BOSSES.includes(rest[0] as BossKind)) return { kind, text: rest[0] };
   if (kind === 'chest') return { kind, loot: parseLoot(rest, fail) };
@@ -105,8 +121,9 @@ function parseLoot([item, count = '1']: string[], fail: Fail): Loot {
 }
 
 export const ROOMS: readonly RoomDef[] = [
-  overworld, southlands, farlands, interiors,
-  undercroft, cistern, rimehold, cinderworks, threadhouse, steeple, stair,
+  overworld, southlands, farlands, eastlands, seaward, extremes, interiors, lodgings,
+  undercroft, cistern, rimehold, cinderworks, threadhouse,
+  drownedlight, duskholm, emberfell, dawnwatch, winterdeep, steeple, stair,
   oak, star, merrow,
 ].flatMap(parseMaps);
 
@@ -123,6 +140,22 @@ export const isCheckpoint = (id: string) => ROOMS.some((r) => r.id === id && r.s
 
 const inside = (tx: number, ty: number) => tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS;
 export const terrainAt = (room: RoomDef, tx: number, ty: number) => (inside(tx, ty) ? TERRAIN[room.terrain[ty][tx]] : undefined);
+
+/** Whether somebody with these things could stand there, or swim: floor, water with the fins on, or light seen through the lens. */
+export function hasFooting(room: RoomDef, tx: number, ty: number, owned: Owned): boolean {
+  const ground = terrainAt(room, tx, ty);
+  if (!ground) return false;
+  const { chasm, lava } = THEMES[room.theme];
+  return ground.walk || (ground.art === 'lightway' && owned.has('lens')) || (ground.art === 'water' && owned.has('fins') && !chasm && !lava);
+}
+
+/** Where to step ashore from a boat. */
+export function landing(room: RoomDef, { tx, ty }: ThingDef): { tx: number; ty: number } {
+  const beside = Object.values(DIRS).map(({ x, y }) => ({ tx: tx + x, ty: ty + y }));
+  const dry = beside.find((t) => terrainAt(room, t.tx, t.ty)?.walk);
+  if (!dry) throw new Error(`Nowhere to land in "${room.id}"`);
+  return dry;
+}
 
 /** The tile a portal is used from: below it if there is floor there, otherwise above. */
 export function doorstep(room: RoomDef, { tx, ty }: ThingDef): { tx: number; ty: number; facing: Dir } {

@@ -24,11 +24,13 @@ interface ShotOptions {
   /** Frames before it fizzles out. Unlimited unless given. */
   life?: number;
   friendly?: boolean;
+  /** Goes on through whatever it hits. */
+  piercing?: boolean;
 }
 
-export function fireShot(w: World, x: number, y: number, dir: Vec, { speed, damage, art, life = Infinity, friendly = false }: ShotOptions): void {
+export function fireShot(w: World, x: number, y: number, dir: Vec, { speed, damage, art, life = Infinity, friendly = false, piercing }: ShotOptions): void {
   const size = SIZE[art];
-  w.shots.push({ x: x - size / 2, y: y - size / 2, w: size, h: size, vx: dir.x * speed, vy: dir.y * speed, damage, art, life, friendly });
+  w.shots.push({ x: x - size / 2, y: y - size / 2, w: size, h: size, vx: dir.x * speed, vy: dir.y * speed, damage, art, life, friendly, ...(piercing && { struck: new Set() }) });
 }
 
 export function updateShots(w: World): void {
@@ -63,9 +65,13 @@ function flyOnward(w: World, s: Shot): boolean {
   // Anything turned back by a mirror counts as part of what Fenn is wearing.
   const weapon = WEAPONS[s.art] ?? 'armour';
   for (const e of w.enemies) {
-    if (overlaps(s, e) && hitEnemy(w, e, { weapon, damage: s.damage, from: w.player })) return false;
+    if (s.struck?.has(e) || !overlaps(s, e) || !hitEnemy(w, e, { weapon, damage: s.damage, from: w.player })) continue;
+    if (!s.struck) return false;
+    s.struck.add(e);
   }
-  if (w.room.things.some((t) => overlaps(s, t) && affectThing(w, t, weapon))) return false;
+  // The ring thrown by the noon blade is as good as a flame.
+  const lit = s.art === 'beam' && w.progress.owned.has('noon');
+  if (w.room.things.some((t) => overlaps(s, t) && (affectThing(w, t, weapon) || (lit && affectThing(w, t, 'flame'))))) return false;
   return s.art === 'flame' || !touchesSolid(s, w.room.shotSolid) || popShot(w, s);
 }
 

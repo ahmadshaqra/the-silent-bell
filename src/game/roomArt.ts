@@ -35,8 +35,8 @@ export function bakeRoom(def: RoomDef): HTMLCanvasElement {
     // Doorways are set into walls, so whatever is beside them should draw as if unbroken.
     const portal = def.things.some((t) => t.kind === 'portal' && t.tx === cx && t.ty === cy);
     const { art, brittle } = TERRAIN[def.terrain[cy][portal && cx > 0 ? cx - 1 : cx]];
-    // Glass comes and goes, so only the drop beneath it is painted here.
-    return brittle ? 'water' : art;
+    // Glass comes and goes, and light can only be seen through the lens, so only what is beneath them is painted here.
+    return brittle || art === 'lightway' ? 'water' : art;
   };
 
   eachTile((tx, ty) => {

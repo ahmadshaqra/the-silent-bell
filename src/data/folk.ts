@@ -1,6 +1,7 @@
 import { ECHOES, echoesFound } from '../game/echoes';
 import type { Progress } from '../game/state';
 import { CRESTS, type Belonging, type Crest, type Loot } from '../game/types';
+import { FAR_FOLK_LINES, FAR_FOLK_THANKS } from './farFolk';
 import { PLANTED } from './quests';
 
 /** What an NPC says. "|" starts a new page. */
@@ -33,6 +34,7 @@ const CREST_PLACES: Readonly<Record<Crest, string>> = {
 
 /** The people of the outer vale, and anyone whose business is mostly a side quest. */
 export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
+  ...FAR_FOLK_LINES,
   bram: (p) => ({
     text: p.owned.has('coat')
       ? 'Wear it in health. You move like somebody who has stopped thinking about their feet.'
@@ -112,6 +114,7 @@ export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
 };
 
 export const FOLK_THANKS: Readonly<Record<string, string>> = {
+  ...FAR_FOLK_THANKS,
   merrin: 'I heard it over the loom. Over the LOOM. I had to stop and hold on to something.|Thank you, Fenn. I had the same thread in my fingers all day, and I never minded once.',
   quill: 'Bong! Right across the water! Every gull on the rock got up at once, and for a moment it was positively grand.|Thank you, Fenn. I have been telling them I taught you everything.',
   ysolde: "There it is. I had thought I only remembered it.|Thank you, Fenn. It is a long time to listen for something.",

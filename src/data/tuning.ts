@@ -18,7 +18,7 @@ export const PLAYER = {
   cornerReach: 7,
   cornerSpeed: 1,
   health: 6,
-  maxHealth: 32,
+  maxHealth: 52,
   invulnFrames: 60,
   knockSpeed: 3,
   hurtFrames: 9,
@@ -43,6 +43,10 @@ export const DASH = {
   rest: 12,
   /** With the cape: longest time over a gap. Enough for two tiles, never for three. */
   aloft: 17,
+  /** With the windcloak: three tiles, never four. */
+  glide: 24,
+  /** Pause before the next one for anybody who has learned the twinstep. */
+  twinRest: 2,
   fallDamage: 1,
   /** Images left behind: how many, how many frames apart, and how far back the trail goes. */
   ghosts: 3,
@@ -52,7 +56,7 @@ export const DASH = {
 
 export const SWORD = {
   /** From the plain sword up, one for each blade upgrade. */
-  damage: [1, 2, 3, 4, 5],
+  damage: [1, 2, 3, 4, 5, 6, 8, 10],
   /** Swing phases: a short wind-up, the frames that can hit, then recovery. */
   windup: 2,
   active: 7,
@@ -91,6 +95,24 @@ export const ARMOUR = {
 export const SPOILS = { skitter: { item: 'silk', chance: 0.45 }, ember: { item: 'cinder', chance: 0.45 }, clod: { item: 'cinder', chance: 0.6 } } as const;
 
 /** Hold the button to wind up, then let go. */
+/** In the water. How much of full speed is left, and how often there is a stroke to be heard. */
+export const SWIM = { pace: 0.62, stroke: 34 } as const;
+
+/** Out in the heat or the cold without the right suit or a meal, half a heart goes this often. */
+export const CLIMATE = { every: 130 } as const;
+
+/** What each dish gives back, and how long it goes on helping. A pie adds guard for as long as it lasts. */
+export const MEALS = { broth: { heals: 4, lasts: 4500 }, sherbet: { heals: 4, lasts: 4500 }, pie: { heals: 8, lasts: 3600 }, guard: 2, hamper: 2 } as const;
+
+/**
+ * What changes as the story goes on, for rooms of rank 0 to 3: how much more health everything has, how much
+ * harder it hits, and how many frames pass before it gets an extra one to act in.
+ */
+export const RANK = { health: [1, 1.5, 3, 4.5], harm: [0, 0, 1, 2], haste: [Infinity, Infinity, 3, 2] } as const;
+
+/** However little a boss had the first time, its echo has all of this. */
+export const ECHO_HEALTH = 90;
+
 export const SPIN = { charge: 36, frames: 20, sweep: 7.4, power: 2, pace: 0.75, moveFactor: 0.3 } as const;
 
 /** A thrust out of a dash. */
@@ -100,6 +122,9 @@ export const LUNGE = { frames: 11, recover: 6, speed: 3.6, reach: 24, bonus: 1 }
 export const BEAM = { speed: 4.2, life: 32, share: 0.5 } as const;
 
 export const MAUL = { windup: 11, frames: 25, reach: 15, size: 24, damage: 4 } as const;
+
+/** The ring that runs out from the maul once the ground has learned to answer it. */
+export const QUAKE = { radius: 44, damage: 3 } as const;
 
 export const DARTS = { speed: 5, life: 26, damage: 2 } as const;
 
@@ -163,12 +188,23 @@ export const ENEMY_STATS = {
   geode: { w: 13, h: 12, hp: 3, touch: 1 },
   filcher: { w: 11, h: 9, hp: 3, touch: 0 },
   image: { w: 18, h: 22, hp: 1, touch: 1 },
+  nipper: { w: 16, h: 10, hp: 3, touch: 1 },
+  wisp: { w: 12, h: 12, hp: 2, touch: 1 },
+  scorcher: { w: 13, h: 11, hp: 4, touch: 1 },
+  gazer: { w: 14, h: 12, hp: 4, touch: 1 },
+  revenant: { w: 13, h: 13, hp: 6, touch: 1 },
+  frostling: { w: 14, h: 11, hp: 3, touch: 1 },
   hush: { w: 28, h: 24, hp: 18, touch: 1 },
   gulp: { w: 32, h: 20, hp: 22, touch: 1 },
   rime: { w: 26, h: 22, hp: 24, touch: 1 },
   slag: { w: 38, h: 24, hp: 30, touch: 1 },
   skein: { w: 26, h: 20, hp: 32, touch: 1 },
-  maro: { w: 14, h: 16, hp: 48, touch: 1 },
+  squall: { w: 30, h: 16, hp: 84, touch: 0 },
+  snuffer: { w: 18, h: 18, hp: 72, touch: 1 },
+  glare: { w: 24, h: 18, hp: 80, touch: 1 },
+  vane: { w: 20, h: 18, hp: 88, touch: 1 },
+  still: { w: 12, h: 13, hp: 100, touch: 1 },
+  maro: { w: 14, h: 16, hp: 120, touch: 1 },
   briar: { w: 32, h: 26, hp: 30, touch: 1 },
   glimmer: { w: 18, h: 22, hp: 46, touch: 1 },
   hoard: { w: 34, h: 22, hp: 48, touch: 1 },
@@ -308,8 +344,89 @@ export const FILCHER = {
   fleeSpeed: 1.35,
 } as const;
 
-/** Icicles and falling stones: how long the shadow warns, and how much of that is the drop itself. */
-export const HAZARD = { warning: 52, fall: 13, size: 15, damage: 1 } as const;
+export const NIPPER = {
+  speed: 1.35,
+  stride: [34, 60],
+  /** How much of each step goes towards the player rather than round them. */
+  close: 0.35,
+  reach: 44,
+  windup: 20,
+  lungeSpeed: 3.1,
+  lungeFrames: 14,
+  snap: 2,
+  tired: 58,
+} as const;
+
+export const WISP = {
+  speed: 0.95,
+  /** How fast it circles, in radians a frame, and how much it closes in as it goes. */
+  swirl: 0.045,
+  close: 0.55,
+  drift: [50, 90],
+  reach: 74,
+  windup: 30,
+  rushSpeed: 2.7,
+  rushFrames: 30,
+  tired: 64,
+} as const;
+
+export const SCORCHER = {
+  speed: 0.75,
+  stride: [18, 32],
+  lane: 11,
+  reach: 92,
+  windup: 28,
+  /** A breath: how long, how often a flame leaves, how much it wavers, and how far each one gets. */
+  breath: 60,
+  gap: 6,
+  wobble: 0.16,
+  shotSpeed: 2.2,
+  life: 34,
+  tired: [44, 70],
+} as const;
+
+export const GAZER = {
+  /** Beam: how fast it comes round in radians a frame, how far away it starts, and how long it stays open. */
+  turn: 0.017,
+  lead: 1.1,
+  sweep: 170,
+  reach: 130,
+  windup: 36,
+  shut: [80, 120],
+  burn: 2,
+} as const;
+
+export const REVENANT = {
+  speed: 0.7,
+  stride: [18, 30],
+  reach: 48,
+  /** The first blow of a string is slow. The rest are not. */
+  windup: 28,
+  quick: 15,
+  blows: 3,
+  lungeSpeed: 3.2,
+  lungeFrames: 12,
+  blow: 2,
+  tired: 62,
+} as const;
+
+export const FROSTLING = {
+  speed: 0.5,
+  stride: [30, 60],
+  sight: 100,
+  windup: 24,
+  /** A slide: how quickly it gathers speed, the most it can reach, and how long it lasts. */
+  push: 0.09,
+  topSpeed: 3.4,
+  slide: 80,
+  tired: 46,
+  shards: 6,
+  shardSpeed: 1.7,
+  shardLife: 34,
+} as const;
+
+/** Icicles and falling stones: how long the shadow warns, and how much of that is the drop itself, or the flash if it is lightning. */
+export const HAZARD = { warning: 52, fall: 13, strike: 6, size: 15, damage: 1 } as const;
 
 /** Shared by every boss. */
 export const BOSS = {
@@ -458,9 +575,149 @@ export const SKEIN = {
   brood: 3,
 } as const;
 
+export const SQUALL = {
+  phases: [46],
+  /** How high it hangs, and how fast it gets up there and comes down again. */
+  height: 44,
+  rise: 1.2,
+  fall: 5,
+  speed: [0.7, 0.95],
+  hover: [70, 45],
+  /** Lightning: bolts in a string, the gap between them, and how many more land round about each time. */
+  strikes: [4, 6],
+  every: [36, 28],
+  strays: [0, 1],
+  scatter: 62,
+  /** A bolt that comes down this close to a rod goes to the rod. */
+  earth: 25,
+  exposed: [150, 135],
+  /** Wind: how long, the breath before it, and how hard it pushes. */
+  gust: 130,
+  breath: 30,
+  push: [0.65, 0.9],
+  hailEvery: [32, 24],
+  fanGap: 0.34,
+  hailSpeed: 1.9,
+  hailDamage: 1,
+  ring: 12,
+} as const;
+
 /** Values in threes are for each phase. */
+export const SNUFFER = {
+  phases: [48, 24],
+  /** How near a lit torch it has to be before there is anything of it to hit. */
+  light: 40,
+  prowl: [85, 65, 50],
+  speed: [0.6, 0.75, 0.9],
+  /** How fast it goes to a light, how far below the flame it stops, how long it takes to put it out, and how many blows it stands for first. */
+  haste: [1.6, 1.9, 2.2],
+  beside: 14,
+  snuff: [130, 115, 100],
+  patience: [4, 4, 3],
+  /** Thrown out as the light goes. */
+  ring: [8, 12, 14],
+  ringSpeed: 1.6,
+  ringDamage: 1,
+  vanish: 40,
+  swoops: [1, 2, 3],
+  windup: 38,
+  rewindup: 20,
+  aimLock: 12,
+  swoopSpeed: [3.1, 3.4, 3.7],
+  swoopFrames: 48,
+  swoopDamage: 2,
+  wisps: 2,
+} as const;
+
+export const GLARE = {
+  phases: [54, 27],
+  height: 16,
+  fall: 3,
+  /** The figure of eight it drifts in. */
+  lap: 70,
+  roam: { x: 66, y: 34 },
+  speed: [0.9, 1.1, 1.3],
+  hover: [60, 45, 36],
+  /** Attacks before each flare. */
+  attacks: [1, 2, 2],
+  spit: 100,
+  spitEvery: [12, 11, 10],
+  arms: [2, 3, 3],
+  turn: 0.31,
+  shotSpeed: 1.6,
+  shotDamage: 1,
+  /** A beam that comes round: how long, how fast in radians a frame, and how far off it starts. */
+  sweep: 150,
+  sweepTurn: 0.017,
+  lead: 1.2,
+  beamDamage: 2,
+  /** Time to get behind something. */
+  charge: [130, 110, 95],
+  flareDamage: 4,
+  exposed: [170, 155, 145],
+  /** Knocked down by a quake instead. */
+  jolted: 100,
+  ring: 14,
+} as const;
+
+export const VANE = {
+  phases: [60, 30],
+  /** How fast it comes round, in radians a frame, and how far round counts as behind it. */
+  turn: [0.026, 0.031, 0.036],
+  guard: 1.75,
+  speed: 0.4,
+  pause: [110, 90, 75],
+  windup: 44,
+  aimTurn: 0.12,
+  aimLock: 14,
+  chargeSpeed: [3.3, 3.7, 4],
+  chargeFrames: 220,
+  bounces: [0, 1, 2],
+  chargeDamage: 2,
+  exposed: [130, 120, 110],
+  /** How fast it spins when it is dizzy. */
+  whirl: 0.35,
+  crow: 100,
+  crowEvery: [45, 32, 24],
+  feathers: [12, 14, 16],
+  featherSpeed: 1.6,
+  featherDamage: 1,
+  gust: 170,
+  breath: 30,
+  gustTurn: 0.014,
+  push: 0.85,
+  featherEvery: 9,
+  spread: 0.9,
+  /** Half the length of the arrow, and how flat it looks from above. */
+  arrow: 19,
+  tilt: 0.75,
+} as const;
+
+export const STILL = {
+  phases: [66, 33],
+  speed: 2.2,
+  copy: [170, 140, 120],
+  /** What it throws back when somebody swings at it. */
+  answerSpeed: 2.4,
+  /** Coming over to finish it: blows in a string, the wait before each, and how fast. */
+  strikes: [1, 2, 3],
+  windup: 40,
+  rewindup: 22,
+  aimLock: 12,
+  strikeSpeed: [3.9, 4.2, 4.5],
+  strikeFrames: 44,
+  strikeDamage: 2,
+  exposed: [125, 115, 110],
+  shards: 12,
+  shardSpeed: 1.8,
+  shardDamage: 1,
+  icicleEvery: 40,
+} as const;
+
 export const MARO = {
-  phases: [32, 16],
+  phases: [80, 40],
+  /** Chimes it takes to break the silence. */
+  chimes: [1, 2, 3],
   /** Phase in which the light goes out. */
   darkPhase: 2,
   /** How long he stays open after a chime breaks the silence. */
@@ -605,7 +862,7 @@ export const LANTERN = { damage: 1, reach: 11, speed: 1.8, life: 14 } as const;
 export const CAPS = { fuse: 80, reach: 13, atOnce: 3, radius: 24, damage: 3, selfRadius: 17, selfDamage: 2 } as const;
 
 /** The most of each you can carry. The satchel doubles it. */
-export const SUPPLIES = { caps: 20, darts: 30, tonic: 3 } as const;
+export const SUPPLIES = { caps: 20, darts: 30, tonic: 3, broth: 3, sherbet: 3, pie: 3 } as const;
 
 export const BLOCK = { slideSpeed: 1, iceSpeed: 2 } as const;
 
@@ -621,6 +878,17 @@ export const TRANSITION = {
   iris: 26,
   /** How far inside the next screen the player lands. */
   inset: 2,
+} as const;
+
+/** Crossing by boat. Each of these is the frame the next part starts on. */
+export const VOYAGE = {
+  /** Fenn climbs in, and the boat puts out. */
+  aboard: 12,
+  sea: 74,
+  land: 254,
+  ashore: 312,
+  done: 324,
+  speed: 0.95,
 } as const;
 
 /** Travelling by handbell. Each of these is the frame the next part starts on. */

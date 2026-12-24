@@ -2,15 +2,15 @@ import { centerX, centerY, eject, moveBox, overlaps } from '../../engine/collisi
 import type { Ctx } from '../../engine/renderer';
 import { drawSprite } from '../../engine/sprites';
 import { PALETTE as P } from '../../data/palette';
-import { ARMOUR, ENEMY_RECOVER, ENEMY_STATS, FEEL, STUN, SWORD } from '../../data/tuning';
-import { sprite } from '../assets';
+import { ARMOUR, ENEMY_RECOVER, ENEMY_STATS, FEEL, RANK, STUN, SWORD } from '../../data/tuning';
+import { rankedSprite } from '../assets';
 import { wears } from '../armour';
 import { knockback } from '../combat';
 import { hurtPlayer } from '../harm';
 import { burst } from '../particles';
 import { dropLoot, dropSpoils } from '../pickups';
 import type { Enemy, World } from '../state';
-import type { EnemyKind } from '../types';
+import { isBoss, type EnemyKind } from '../types';
 import { briar } from './briar';
 import { charger } from './charger';
 import { clod } from './clod';
@@ -21,23 +21,35 @@ import { filcher } from './filcher';
 import { flitter } from './flitter';
 import { geode } from './geode';
 import { glimmer, image } from './glimmer';
+import { frostling } from './frostling';
+import { gazer } from './gazer';
+import { glare } from './glare';
 import { gulp } from './gulp';
 import { hoard } from './hoard';
 import { hush } from './hush';
 import { husk } from './husk';
 import { lurker } from './lurker';
 import { maro } from './maro';
+import { nipper } from './nipper';
+import { revenant } from './revenant';
 import { rime } from './rime';
+import { scorcher } from './scorcher';
 import { shooter } from './shooter';
 import { skein } from './skein';
 import { skitter } from './skitter';
 import { fist, slag } from './slag';
 import { snapper } from './snapper';
+import { snuffer } from './snuffer';
+import { squall } from './squall';
+import { still } from './still';
+import { vane } from './vane';
 import { wanderer } from './wanderer';
+import { wisp } from './wisp';
 
 const TYPES: Record<EnemyKind, EnemyType> = {
   wanderer, charger, shooter, lurker, flitter, husk, ember, clod, digger, skitter, fist, snapper, geode, filcher, image,
-  hush, gulp, rime, slag, skein, maro, briar, glimmer, hoard,
+  nipper, wisp, scorcher, gazer, revenant, frostling,
+  hush, gulp, rime, slag, skein, squall, snuffer, glare, vane, still, maro, briar, glimmer, hoard,
 };
 
 export function updateEnemies(w: World): void {
@@ -57,6 +69,8 @@ export function updateEnemies(w: World): void {
       continue;
     }
     e.timer--;
+    // Further on, nobody hangs about.
+    if (!isBoss(e.kind) && (e.state === 'rest' || e.state === 'walk') && w.time % RANK.haste[e.rank] === 0 && e.timer > 1) e.timer--;
     if (w.time > FEEL.roomGrace) type.update(w, e);
     const damage = type.touch ? type.touch(e) : e.state === 'dazed' ? 0 : ENEMY_STATS[e.kind].touch;
     if (damage === 0 || !overlaps(e, w.player) || !hurtPlayer(w, damage, e, type.burns)) continue;
@@ -108,13 +122,14 @@ export const isWalking = (e: Enemy) => !TYPES[e.kind].free;
 
 export const castsShadow = (e: Enemy) => TYPES[e.kind].shadow?.(e) ?? true;
 
-export function drawEnemy(ctx: Ctx, e: Enemy, time: number): void {
+export function drawEnemy(ctx: Ctx, e: Enemy, w: World): void {
+  const { time } = w;
   const type = TYPES[e.kind];
   let top = e.y - 12;
-  if (type.draw) type.draw(ctx, e, time);
+  if (type.draw) type.draw(ctx, e, time, w);
   else {
     const step = e.stun > 0 ? 0 : (time >> (e.state === 'rush' ? 2 : 3)) & 1;
-    const img = sprite(type.art?.(e, step) ?? e.kind + (e.state === 'walk' ? step : 0));
+    const img = rankedSprite(type.art?.(e, step) ?? e.kind + (e.state === 'walk' ? step : 0), e.rank);
     const shiver = e.state === 'windup' ? ((time >> 1) & 1) * 2 - 1 : 0;
     top = e.y + e.h - img.h + 1 - (type.lift?.(e, time) ?? 0);
     drawSprite(ctx, img, centerX(e) - img.w / 2 + shiver, top, { flip: e.facing === 'left', flash: e.flash > 0 });

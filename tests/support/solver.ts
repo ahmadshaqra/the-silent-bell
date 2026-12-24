@@ -1,7 +1,9 @@
 import { TERRAIN } from '../../src/data/legend';
 import { BOOMERANG, GRAPPLE } from '../../src/data/tuning';
-import { doorstep, neighbour, START_ROOM } from '../../src/game/maps';
-import { RESTORED } from '../../src/game/save';
+import { doorstep, findRoom, hasFooting, landing, neighbour, ROOMS, START_ROOM } from '../../src/game/maps';
+import { sealNeeds } from '../../src/game/interact';
+import { BODY } from '../../src/game/items';
+import { RESTORED, WHOLE } from '../../src/game/save';
 import { createThing, isPresent, isSolid, stopsShots } from '../../src/game/things';
 import { BOSSES, COLS, DIRS, isBoss, ROWS, type Belonging, type Dir, type RoomDef, type ThingDef } from '../../src/game/types';
 import { blockPuzzle } from './blocks';
@@ -33,19 +35,41 @@ const STEPS = Object.entries(DIRS) as [Dir, { x: number; y: number }][];
 const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 export const spotKey = (room: RoomDef, x: number, y: number) => `${room.id}:${x},${y}`;
 const thingKey = (room: RoomDef, t: ThingDef) => spotKey(room, t.tx, t.ty);
-/** With the cape, a dash carries this many tiles of water or empty air. */
-const LEAP = 2;
+/** How many tiles of water or empty air a dash carries, with the cape and with the windcloak. */
+const leapOf = ({ has }: State) => (has.has('windcloak') ? 3 : has.has('cape') ? 2 : 0);
 
-/** Whether the story has reached the point where this thing is in the room. */
-const present = (t: ThingDef, { has }: State) =>
-  isPresent(t, { flags: has.has('maro') ? new Set([RESTORED]) : new Set(), owned: has as ReadonlySet<Belonging> as Set<Belonging> });
-
-const cells = new Map<RoomDef, Map<number, ThingDef>>();
-export function thingAt(room: RoomDef, x: number, y: number): ThingDef | undefined {
-  let map = cells.get(room);
-  if (!map) cells.set(room, (map = new Map(room.things.map((t) => [t.ty * COLS + t.tx, t]))));
-  return map.get(y * COLS + x);
+/** The same questions get asked about the same things a great many times, so the answers are kept. */
+function remembered<K extends object, V>(work: (key: K) => V): (key: K) => V {
+  const known = new WeakMap<K, V>();
+  return (key) => {
+    let value = known.get(key);
+    if (value === undefined) known.set(key, (value = work(key)));
+    return value;
+  };
 }
+
+const storySoFar = remembered(({ has }: State) => ({
+  flags: new Set([...(has.has('maro') ? [RESTORED] : []), ...(BODY.every((boss) => has.has(boss)) ? [WHOLE] : [])]),
+  owned: has as ReadonlySet<Belonging> as Set<Belonging>,
+}));
+/** Whether the story has reached the point where this thing is in the room. */
+const present = (t: ThingDef, s: State) => !t.when || isPresent(t, storySoFar(s));
+
+const STAGE = ROOMS[0];
+/** How a thing stands in the way before anything has been done to it. */
+const untouched = remembered((t: ThingDef) => {
+  const thing = createThing(STAGE, t, new Set());
+  return { solid: isSolid(thing), stops: stopsShots(thing) };
+});
+
+const solvable = remembered((room: RoomDef) => blockPuzzle(room).solvable);
+
+const cells = remembered((room: RoomDef) => {
+  const all = new Array<ThingDef | undefined>(COLS * ROWS).fill(undefined);
+  for (const t of room.things) all[t.ty * COLS + t.tx] = t;
+  return all;
+});
+export const thingAt = (room: RoomDef, x: number, y: number) => cells(room)[y * COLS + x];
 
 export class Solver {
   readonly start: Spot;
@@ -63,24 +87,25 @@ export class Solver {
     if (s.done.has(thingKey(room, t))) return true;
     if (t.kind === 'gate') return s.done.has(room.id);
     if (t.kind === 'ice' || t.kind === 'bramble' || t.kind === 'creeper') return s.has.has('lantern');
-    if (t.kind === 'crack') return !!this.options.caps;
+    if (t.kind === 'crack') return !!this.options.caps || s.has.has('quake');
     if (t.kind === 'boulder' || t.kind === 'peg') return s.has.has('maul');
     // Pots break, and moving blocks are covered separately by `blockPuzzle`.
-    return t.kind === 'pot' || t.kind === 'block' || !isSolid(createThing(room, t, new Set()));
+    return t.kind === 'pot' || t.kind === 'block' || !untouched(t).solid;
   }
 
   walkable(s: State, room: RoomDef, x: number, y: number): boolean {
-    if (!inside(x, y) || !TERRAIN[room.terrain[y][x]].walk) return false;
+    if (!inside(x, y) || !hasFooting(room, x, y, s.has)) return false;
     const t = thingAt(room, x, y);
     return !t || !present(t, s) || this.cleared(room, t, s);
   }
 
   /** Where a leap from here comes down, if there is a gap small enough to clear. */
-  private leap(room: RoomDef, x: number, y: number, d: { x: number; y: number }): { x: number; y: number } | null {
-    for (let i = 1; i <= LEAP + 1; i++) {
+  private leap(s: State, room: RoomDef, x: number, y: number, d: { x: number; y: number }): { x: number; y: number } | null {
+    for (let i = 1; i <= leapOf(s) + 1; i++) {
       const [nx, ny] = [x + d.x * i, y + d.y * i];
       if (!inside(nx, ny)) return null;
-      if (TERRAIN[room.terrain[ny][nx]].art !== 'water') return i > 1 ? { x: nx, y: ny } : null;
+      const { art } = TERRAIN[room.terrain[ny][nx]];
+      if (hasFooting(room, nx, ny, s.has) || (art !== 'water' && art !== 'lightway')) return i > 1 ? { x: nx, y: ny } : null;
     }
     return null;
   }
@@ -92,7 +117,7 @@ export class Solver {
       if (!inside(nx, ny) || !TERRAIN[room.terrain[ny][nx]].fly) return;
       yield { x: nx, y: ny };
       const t = thingAt(room, nx, ny);
-      if (t && stopsShots(createThing(room, t, new Set())) && !this.cleared(room, t, s)) return;
+      if (t && untouched(t).stops && !this.cleared(room, t, s)) return;
     }
   }
 
@@ -112,8 +137,16 @@ export class Solver {
         const beyond = neighbour(room, dir, this.rooms);
         if (beyond) add(beyond, (x + d.x + COLS) % COLS, (y + d.y + ROWS) % ROWS);
       }
-      const landing = s.has.has('cape') && this.leap(room, x, y, d);
-      if (landing) add(room, landing.x, landing.y);
+      // Nobody leaps, or fires a hook, with both hands busy keeping them afloat.
+      if (!TERRAIN[room.terrain[y][x]].walk && TERRAIN[room.terrain[y][x]].art === 'water') continue;
+      const over = leapOf(s) > 0 && this.leap(s, room, x, y, d);
+      if (over) add(room, over.x, over.y);
+      const beside = inside(x + d.x, y + d.y) ? thingAt(room, x + d.x, y + d.y) : undefined;
+      if (leaveRoom && beside?.kind === 'boat' && present(beside, s)) {
+        const target = findRoom(beside.text!);
+        const { tx, ty } = landing(target, target.things.find((t) => t.kind === 'boat' && t.text === room.id)!);
+        add(target, tx, ty);
+      }
       if (!s.has.has('grapple')) continue;
       const path = [...this.line(s, room, x, y, d, GRAPPLE.range)];
       const post = path.at(-1);
@@ -122,10 +155,11 @@ export class Solver {
     return result;
   }
 
-  /** Every tile the player can get to. */
-  explore(s: State, from: Spot = this.start, leaveRoom = true): Map<string, Spot> {
-    const seen = new Map<string, Spot>();
+  /** Every tile the player can get to. Can carry on from an earlier answer, looking again only at rooms where something has changed. */
+  explore(s: State, from: Spot = this.start, leaveRoom = true, known?: { reach: Map<string, Spot>; changed: (room: RoomDef) => boolean }): Map<string, Spot> {
+    const seen = new Map(known?.reach);
     const queue = [from];
+    for (const spot of known?.reach.values() ?? []) if (known!.changed(spot.room)) queue.push(...this.next(s, spot, leaveRoom));
     while (queue.length > 0) {
       const spot = queue.pop()!;
       const key = spotKey(spot.room, spot.x, spot.y);
@@ -190,7 +224,7 @@ export class Solver {
       const area = new Set(this.explore(s, spot, false).keys());
       for (const k of area) tried.add(k);
       if (parts.every((t) => (t.kind === 'plate' ? area.has(thingKey(room, t)) : this.canTouch(s, room, t, area)))) {
-        return !parts.some((t) => t.kind === 'plate') || blockPuzzle(room).solvable;
+        return !parts.some((t) => t.kind === 'plate') || solvable(room);
       }
     }
     return false;
@@ -199,8 +233,8 @@ export class Solver {
   /** Does everything that can only help: opens chests, takes keys, solves rooms and beats bosses. */
   settle(state: State): State {
     let s = state;
+    let reach = this.explore(s);
     for (;;) {
-      const reach = this.explore(s);
       const at = new Set(reach.keys());
       const keys: Record<string, number> = { ...s.keys };
       const has = new Set(s.has);
@@ -217,13 +251,17 @@ export class Solver {
             if (item === 'key') keys[room.area] = (keys[room.area] ?? 0) + 1;
             else if (item !== this.options.without) has.add(item);
           }
-          if (t.kind === 'seal' && BOSSES.every((boss) => boss === 'maro' || has.has(boss)) && this.beside(room, t, at)) done.add(id);
+          if (t.kind === 'seal' && sealNeeds(room).every((boss) => has.has(boss)) && this.beside(room, t, at)) done.add(id);
         }
         if (!done.has(room.id) && this.canSolve(s, room, reach)) done.add(room.id);
         for (const e of room.enemies) if (isBoss(e.kind) && at.has(spotKey(room, e.tx, e.ty))) has.add(e.kind);
       }
       if (done.size === s.done.size && has.size === s.has.size) return s;
+      // A new ability could matter anywhere. Anything else only matters in its own room, and to whoever looks in from next door.
+      const touched = this.rooms.filter((room) => has.size > s.has.size || done.has(room.id) !== s.done.has(room.id) || room.things.some((t) => done.has(thingKey(room, t)) !== s.done.has(thingKey(room, t))));
+      const changed = new Set(touched.flatMap((room) => [room, ...STEPS.flatMap(([dir]) => neighbour(room, dir, this.rooms) ?? [])]));
       s = { keys, has, done };
+      reach = this.explore(s, this.start, true, { reach, changed: (room) => changed.has(room) });
     }
   }
 

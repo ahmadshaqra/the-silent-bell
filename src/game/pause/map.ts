@@ -89,13 +89,13 @@ function drawRooms(ctx: Ctx, w: World, time: number, stones: readonly Ringstone[
     const { floor, ground, stone } = THEMES[room.theme];
     const [base, dark, light] = floor === 'grass' ? ground : [stone[2], stone[1], stone[3]];
     box(base, x + 1, y + 1, cellW - 2, cellH - 2);
-    for (const [fx, fy, colour] of [[4, 5, dark], [cellW - 9, 3, light], [cellW - 7, cellH - 6, dark], [7, cellH - 5, light]] as const) box(colour, x + fx, y + fy, 3, 1);
-    if (room.things.some((t) => t.kind === 'portal' && isDungeon(t.text!) && t.text !== here.id)) drawDoor(ctx, x + 4, y + cellH / 2 - 5, awake);
+    for (const [fx, fy, colour] of [[4, 4, dark], [cellW - 9, 3, light], [cellW - 7, cellH - 5, dark], [7, cellH - 4, light]] as const) box(colour, x + fx, y + fy, 3, 1);
+    if (room.things.some((t) => t.kind === 'portal' && isDungeon(t.text!) && t.text !== here.id)) drawDoor(ctx, x + 2, y + cellH / 2 - 5, awake);
     if (room === chosen?.room && (time >> 3) % 4 !== 3) frame(ctx, x, y, cellW, cellH);
     if (room !== here) continue;
     // Fenn's head marks the screen is on.
     const img = sprite(`${suitOf(w.progress)}Down0`);
-    ctx.drawImage(img.normal, 0, img.h - 16, 16, 11, x + cellW - 18, y + cellH / 2 - 6 - ((time >> 4) & 1), 16, 11);
+    ctx.drawImage(img.normal, 2, img.h - 15, 12, 10, x + cellW - 13, y + cellH / 2 - 5 - ((time >> 4) & 1), 12, 10);
   }
 }
 
@@ -108,12 +108,12 @@ function isDungeon(id: string): boolean {
 /** The way into a dungeon, with a light in it if its ringstone would answer. */
 function drawDoor(ctx: Ctx, x: number, y: number, awake: boolean): void {
   ctx.fillStyle = P[0];
-  ctx.fillRect(x, y + 1, 8, 9);
-  ctx.fillRect(x + 1, y, 6, 1);
+  ctx.fillRect(x, y + 1, 7, 9);
+  ctx.fillRect(x + 1, y, 5, 1);
   ctx.fillStyle = P[4];
-  ctx.fillRect(x + 1, y + 1, 6, 8);
+  ctx.fillRect(x + 1, y + 1, 5, 8);
   ctx.fillStyle = awake ? P.o : P[1];
-  ctx.fillRect(x + 2, y + 3, 4, 6);
+  ctx.fillRect(x + 2, y + 3, 3, 6);
 }
 
 /** Goes round the edge of the chosen screen. */

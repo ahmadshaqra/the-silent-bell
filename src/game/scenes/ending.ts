@@ -1,5 +1,5 @@
 import { PALETTE as P } from '../../data/palette';
-import { ENDING_LINES } from '../../data/script';
+import { ENDING_LINES } from '../../data/story';
 import { ENDING as T } from '../../data/tuning';
 import { font } from '../assets';
 import { START_ROOM } from '../maps';
@@ -30,7 +30,7 @@ export function createEnding(game: Game, progress: Progress): Scene {
         if (time > T.firstLine + i * T.lineEvery) font.drawOutlined(ctx, line, 128, 14 + i * 15, P[5], P[0]);
       });
       if (time > T.firstLine + lines.length * T.lineEvery) {
-        font.drawOutlined(ctx, 'The End', 128, 80, P.o, P[0], 3);
+        font.drawOutlined(ctx, 'The End', 128, 94, P.o, P[0], 3);
         font.drawOutlined(ctx, 'The vale is awake, and your file is saved.', 128, 194, P[5], P[0]);
         if ((time >> 5) & 1) font.drawOutlined(ctx, 'Press Enter', 128, 208, P[5], P[0]);
       }

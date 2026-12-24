@@ -1,7 +1,7 @@
 import { centerX, centerY, overlaps, type Rect } from '../engine/collision';
 import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
-import { FEEL, MAUL as T } from '../data/tuning';
+import { FEEL, MAUL as T, QUAKE } from '../data/tuning';
 import { affectThing } from './effects';
 import { hitEnemy } from './enemies';
 import { burst } from './particles';
@@ -20,6 +20,7 @@ export function pound(w: World, p: Player): void {
     const zone = strikeZone(p);
     for (const e of w.enemies) if (overlaps(zone, e)) hitEnemy(w, e, { weapon: 'maul', damage: T.damage, from: p });
     for (const t of w.room.things) if (overlaps(zone, t)) affectThing(w, t, 'maul');
+    if (w.progress.owned.has('quake')) quake(w, zone);
     burst(w, 'puff', centerX(zone), centerY(zone));
     w.shake = Math.max(w.shake, FEEL.shakeLight);
     w.sfx('slam');
@@ -27,6 +28,19 @@ export function pound(w: World, p: Player): void {
   if (p.timer < T.frames) return;
   p.state = 'walk';
   p.timer = 0;
+}
+
+/** The ground answers, a little further out than the blow itself. */
+function quake(w: World, zone: Rect): void {
+  const [cx, cy] = [centerX(zone), centerY(zone)];
+  const near = (r: Rect) => !overlaps(zone, r) && Math.hypot(centerX(r) - cx, centerY(r) - cy) < QUAKE.radius;
+  for (const e of w.enemies) if (near(e)) hitEnemy(w, e, { weapon: 'quake', damage: QUAKE.damage, from: zone });
+  for (const t of w.room.things) if (near(t) || (t.kind === 'crack' && overlaps(zone, t))) affectThing(w, t, 'quake');
+  for (let i = 0; i < 6; i++) {
+    const angle = (i / 6) * Math.PI * 2;
+    burst(w, 'dust', cx + Math.cos(angle) * QUAKE.radius * 0.7, cy + Math.sin(angle) * QUAKE.radius * 0.7);
+  }
+  w.shake = Math.max(w.shake, FEEL.shakeHeavy);
 }
 
 export function drawMaul(ctx: Ctx, p: Player): void {

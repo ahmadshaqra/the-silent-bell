@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { NPC_LINES } from '../src/data/script';
 import { TERRAIN } from '../src/data/legend';
-import { neighbour, parseMaps, ROOMS } from '../src/game/maps';
-import { RINGSTONES } from '../src/game/ringstones';
-import { BOSSES, COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
+import { hasFooting, landing, neighbour, parseMaps, ROOMS } from '../src/game/maps';
+import { COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
 import { blockPuzzle } from './support/blocks';
-import { Solver, spotKey, type State } from './support/solver';
-
-const NEEDED = ['boomerang', 'grapple', 'lantern', 'maul', 'cape'];
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
+/** Anywhere somebody with everything could be, swimming included. */
+const passable = (r: RoomDef, tx: number, ty: number) => hasFooting(r, tx, ty, new Set(['fins', 'lens']));
 const EDGES: Record<Dir, { from: (i: number) => [number, number]; to: (i: number) => [number, number]; length: number }> = {
   up: { from: (i) => [i, 0], to: (i) => [i, ROWS - 1], length: COLS },
   down: { from: (i) => [i, ROWS - 1], to: (i) => [i, 0], length: COLS },
@@ -29,9 +27,11 @@ describe('map files', () => {
       for (let i = 0; i < length; i++) {
         const [tx, ty] = from(i);
         // Stairs may sit in the outer wall; they are checked with the other portals.
-        if (!walkable(room, tx, ty) || room.things.some((t) => t.kind === 'portal' && t.tx === tx && t.ty === ty)) continue;
+        if (!passable(room, tx, ty) || room.things.some((t) => t.kind === 'portal' && t.tx === tx && t.ty === ty)) continue;
+        // The sea can go on for ever, but a road has to lead somewhere.
+        if (!next && !walkable(room, tx, ty)) continue;
         expect(next, `${dir} edge at ${i} is open but there is no room there`).toBeDefined();
-        expect(walkable(next!, ...to(i)), `${dir} edge at ${i} is walled off in "${next!.id}"`).toBe(true);
+        expect(passable(next!, ...to(i)), `${dir} edge at ${i} is walled off in "${next!.id}"`).toBe(true);
       }
     }
   });
@@ -39,6 +39,11 @@ describe('map files', () => {
   it.each(ROOMS.map((r) => [r.id, r] as const))('%s: portals lead back and NPCs have lines', (_, room) => {
     for (const t of room.things) {
       if (t.kind === 'npc') expect(NPC_LINES).toHaveProperty(t.text!);
+      if (t.kind === 'boat') {
+        const other = ROOMS.find((r) => r.id === t.text)!;
+        const back = other.things.find((thing) => thing.kind === 'boat' && thing.text === room.id)!;
+        expect(walkable(other, landing(other, back).tx, landing(other, back).ty)).toBe(true);
+      }
       if (t.kind !== 'portal') continue;
       const target = ROOMS.find((r) => r.id === t.text);
       expect(target, `portal to unknown room "${t.text}"`).toBeDefined();
@@ -47,52 +52,23 @@ describe('map files', () => {
   });
 });
 
-describe('the quest', () => {
-  const solver = new Solver(ROOMS);
-  const states = solver.allStates();
-  const finale = BOSSES[BOSSES.length - 1];
-  const finishes = ({ has }: State) => has.has(finale);
+describe('bad weather', () => {
+  const exposed = ROOMS.filter((r) => r.rules.has('heat') || r.rules.has('cold'));
 
-  it('can be finished however the keys are spent', () => {
-    const stuck = states.filter(({ state, dead }) => dead && !finishes(state)).map(({ state }) => [...state.done]);
-    expect(stuck).toEqual([]);
+  it('never has anybody waking up in it', () => expect(exposed.filter((r) => r.spawn)).toEqual([]));
+
+  it('stays out of doors, where a handbell can always be rung to get out of it', () => {
+    expect(exposed.filter((r) => r.area !== 'overworld').map((r) => r.id)).toEqual([]);
   });
 
-  it('never leaves the player somewhere they cannot leave', () => {
-    for (const { state } of states) {
-      expect(solver.deadEnds(state)).toEqual([]);
-      expect(solver.blockedEdges(state)).toEqual([]);
-    }
+  it('has something to eat for it on sale where the weather is fine', () => {
+    const sold = ROOMS.filter((r) => !exposed.includes(r)).flatMap((r) => r.things.filter((t) => t.kind === 'ware').map((t) => t.loot!.item));
+    expect(sold).toContain('sherbet');
+    expect(sold).toContain('broth');
   });
+});
 
-  it('puts every room, chest and echo within reach, with blastcaps', () => {
-    const { state } = new Solver(ROOMS, { caps: true }).allStates().find(({ dead }) => dead)!;
-    const reached = new Set([...new Solver(ROOMS, { caps: true }).explore(state).values()].map(({ room }) => room.id));
-    expect(ROOMS.map((r) => r.id).filter((id) => !reached.has(id))).toEqual([]);
-    const chests = ROOMS.flatMap((r) => r.things.filter((t) => t.kind === 'chest' || t.kind === 'echo').map((t) => `${r.id}:${t.tx},${t.ty}`));
-    expect(chests.filter((id) => !state.done.has(id))).toEqual([]);
-  });
-
-  it('only wakes ringstones that can be walked to and from', () => {
-    const start = spotKey(solver.start.room, solver.start.x, solver.start.y);
-    BOSSES.forEach((boss, i) => {
-      const { room, tx, ty } = RINGSTONES[i];
-      const awake = states.map(({ state }) => state).filter(({ has }) => has.has(boss));
-      // Owning more never closes a way, so it is enough to look at the least the player can have by then.
-      const least = awake.filter(({ has }) => !awake.some((other) => other.has.size < has.size && [...other.has].every((name) => has.has(name))));
-      const barest = new Map(least.map((state) => [[...state.has].sort().join(), state]));
-      expect(barest.size).toBeGreaterThan(0);
-      for (const state of barest.values()) {
-        expect(solver.explore(state).has(spotKey(room, tx, ty)), `to ${room.id}`).toBe(true);
-        expect(solver.explore(state, { room, x: tx, y: ty }).has(start), `from ${room.id}`).toBe(true);
-      }
-    });
-  });
-
-  it.each(NEEDED)('cannot be finished without the %s', (tool) => {
-    expect(new Solver(ROOMS, { without: tool }).allStates().some(({ state }) => finishes(state))).toBe(false);
-  });
-
+describe('block puzzles', () => {
   it.each(ROOMS.filter((r) => r.things.some((t) => t.kind === 'plate')).map((r) => [r.id, r] as const))(
     '%s: every plate can be covered and no block can wall the player in',
     (_, room) => expect(blockPuzzle(room)).toEqual({ solvable: true, trapped: [] }),

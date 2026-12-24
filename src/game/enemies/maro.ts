@@ -13,8 +13,8 @@ import { die, hurtBoss, playerInside, wake } from './boss';
 import { blockBlow, moveEnemy, setState, toPlayer, type EnemyType, type Hit } from './common';
 
 /**
- * Maro, the Hollow Ringer, is wrapped in silence and nothing gets through it. Ringing any of the
- * belfry's chimes breaks it for a while. He slips from place to place, tolls rings of sound with one
+ * Maro, the Hollow Ringer, is wrapped in silence and nothing gets through it. Ringing one of the
+ * belfry's chimes breaks it for a while, and later on it takes two, and then three. He slips from place to place, tolls rings of sound with one
  * gap to stand in, and charges. Later he brings the roof down, and last of all puts out the light.
  */
 export const maro: EnemyType = {
@@ -29,7 +29,7 @@ export const maro: EnemyType = {
 const chimes = (w: World) => w.room.things.filter((t) => t.kind === 'chime');
 
 function update(w: World, e: Enemy): void {
-  if (e.shell > 0 && e.state !== 'rest' && e.state !== 'shriek' && chimes(w).some((t) => t.on)) return breakSilence(w, e);
+  if (e.shell > 0 && e.state !== 'rest' && e.state !== 'shriek' && chimes(w).filter((t) => t.on).length >= e.shell) return breakSilence(w, e);
   switch (e.state) {
     case 'rest':
       if (!playerInside(w)) return;
@@ -70,7 +70,7 @@ const stand = (e: Enemy) => setState(e, 'hover', T.pause[e.phase]);
 
 /** Wraps him in silence again and stills every chime, ready to be rung afresh. */
 function silence(w: World, e: Enemy): void {
-  e.shell = 1;
+  e.shell = T.chimes[e.phase];
   for (const t of chimes(w)) t.on = false;
 }
 
@@ -159,14 +159,14 @@ function draw(ctx: Ctx, e: Enemy, time: number): void {
   const lift = kneeling || e.state === 'rest' ? 0 : 3 + Math.round(Math.sin(time / 15) * 1.5);
   const [cx, bottom] = [Math.round(centerX(e)) + shiver, Math.round(e.y + e.h) - lift];
   drawSprite(ctx, img, cx - img.w / 2, bottom - img.h + 2, { flash: e.flash > 0, flip: e.facing === 'left' });
-  if (e.shell > 0 && e.state !== 'rest') drawSilence(ctx, cx, bottom - 12, time);
+  if (e.state !== 'rest') for (let i = 0; i < e.shell; i++) drawSilence(ctx, cx, bottom - 12, i % 2 ? -time : time, 19 + i * 5);
 }
 
-/** A slowly turning ring of dark motes marks the silence around him. */
-function drawSilence(ctx: Ctx, cx: number, cy: number, time: number): void {
+/** Slowly turning rings of dark motes mark the silence around him, one for each chime it takes to break it. */
+function drawSilence(ctx: Ctx, cx: number, cy: number, time: number, radius: number): void {
   for (let i = 0; i < 14; i++) {
     const angle = time / 50 + (i / 14) * Math.PI * 2;
-    const r = 19 + Math.sin(time / 12 + i * 1.9) * 2;
+    const r = radius + Math.sin(time / 12 + i * 1.9) * 2;
     ctx.fillStyle = i % 3 ? P.t : P.r;
     ctx.fillRect(Math.round(cx + Math.cos(angle) * r) - 1, Math.round(cy + Math.sin(angle) * r * 0.9) - 1, 2, 2);
   }

@@ -31,17 +31,27 @@ function explore(room: RoomDef): Verdict {
   const occupied = new Set(room.things.filter((t) => t.kind !== 'block' && t.kind !== 'plate').map((t) => index(t.tx, t.ty)));
   const open = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS && TERRAIN[room.terrain[y][x]].walk && !fixed.has(index(x, y));
 
-  const flood = (blocks: number[], from: number): Set<number> => {
-    const seen = new Set<number>();
+  // Worked out once, because a room with two blocks in it can be flooded tens of thousands of times.
+  const beside = Array.from({ length: COLS * ROWS }, (_, i) => {
+    const [x, y] = [i % COLS, Math.floor(i / COLS)];
+    return open(x, y) ? STEPS.filter((d) => open(x + d.x, y + d.y)).map((d) => index(x + d.x, y + d.y)) : [];
+  });
+  /** Marks every tile that can be walked to, and finds the first of them, which stands for the whole region. */
+  const flood = (blocks: number[], from: number): { reach: Uint8Array; first: number } => {
+    const reach = new Uint8Array(COLS * ROWS);
     const queue = [from];
+    let first = from;
+    reach[from] = 1;
     while (queue.length > 0) {
       const at = queue.pop()!;
-      const [x, y] = [at % COLS, Math.floor(at / COLS)];
-      if (seen.has(at) || !open(x, y) || blocks.includes(at)) continue;
-      seen.add(at);
-      for (const d of STEPS) if (open(x + d.x, y + d.y)) queue.push(index(x + d.x, y + d.y));
+      first = Math.min(first, at);
+      for (const next of beside[at]) {
+        if (reach[next] || blocks.includes(next)) continue;
+        reach[next] = 1;
+        queue.push(next);
+      }
     }
-    return seen;
+    return { reach, first };
   };
 
   /** Where a block ends up when shoved, or null if it won't budge. */
@@ -73,15 +83,15 @@ function explore(room: RoomDef): Verdict {
       result.solvable = true;
       continue;
     }
-    const region = flood(blocks, player);
-    const id = `${[...blocks].sort((a, b) => a - b)}|${Math.min(...region)}`;
+    const { reach, first } = flood(blocks, player);
+    const id = `${[...blocks].sort((a, b) => a - b)}|${first}`;
     if (visited.has(id)) continue;
     visited.add(id);
-    if (!doorways.some((d) => region.has(d))) result.trapped.push(id);
+    if (!doorways.some((d) => reach[d])) result.trapped.push(id);
     blocks.forEach((from, i) => {
       for (const d of STEPS) {
         const [px, py] = [(from % COLS) - d.x, Math.floor(from / COLS) - d.y];
-        if (!region.has(index(px, py))) continue;
+        if (!reach[index(px, py)]) continue;
         const to = shove(blocks, from, d);
         if (to !== null) queue.push({ blocks: blocks.map((b, j) => (j === i ? to : b)), player: from });
       }

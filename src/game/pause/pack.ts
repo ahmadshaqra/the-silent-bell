@@ -7,18 +7,19 @@ import { guardOf, wear } from '../armour';
 import { font, sprite } from '../assets';
 import { isSupply, usableItems } from '../items';
 import type { Progress, World } from '../state';
-import { BLADES } from '../sword';
-import { ARMOURS, CRESTS, type Armour, type Belonging } from '../types';
+import { finestBlade } from '../sword';
+import { ARMOURS, CRESTS, RELISHES, type Armour, type Belonging } from '../types';
 import type { Page, Turn } from './index';
 
 const KEPT: readonly Belonging[] = [
-  'handbell', 'boots', 'windboots', 'cape', 'buckler', 'mirror', 'lodestone', 'satchel', 'spin', 'lunge',
-  'whistle', 'feather', 'herring', 'coal', 'honey', 'moonsilver', 'iron', 'snowbell', ...CRESTS,
+  'handbell', 'boots', 'windboots', 'fins', 'cape', 'windcloak', 'quake', 'lens', 'buckler', 'mirror', 'lodestone',
+  'satchel', 'hamper', 'phial', 'spin', 'lunge', 'twinstep',
+  'whistle', 'feather', 'herring', 'coal', 'honey', 'moonsilver', 'iron', 'snowbell', 'stormglass', 'sunsteel', ...RELISHES, ...CRESTS,
 ];
 /** Not worth showing beside something that does the same job better. */
-const BETTERED: Partial<Record<Belonging, Belonging>> = { boots: 'windboots', buckler: 'mirror' };
+const BETTERED: Partial<Record<Belonging, Belonging>> = { boots: 'windboots', buckler: 'mirror', cape: 'windcloak' };
 const LEFT = 86;
-const PER_ROW = 9;
+const PER_ROW = 11;
 const MOST_GUARD = 5;
 
 /** One thing in the pack, and where it is on the page. */
@@ -107,7 +108,7 @@ function cells(w: World, turn: Turn): Cell[][] {
       p.equipped = item;
       w.sfx('select');
     };
-    return { x: LEFT + i * 22, y: 52, w: 20, h: 20, icon: item, ...ITEMS[item], chosen, choose, note: chosen ? 'In hand' : 'Enter: take in hand', count: isSupply(item) ? p[item] : undefined };
+    return { x: LEFT + i * 15, y: 52, w: 15, h: 20, icon: item, ...ITEMS[item], chosen, choose, note: chosen ? 'In hand' : 'Enter: take in hand', count: isSupply(item) ? p[item] : undefined };
   });
   const armour = [null, ...ARMOURS].map((suit, i): Cell => {
     const place = { x: LEFT + i * 17, y: 88, w: 17, h: 23 };
@@ -117,10 +118,10 @@ function cells(w: World, turn: Turn): Cell[][] {
     return { ...place, icon: suit ?? 'hero', name: info.name, about: info.about, suit: suit ?? 'none', chosen, note: chosen ? 'Wearing' : 'Enter: put on', choose: () => !chosen && wear(w, suit) };
   });
   const toMap = { note: 'Enter: open the map', choose: () => turn(1) };
-  const blade = BLADES.filter((b) => p.owned.has(b)).at(-1);
+  const blade = finestBlade(p);
   const owned = [...(blade ? [blade] : []), ...KEPT.filter((item) => p.owned.has(item) && !p.owned.has(BETTERED[item]!))];
-  const kept = owned.map((item, i): Cell => ({ x: LEFT + (i % PER_ROW) * 17, y: 127 + Math.floor(i / PER_ROW) * 17, w: 17, h: 17, icon: item, ...ITEMS[item], ...(item === 'handbell' && toMap) }));
-  return [hand, armour, kept.slice(0, PER_ROW), kept.slice(PER_ROW)].filter((r) => r.length > 0);
+  const kept = owned.map((item, i): Cell => ({ x: LEFT + (i % PER_ROW) * 14, y: 127 + Math.floor(i / PER_ROW) * 14, w: 14, h: 14, icon: item, ...ITEMS[item], ...(item === 'handbell' && toMap) }));
+  return [hand, armour, kept.slice(0, PER_ROW), kept.slice(PER_ROW, PER_ROW * 2), kept.slice(PER_ROW * 2)].filter((r) => r.length > 0);
 }
 
 /** Names a row, as long as there is anything in it. */

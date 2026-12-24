@@ -21,7 +21,7 @@ import { createPlayer, updatePlayer } from './player';
 import { drawPlayer } from './playerArt';
 import { updatePuzzles } from './puzzles';
 import { Room } from './room';
-import { drawGlass, updateGlass } from './glass';
+import { drawGlass, drawLightways, updateGlass } from './glass';
 import { drawBelts, jets, updateMachines } from './machines';
 import { beatenFlag } from './save';
 import { keyName } from './settings';
@@ -55,7 +55,7 @@ function populate(def: RoomDef, progress: Progress) {
   const isBeaten = (boss: BossKind | GuardianKind) => flags.has(def.rules.has('echo') ? room.solvedFlag : beatenFlag(boss));
   return {
     room,
-    enemies: def.enemies.filter((e) => !isBoss(e.kind) || !isBeaten(e.kind)).map((e) => createEnemy(e.kind, e.tx, e.ty)),
+    enemies: def.enemies.filter((e) => !isBoss(e.kind) || !isBeaten(e.kind)).map((e) => createEnemy(e.kind, e.tx, e.ty, def)),
     shots: [],
     pickups: placedPickups(def, flags),
     boomerang: null,
@@ -65,6 +65,7 @@ function populate(def: RoomDef, progress: Progress) {
     dark: def.rules.has('dark'),
     particles: [],
     calling: null,
+    sailing: null,
     time: 0,
   };
 }
@@ -111,24 +112,25 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   drawRipples(ctx, w);
   drawBelts(ctx, w);
   drawGlass(ctx, w);
+  drawLightways(ctx, w);
   for (const t of room.things) if (isFlat(t)) drawThing(ctx, t, w.time);
 
   const shadow = (r: Rect, name = 'shadow') => {
     const img = silhouette(name, room.theme.shadow);
     ctx.drawImage(img, Math.round(centerX(r) - img.width / 2), Math.round(r.y + r.h - img.height / 2));
   };
-  for (const e of w.enemies) if (castsShadow(e)) shadow(e, isBoss(e.kind) ? 'shadowLarge' : 'shadow');
-  if (withPlayer && player.state !== 'dead') shadow(player);
+  for (const e of w.enemies) if (castsShadow(e)) shadow(e, isBoss(e.kind) && e.w > 13 ? 'shadowLarge' : 'shadow');
+  if (withPlayer && player.state !== 'dead' && !player.swimming) shadow(player);
 
   // Whatever stands lower on the screen is nearer, so it is drawn later.
   const upright = [
     ...room.things.filter((t) => !isFlat(t)).map((t) => ({ y: t.y + t.h - 4, draw: () => drawThing(ctx, t, w.time) })),
     ...w.pickups.map((p) => ({ y: p.y + p.h, draw: () => drawPickup(ctx, w, p) })),
     ...w.caps.map((c) => ({ y: c.y + c.h, draw: () => drawCap(ctx, c) })),
-    ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w.time) })),
+    ...w.enemies.map((e) => ({ y: e.y + e.h, draw: () => drawEnemy(ctx, e, w) })),
     ...jets(w).map(({ y, draw }) => ({ y, draw: () => draw(ctx) })),
   ];
-  if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player, w.progress) });
+  if (withPlayer) upright.push({ y: player.y + player.h, draw: () => drawPlayer(ctx, player, w.progress, room.theme.water[3]) });
   upright.sort((a, b) => a.y - b.y);
   for (const { draw } of upright) draw();
 

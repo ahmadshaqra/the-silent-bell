@@ -131,6 +131,11 @@ export const SOUNDS = {
     { wave: 'noise', from: 3400, to: 500, len: 0.2, vol: 0.16 },
     { wave: 'triangle', from: 170, to: 60, len: 0.14, vol: 0.18 },
   ],
+  thunder: [
+    { wave: 'noise', from: 5200, to: 200, len: 0.5, vol: 0.24 },
+    { wave: 'triangle', from: 110, to: 32, at: 0.05, len: 1.1, vol: 0.26 },
+    { wave: 'noise', from: 500, to: 80, at: 0.3, len: 1, vol: 0.16 },
+  ],
   inhale: [
     { wave: 'noise', from: 300, to: 1500, len: 1.6, vol: 0.16 },
     { wave: 'sawtooth', from: 60, to: 95, len: 1.4, vol: 0.06 },
@@ -189,6 +194,19 @@ export const SOUNDS = {
     { wave: 'square', from: 200, at: 0.09, len: 0.09, vol: 0.08 },
     { wave: 'noise', from: 400, to: 200, at: 0.12, len: 0.2, vol: 0.14 },
   ],
+  eat: [
+    { wave: 'noise', from: 900, to: 500, len: 0.07, vol: 0.14 },
+    { wave: 'noise', from: 1000, to: 500, at: 0.12, len: 0.07, vol: 0.14 },
+    { wave: 'triangle', from: 440, to: 660, at: 0.24, len: 0.16, vol: 0.12 },
+  ],
+  stroke: [{ wave: 'noise', from: 900, to: 300, len: 0.16, vol: 0.07 }],
+  sail: [
+    { wave: 'noise', from: 300, to: 900, len: 0.7, vol: 0.12 },
+    { wave: 'noise', from: 900, to: 250, at: 0.7, len: 1.1, vol: 0.1 },
+    { wave: 'triangle', from: 392, len: 0.3, at: 0.2, vol: 0.08 },
+    { wave: 'triangle', from: 523, len: 0.5, at: 0.5, vol: 0.08 },
+  ],
+  slide: [{ wave: 'noise', from: 3000, to: 5200, len: 0.3, vol: 0.08 }],
   fanfare: [
     { wave: 'square', from: 523, at: 0.1, len: 0.12, vol: 0.06 },
     { wave: 'square', from: 659, at: 0.22, len: 0.12, vol: 0.06 },

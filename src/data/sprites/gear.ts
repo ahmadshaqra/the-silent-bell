@@ -3,7 +3,7 @@ import { ITEM_ART } from './items';
 
 const dartUp = mirrored(['...0', '..05', '..05', '..04', '..04', '..0h', '.00h', '0a0h', '0a90', '0980', '.00.']);
 const beamUp = mirrored(['....000', '..00555', '.055ooo', '05ooo00', '0oo00..', '0o0....', '00.....']);
-const scroll = (mark: string): Pixels => [
+export const scroll = (mark: string): Pixels => [
   '.0000000000.',
   '0jjjjjjjjhh0',
   '0hj555555h0.',

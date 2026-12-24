@@ -1,0 +1,241 @@
+; The southern shore, the island off it, and the open water to the west.
+;
+;   duskholm   -2 0
+;   westwater  -2 1
+;   saltroad    1 4    cocklehythe  2 4    strand  3 4         jetty  6 4    lane     7 4    drownedlight  8 4
+;                                                              gorse  6 5    kittiwake 7 5    seacave       8 5
+;
+; A boat runs between Cocklehythe and the jetty once the bell is whole. Everything west of the coast has to be swum to.
+rank 2
+
+room saltroad
+  area overworld 1 4
+  theme shore
+  title The Salt Road
+  1 chest coins 50
+  2 sign East: Cocklehythe. Fish, and the people who catch them.
+map
+TTTTTTT,,TTTTTTT
+TTTTTTT,,TTTTTTT
+TT.."..,,...."TT
+T......,,..TT..T
+T.$.TT.,,..TT..T
+T...TT..,,.....T
+T..2....,,,,,,,,
+T....."..,,,,,,,
+T.:..........$.T
+~~..........."~~
+~~~~~......~~~~~
+~~~1.~~~~~~~l~~~
+~~~~~~~~~~~~~~~~
+
+room cocklehythe
+  area overworld 2 4
+  theme shore
+  title Cocklehythe
+  1 portal cookhouse
+  2 portal netshed
+  3 npc bess
+  4 sign Cocklehythe. If you can smell it, it's fresh.
+  5 boat jetty when whole
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+T.HHH..HHH.EEE.T
+T:HHH.:HHH.....T
+T.H1H..H2H.EEE.T
+T..,....,......T
+,,,,,,,,,,,,,,,,
+,,,,,,@,,,,,,,,,
+T..4....,,....:T
+~~.....3==...~~~
+~~~~..~~==~~~~~~
+~~~~~~~~==5~~~~~
+~~~~~~~~~~~~~~~~
+
+room strand
+  area overworld 3 4
+  theme shore
+  title Winkle Strand
+  1 portal saltcave
+  2 sign The cave fills at high water. It is always high water.
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT..:...^^^^^^^^
+T...."..^^^1^^^^
+T.TT....^^~.~^^^
+T.TT..$..~~~~~^^
+,,,,,....~~~~~~^
+,,,,,,...~~~~~~^
+T..2......~~~~~^
+~~....$....~~~~^
+~~~~.......~~~~^
+~~~~~~~~~~~~~~~^
+~~~~~~~~~~~~~~~^
+
+room jetty
+  area overworld 6 4
+  theme isle
+  title Lantern Isle
+  1 sign Lantern Isle.|The light is out. Go carefully, and go home if you can.
+  5 boat cocklehythe when whole
+map
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~..".....~~~
+~~~~......"..^^^
+~~~~..TT.....^^^
+~~5==,,TT,,,,,,,
+~~~~~..,,,,,,,,,
+~~~~...,,..$.TTT
+~~~~.1.,,..:..TT
+~~~~...,,."...TT
+~~~~..@,,......T
+~~~~TTT,,TTTTTTT
+~~~~TTT,,TTTTTTT
+
+room lane
+  area overworld 7 4
+  theme isle
+  title Keeper's Lane
+  1 portal keephouse
+map
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~^^
+^^^....HHH...^^^
+^^....:HHH."..^^
+,,,,...H1H..,,,,
+,,,,,,,,,,,,,,,,
+TT....,,...$..^^
+T..""........."^
+T.$...TT....r..^
+T..:..TT..""..^^
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+
+room drownedlight
+  area overworld 8 4
+  theme isle
+  title The Drowned Light
+  1 portal lamphall
+  2 sign It burned two hundred years and never lost a boat.|Then one night the storm came in, and nobody rang.
+  3 ringstone squall
+map
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+^^^^.######..~~~
+^^...##1###...~~
+^^...##N###...~~
+,,,...___.....~~
+,,,,,,,3,..."~~~
+^^..2..,,.$..~~~
+^......,,...~~~~
+^.."......~~~~~~
+^^.......~~~~~~~
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+
+room gorse
+  area overworld 6 5
+  theme isle
+  title Gorse Hollow
+  1 chest coins 60
+map
+~~~~TTT,,TTTTTTT
+~~~~TTT,,TTTTTTT
+~~~..".,,....TTT
+~~~....,,.&..TTT
+~~~..o..,,....TT
+~~~.....,,,,,,,,
+~~~~..$..,,,,,,,
+~~~~.........oTT
+~~~..""...o...TT
+~~.1.""......TTT
+~~~......~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+
+room kittiwake
+  area overworld 7 5
+  theme isle
+  title Kittiwake Point
+  2 chest tonic
+map
+TTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTT
+TT..""....^^^^^T
+TT...TT..^^^^^^T
+T..&.TT..^^^^^^T
+,,,,.......,,,,,
+,,,,,,,,,,,,,,,,
+TT...."..,...$^^
+T..TT.......""^^
+T.2TT..$......^^
+~~~..""....~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+
+room seacave
+  area overworld 8 5
+  theme isle
+  title The Weeping Rocks
+  2 sign Something in there has been snapping at the boats.|Leave it be.
+map
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
+^^^^^^^^^^^~~~~~
+^^^.^^^^^^^~~~~~
+^^..^^^^^^^~~~~~
+,,,...~~~....~~~
+,,,,.~~~~~...~~~
+^^..~~~~~~~..~~~
+^^.2~~~l~~~~~~~~
+^^...~~~~~~~~~~~
+~~~..~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+
+room westwater
+  area overworld -2 1
+  theme isle
+  title The Westwater
+  1 chest coins 80
+  2 sign There used to be more of this island.
+map
+~~~~~~~~~~~~~~~^
+~~~~~~~~~~~~~~~~
+~~~l~~~~~~~~~~~~
+~~~~~~~~~~..~~~~
+~~~~~~~~~.2"~~~~
+~~..~~~~~~~~~~~~
+~..".~~~~~l~~~~~
+~.1..~~~~~~~~~~~
+~~..~~~~~~~~~~~~
+~~~~~~~l~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~
+
+room duskholm
+  area overworld -2 0
+  theme sunset
+  title Duskholm
+  1 portal duskdoor
+  3 ringstone snuffer
+  2 sign The lamplighters' island.|Every lamp in the vale was carried from here, and every one of them was lit by nightfall.
+map
+^^^^^^^^^^^^^^^^
+^^^^########^^^^
+^^..########..^^
+^^..####1###..^^
+^...####N###...^
+^......___.....^
+^..:....3...:..^
+^....2.,,..&...^
+^.""...,,....""^
+^..o.....,..o..^
+^~~..""....~~~~^
+^~~~~~...~~~~~~^
+~~~~~~~~~~~~~~~^

@@ -1,0 +1,144 @@
+; Dawnwatch, all of it over the edge of the cliff. Order of play: dawndoor > dawnhub > dawnstair, by windcloak > lens,
+; over glass > dawnhub (west, by a path of light) > dawnloft (key) > dawnhub (north lock) > dawnsteps > dawnvane.
+
+rank 2
+
+room dawndoor
+  area dawn 0 3
+  theme dawn
+  title The Dawnwatch
+  1 portal dawngate
+map
+#######..#######
+#p............p#
+#..............#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+#....../.......#
+#..o........o..#
+#..............#
+#..............#
+#......@.......#
+#p............p#
+#######1########
+
+room dawnhub
+  area dawn 0 2
+  theme dawn
+  title The Dawnwatch
+  1 sign There are more ways across than anybody has ever drawn. It is only that nobody gets up early enough to see them.
+map
+#######D########
+#p............p#
+#..1...........#
+#..o........o..#
+#~~~~~....~~~~~#
+#~~~~~....~~~~~#
+JJJJJJ....~~~...
+~~~~~~....~~~...
+#~~~~~....~~~~~#
+#~~~~~....~~~~~#
+#..o........o..#
+#p............p#
+#######..#######
+
+room dawnstair
+  area dawn 1 2
+  theme dawn
+  title The Dawnwatch
+  1 chest coins 80
+map
+#######..#######
+#p............p#
+#..f........f..#
+#....o....o....#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+...~~~..~~~~~~~#
+...~~~..~~~~~~~#
+#~~~~~..~~~..1.#
+#~~~~~~~~~~....#
+#~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~#
+################
+
+room dawnlens
+  area dawn 1 1
+  theme dawn
+  title The Dawnwatch
+  1 chest lens
+map
+################
+#p.....1......p#
+#..............#
+#..............#
+#gggggggggggggg#
+#~~~~~~~~~~~~~~#
+#gggggggggggggg#
+#..............#
+#...+......+...#
+#..............#
+#..............#
+#p............p#
+#######..#######
+
+room dawnloft
+  area dawn -1 2
+  theme dawn
+  title The Dawnwatch
+  1 chest key
+  2 sign A page, held down with a brass nail.|I climb up here to see if she is on the road. You can see the whole of the road from here.|It is empty every morning, and every morning the bell tells me to get up and look again. I have had enough of mornings.
+map
+################
+#p............p#
+#.1............#
+#....../.......#
+#..............#
+#..........~~~~#
+#..........JJJJJ
+#..........~~~~#
+#..............#
+#..../.........#
+#.2............#
+#p............p#
+################
+
+room dawnsteps
+  area dawn 0 1
+  theme dawn
+  title The Dawnwatch
+  1 sign Stamped into a plate of brass:|Weather comes from in front. So does trouble.|Anything worth doing to it is done from behind.
+map
+#######.########
+#p............p#
+#..1...@.......#
+#~~~~~~~~~~J~~~#
+#~~~~~~~~~~J~~~#
+#~~~JJJJJJJJ~~~#
+#~~~J~~~~~~~~~~#
+#~~~J~~~~~~~~~~#
+#~~~JJJJ~~~~~~~#
+#~~~~~~J~~~~~~~#
+#..............#
+#p............p#
+#######.########
+
+room dawnvane
+  area dawn 0 0
+  theme dawn
+  title First Light
+map
+################
+#~~..........~~#
+#~............~#
+#..............#
+#..............#
+#..............#
+#......].......#
+#..............#
+#..............#
+#..............#
+#~............~#
+#~~..........~~#
+#######S########

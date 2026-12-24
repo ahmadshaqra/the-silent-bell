@@ -2,7 +2,8 @@ import type { Vec } from '../engine/math';
 import { TERRAIN } from '../data/legend';
 import { THEMES, type Theme } from '../data/themes';
 import { tintedSprite } from './assets';
-import { findGlass, type Pane } from './glass';
+import { findGlass, findLightways, type Pane } from './glass';
+import { hasFooting } from './maps';
 import { bakeRoom } from './roomArt';
 import type { Progress } from './state';
 import { createThing, isPresent, isSolid, stopsShots, type Thing } from './things';
@@ -15,6 +16,8 @@ export class Room {
   readonly theme: Theme;
   /** Floor that gives way. */
   readonly glass: Pane[];
+  /** Floor that only some people can see. */
+  readonly lightways: ReturnType<typeof findLightways>;
   things: Thing[];
   /** Things by tile, so collision checks don't have to search. */
   private readonly cells: (Thing | undefined)[] = [];
@@ -26,12 +29,13 @@ export class Room {
 
   constructor(
     readonly def: RoomDef,
-    progress: Progress,
+    private readonly progress: Progress,
   ) {
     const { flags } = progress;
     this.background = bakeRoom(def);
     this.theme = THEMES[def.theme];
     this.glass = findGlass(def);
+    this.lightways = findLightways(def);
     this.water = this.theme.chasm ? [] : findWater(def);
     this.solvedFlag = `${def.id}:solved`;
     this.powered = flags.has(this.solvedFlag);
@@ -84,18 +88,16 @@ export class Room {
 
   /** Blocks walking. Beyond the edge counts as solid; leaving a room is handled by the scene. */
   readonly solid = (tx: number, ty: number): boolean => {
-    if (!inside(tx, ty) || !this.terrain(tx, ty).walk) return true;
-    const thing = this.cells[index(tx, ty)];
-    return !!thing && isSolid(thing);
+    return !hasFooting(this.def, tx, ty, this.progress.owned) || this.blocked(tx, ty);
   };
 
   /** Like `solid`, for someone who can sail over open water or a drop. */
   readonly leapSolid = (tx: number, ty: number): boolean =>
-    !(inside(tx, ty) && this.terrain(tx, ty).art === 'water') && this.solid(tx, ty);
+    !(inside(tx, ty) && ['water', 'lightway'].includes(this.terrain(tx, ty).art)) && this.solid(tx, ty);
 
-  /** Blocks enemies, which know better than to walk on glass, and keep off the border so nobody ambushes a doorway. */
+  /** Blocks enemies, which can't swim, know better than to walk on glass, and keep off the border so nobody ambushes a doorway. */
   readonly enemySolid = (tx: number, ty: number): boolean =>
-    tx <= 0 || ty <= 0 || tx >= COLS - 1 || ty >= ROWS - 1 || !!this.terrain(tx, ty).brittle || this.solid(tx, ty);
+    tx <= 0 || ty <= 0 || tx >= COLS - 1 || ty >= ROWS - 1 || !!this.terrain(tx, ty).brittle || !this.terrain(tx, ty).walk || this.blocked(tx, ty);
 
   /** Blocks shots and the boomerang. */
   readonly shotSolid = (tx: number, ty: number): boolean => {
@@ -103,6 +105,11 @@ export class Room {
     const thing = this.cells[index(tx, ty)];
     return !!thing && stopsShots(thing);
   };
+
+  private blocked(tx: number, ty: number): boolean {
+    const thing = this.cells[index(tx, ty)];
+    return !!thing && isSolid(thing);
+  }
 
   private terrain(tx: number, ty: number) {
     return TERRAIN[this.def.terrain[ty][tx]];

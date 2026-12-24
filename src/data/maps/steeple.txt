@@ -1,6 +1,8 @@
 ; The Steeple. Order of play: foot > ropes > choir (key) > ropes (lock, by grapple) > bells (chimes
 ; and torches, in the dark) > loft > belfry.
 
+rank 3
+
 room foot
   area steeple 0 3
   theme steeple
