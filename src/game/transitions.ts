@@ -49,7 +49,10 @@ export function slideTo(w: World, dir: Dir): Transition {
   const old = createCanvas(ROOM_W, ROOM_H);
   drawWorld(old.ctx, w, false);
   const start: Vec = { x: p.x - view.x, y: p.y - view.y };
+  // What a dash left in the air stays behind, on the old screen.
+  const trail = p.trail.map(({ x, y }) => ({ x: x - view.x, y: y - view.y }));
   enterRoom(w, next);
+  p.trail = trail;
   p.x = clamp(start.x, T.inset, ROOM_W - p.w - T.inset);
   p.y = clamp(start.y, T.inset, ROOM_H - p.h - T.inset);
   eject(p, w.room.solid);
@@ -67,6 +70,7 @@ export function slideTo(w: World, dir: Dir): Transition {
     update() {
       frame++;
       p.walkFrame++;
+      p.trail.shift();
       place();
       return frame >= frames;
     },

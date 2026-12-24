@@ -22,6 +22,7 @@ import { ITEM_ART } from '../data/sprites/items';
 import { KEEPSAKE_ART } from '../data/sprites/keepsakes';
 import { KEEPER_ART } from '../data/sprites/keepers';
 import { LANDMARK_ART } from '../data/sprites/landmarks';
+import { MARK_ART } from '../data/sprites/marks';
 import { MARO_ART } from '../data/sprites/maro';
 import { MECHANISM_ART } from '../data/sprites/mechanisms';
 import { OBSTACLE_ART } from '../data/sprites/obstacles';
@@ -51,6 +52,7 @@ const ALL_ART: Record<string, Pixels> = {
   ...RIME_ART,
   ...MARO_ART,
   ...LANDMARK_ART,
+  ...MARK_ART,
   ...HAZARD_ART,
   ...DELVER_ART,
   ...BRIAR_ART,

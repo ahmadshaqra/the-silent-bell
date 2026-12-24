@@ -1,4 +1,6 @@
 import type { Ctx } from '../../engine/renderer';
+import { drawSprite } from '../../engine/sprites';
+import { TERRAIN } from '../../data/legend';
 import { PALETTE as P } from '../../data/palette';
 import { objective } from '../../data/script';
 import { THEMES } from '../../data/themes';
@@ -6,11 +8,12 @@ import { font, sprite } from '../assets';
 import { completion } from '../completion';
 import { ECHOES, echoesFound } from '../echoes';
 import { drawTrophies } from '../hud';
-import { ROOMS } from '../maps';
+import { findRoom, ROOMS, terrainAt } from '../maps';
 import { answering, stoneBeyond, type Ringstone } from '../ringstones';
 import { suitOf } from '../playerArt';
-import type { World } from '../state';
-import { DIRS, isBoss, type Dir, type RoomDef } from '../types';
+import type { Progress, World } from '../state';
+import { isPresent } from '../things';
+import { DIRS, isBoss, isStoryBoss, type Dir, type RoomDef, type ThingDef, type ThingKind } from '../types';
 import { seenFlag } from '../world';
 import type { Page, Turn } from './index';
 
@@ -90,7 +93,12 @@ function drawRooms(ctx: Ctx, w: World, time: number, stones: readonly Ringstone[
     const [base, dark, light] = floor === 'grass' ? ground : [stone[2], stone[1], stone[3]];
     box(base, x + 1, y + 1, cellW - 2, cellH - 2);
     for (const [fx, fy, colour] of [[4, 4, dark], [cellW - 9, 3, light], [cellW - 7, cellH - 5, dark], [7, cellH - 4, light]] as const) box(colour, x + fx, y + fy, 3, 1);
-    if (room.things.some((t) => t.kind === 'portal' && isDungeon(t.text!) && t.text !== here.id)) drawDoor(ctx, x + 2, y + cellH / 2 - 5, awake);
+    let at = x + 2;
+    for (const mark of here.area === 'overworld' ? marksOn(room, w.progress, awake) : []) {
+      const img = sprite(mark);
+      drawSprite(ctx, img, at, y + (cellH - img.h) / 2);
+      at += img.w;
+    }
     if (room === chosen?.room && (time >> 3) % 4 !== 3) frame(ctx, x, y, cellW, cellH);
     if (room !== here) continue;
     // Fenn's head marks the screen is on.
@@ -99,21 +107,26 @@ function drawRooms(ctx: Ctx, w: World, time: number, stones: readonly Ringstone[
   }
 }
 
-/** Whether a way in leads to somewhere with something waiting at the end of it. */
-function isDungeon(id: string): boolean {
-  const { area } = ROOMS.find((r) => r.id === id)!;
-  return area !== 'overworld' && ROOMS.some((r) => r.area === area && !r.rules.has('echo') && r.enemies.some((e) => isBoss(e.kind)));
+/** Whether a way in leads to one of the dungeons that nobody has to visit. */
+function hidesGuardian(portal: ThingDef): boolean {
+  const { area } = findRoom(portal.text!);
+  return ROOMS.some((r) => r.area === area && r.enemies.some((e) => isBoss(e.kind) && !isStoryBoss(e.kind)));
 }
 
-/** The way into a dungeon, with a light in it if its ringstone would answer. */
-function drawDoor(ctx: Ctx, x: number, y: number, awake: boolean): void {
-  ctx.fillStyle = P[0];
-  ctx.fillRect(x, y + 1, 7, 9);
-  ctx.fillRect(x + 1, y, 5, 1);
-  ctx.fillStyle = P[4];
-  ctx.fillRect(x + 1, y + 1, 5, 8);
-  ctx.fillStyle = awake ? P.o : P[1];
-  ctx.fillRect(x + 2, y + 3, 3, 6);
+/** What is worth finding again on a screen. Only a story dungeon gets a door, with a light in it if its ringstone would answer. */
+function marksOn(room: RoomDef, progress: Progress, awake: boolean): string[] {
+  const has = (kind: ThingKind) => room.things.some((t) => t.kind === kind && isPresent(t, progress));
+  const portals = room.things.filter((t) => t.kind === 'portal');
+  const houses = portals.filter((t) => terrainAt(room, t.tx, t.ty - 1)?.art === 'house').length;
+  const bell = [...room.terrain.join('')].some((ch) => TERRAIN[ch].art === 'belfry');
+  return [
+    has('ringstone') && (awake ? 'markDoorLit' : 'markDoor'),
+    bell && 'markBell',
+    portals.some(hidesGuardian) && 'markSkull',
+    houses > 0 && (houses > 1 ? 'markVillage' : 'markHouse'),
+    has('ware') && 'markStall',
+    has('boat') && 'markBoat',
+  ].filter((mark) => mark !== false);
 }
 
 /** Goes round the edge of the chosen screen. */

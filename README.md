@@ -43,6 +43,8 @@ Once the bell is whole, a boat runs between Cocklehythe and Lantern Isle. Step u
 
 Each piece of the bell you bring home wakes a ringstone outside the dungeon it came from, and Odda gives you a handbell to go with the first. To travel, turn to the map while you are out in the open, pick a stone with the arrows and press Enter. The dungeons nobody has to visit have no ringstones.
 
+On the map, a door is a story dungeon, and it lights up once you can travel to it. Skulls are the dungeons nobody has to visit. The bell, villages, lone houses, market stalls and the boat have marks of their own. A mark appears once you have been to that screen.
+
 Each suit of armour covers Fenn from head to foot and does something no other suit does. Some are sold, some are made from what enemies leave behind, and the best are at the bottom of the optional dungeons. The pack hints at where to look for the ones you are missing.
 
 Settings are on the title and pause screens: music and sound volume, text speed, screen shake, picture size and keys.

@@ -44,6 +44,7 @@ export function createWorld(def: RoomDef, progress: Progress, { input, sfx, sett
 /** Swaps in a new room. The caller places the player. */
 export function enterRoom(w: World, def: RoomDef): void {
   Object.assign(w, populate(def, w.progress));
+  w.player.trail = [];
 }
 
 /** Fresh contents for a room. Everything here is thrown away when the player leaves. */
