@@ -14,6 +14,9 @@ import { drawWorld, enterRoom } from './world';
 
 /** How far down its tile the boat is drawn. */
 const SITS = 5;
+/** How far down the boat its near side starts, and how much of Fenn is out of sight behind that. */
+const RIM = 5;
+const FEET = 2;
 
 /** Fenn climbs in, the boat puts out, there is a stretch of open sea, and the same again the other way round. */
 export function sail(w: World, boat: Thing): Transition {
@@ -21,6 +24,7 @@ export function sail(w: World, boat: Thing): Transition {
   const from = w.room.def.id;
   const board: Vec = { x: p.x, y: p.y };
   const facing = p.facing;
+  const west = findRoom(boat.def.text!).gx < w.room.def.gx;
   let mooring = boat;
   let frame = 0;
   // The shore irises out at each end, and the sea is drawn in between.
@@ -53,7 +57,7 @@ export function sail(w: World, boat: Thing): Transition {
       const img = sprite(`${suitOf(w.progress)}Dash${facing === 'up' ? 'Up' : facing === 'down' ? 'Down' : 'Right'}`);
       drawSprite(ctx, sprite('boat'), seat.x - 4, seat.y + SITS);
       drawSprite(ctx, img, lerp(board.x, seat.x, t) - 3, lerp(board.y, seat.y, t) - 5 - Math.sin(t * Math.PI) * 8, { flip: facing === 'left' });
-    } else drawBoat(ctx, w, seat.x, seat.y, !ashore, x < 0);
+    } else drawBoat(ctx, w, seat.x, seat.y, !ashore, west);
   }
 
   return {
@@ -72,22 +76,28 @@ export function sail(w: World, boat: Thing): Transition {
       return true;
     },
     draw(ctx) {
-      if (frame >= T.sea && frame < T.land) return drawSea(ctx, w, frame - T.sea);
+      if (frame >= T.sea && frame < T.land) return drawSea(ctx, w, frame - T.sea, west);
       drawShore(ctx);
     },
   };
 }
 
-/** The boat, with Fenn sitting in it. */
+/** The boat, with Fenn sitting in it: in front of the far side, and out of sight below the near one. */
 function drawBoat(ctx: Ctx, w: World, x: number, y: number, crewed: boolean, flip: boolean): void {
   const bob = (w.time >> 4) & 1;
   const fenn = sprite(`${suitOf(w.progress)}Right0`);
-  if (crewed) ctx.drawImage(flip ? fenn.flipped : fenn.normal, 0, fenn.h - 16, fenn.w, 12, Math.round(x), Math.round(y) - 7 + bob, fenn.w, 12);
+  const shown = fenn.h - FEET;
   drawSprite(ctx, sprite('boat'), x - 4, y + SITS + bob, { flip });
+  if (crewed) ctx.drawImage(flip ? fenn.flipped : fenn.normal, 0, 0, fenn.w, shown, Math.round(x), Math.round(y) + SITS + RIM - shown + bob, fenn.w, shown);
 }
 
-/** Open water, going by underneath. */
-function drawSea(ctx: Ctx, w: World, frame: number): void {
+/** Open water, going by underneath. It is drawn heading east, and mirrored for the way back. */
+function drawSea(ctx: Ctx, w: World, frame: number, west: boolean): void {
+  ctx.save();
+  if (west) {
+    ctx.translate(ROOM_W, 0);
+    ctx.scale(-1, 1);
+  }
   ctx.fillStyle = P.c;
   ctx.fillRect(0, -HUD_H, ROOM_W, ROOM_H + HUD_H);
   const drift = frame * 1.6;
@@ -113,4 +123,5 @@ function drawSea(ctx: Ctx, w: World, frame: number): void {
     const flap = ((frame + late) >> 3) & 1;
     drawSprite(ctx, sprite(`gull${flap}`), gx - frame * 0.35, gy + Math.sin((frame + late * 7) / 30) * 5);
   }
+  ctx.restore();
 }
