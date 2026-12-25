@@ -1,5 +1,5 @@
-; The Drowned Light. Order of play: lamphall > lampstore (key) > lampwell (chimes) > fins > back down and swim west
-; from lamphall > lamptank (key) > lampwell (north lock) > lampsteps, swimming > lamproom.
+; The Drowned Light. Order of play: lamphall > lampstore (key) > lampwell (chimes open the east gate) > lampfins >
+; back down and swim west from lamphall > lamptank (key) > lampwell (two locks) > lampsteps, swimming > lamproom.
 
 rank 2
 
@@ -51,14 +51,14 @@ room lampwell
   title The Drowned Light
 map
 #######D########
-#p............p#
-#..............#
-#..o........o..#
+#######.########
+#######D########
+#p.o........o.p#
 #~~~~......~~~~#
 #~*~~......~~*~#
 #~~~~......~~~~#
 #..............#
-#..o.....$......
+#..o.....$.....G
 #......&.......#
 #..............#
 #p............p#

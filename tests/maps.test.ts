@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NPC_LINES } from '../src/data/script';
 import { TERRAIN } from '../src/data/legend';
 import { hasFooting, landing, neighbour, parseMaps, ROOMS } from '../src/game/maps';
-import { COLS, ROWS, type Dir, type RoomDef } from '../src/game/types';
+import { COLS, isBoss, ROWS, type Dir, type RoomDef, type ThingDef } from '../src/game/types';
 import { blockPuzzle } from './support/blocks';
 
 const walkable = (r: RoomDef, tx: number, ty: number) => TERRAIN[r.terrain[ty][tx]].walk;
@@ -49,6 +49,20 @@ describe('map files', () => {
       expect(target, `portal to unknown room "${t.text}"`).toBeDefined();
       expect(target!.things.some((back) => back.kind === 'portal' && back.text === room.id)).toBe(true);
     }
+  });
+
+  it('has a lock for every key', () => {
+    const count = (area: string, fits: (t: ThingDef) => boolean) => ROOMS.filter((r) => r.area === area).flatMap((r) => r.things.filter(fits)).length;
+    for (const area of new Set(ROOMS.map((r) => r.area))) {
+      const keys = count(area, (t) => t.kind === 'key' || (t.kind === 'chest' && t.loot?.item === 'key'));
+      expect(keys, area).toBe(count(area, (t) => t.kind === 'lock'));
+    }
+  });
+
+  it('never has a puzzle that opens nothing', () => {
+    // Torches can be there just to see by, and a boss may have uses of its own for a chime.
+    const puzzles = ROOMS.filter((r) => r.things.some((t) => ['plate', 'chime', 'peg'].includes(t.kind)) && !r.enemies.some((e) => isBoss(e.kind)));
+    expect(puzzles.filter((r) => !r.things.some((t) => t.kind === 'gate')).map((r) => r.id)).toEqual([]);
   });
 });
 

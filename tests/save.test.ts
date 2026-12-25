@@ -74,6 +74,13 @@ describe('saving', () => {
     expect(load(['lodestone', 'satchel'], done).flags).toEqual(new Set(done));
   });
 
+  it('never shuts the way through the Drowned Light on somebody who has already opened it', () => {
+    const old = JSON.parse(serialize(newProgress(0, 'islet')));
+    const load = (flags: string[]) => deserialize(JSON.stringify({ ...old, version: 6, flags }), 0, known)!.flags;
+    expect(load(['lampwell:lock:7,0'])).toEqual(new Set(['lampwell:lock:7,0', 'lampwell:lock:7,2']));
+    expect(load(['lampstore:chest:7,1'])).toEqual(new Set(['lampstore:chest:7,1']));
+  });
+
   it('never puts on armour that has not been found', () => {
     const text = serialize({ ...newProgress(0, 'islet'), worn: 'warden' });
     expect(deserialize(text, 0, known)).toMatchObject({ worn: null });

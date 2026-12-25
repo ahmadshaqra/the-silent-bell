@@ -16,7 +16,7 @@ const slotKey = (slot: number) => `the-silent-bell-${slot + 1}`;
 /** Where the only save lived before there were three. */
 const SINGLE_KEY = 'the-silent-bell';
 /** Raise this when old saves would no longer make sense, for example after moving a chest. */
-const VERSION = 6;
+const VERSION = 7;
 
 export function newProgress(slot: number, checkpoint: string): Progress {
   return {
@@ -113,7 +113,12 @@ function upgrade(save: Record<string, unknown>): Record<string, unknown> {
       return upgrade({ ...save, version: 5, ...meals, ...(isTextList(save.flags) && reopenStory(save.flags, save.checkpoint)) });
     }
     case 5:
-      return { ...save, version: 6, ...(isTextList(save.flags) && isTextList(save.owned) && { flags: restock(save.flags, save.owned) }) };
+      return upgrade({ ...save, version: 6, ...(isTextList(save.flags) && isTextList(save.owned) && { flags: restock(save.flags, save.owned) }) });
+    case 6: {
+      // The Drowned Light gained a second lock. Whoever got through while there was only one still can.
+      const past = isTextList(save.flags) && save.flags.includes('lampwell:lock:7,0');
+      return { ...save, version: 7, ...(past && { flags: [...(save.flags as string[]), 'lampwell:lock:7,2'] }) };
+    }
     default:
       return save;
   }
