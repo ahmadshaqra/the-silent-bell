@@ -3,8 +3,9 @@ import { PALETTE as P } from '../../data/palette';
 import { font } from '../assets';
 import { drawPanel } from '../dialogue';
 import { createMenu, drawMenu, updateMenu, type MenuItem } from '../menu';
-import { assignKey, CUSTOM_ACTIONS, defaultKeys, keyName, MAX_VOLUME, TEXT_SPEEDS } from '../settings';
+import { assignKey, defaultKeys, keyName, MAX_VOLUME, TEXT_SPEEDS } from '../settings';
 import type { Game, Scene } from '../state';
+import { BOUND_ACTIONS } from '../types';
 
 const ACTION_NAMES = {
   up: 'Up', down: 'Down', left: 'Left', right: 'Right',
@@ -68,7 +69,7 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
   let waiting: string | null = null;
   let message = '';
 
-  const rows = CUSTOM_ACTIONS.map((action): MenuItem => ({
+  const rows = BOUND_ACTIONS.map((action): MenuItem => ({
     label: ACTION_NAMES[action],
     value: () => (waiting === action ? '...' : keyName(keys[action])),
     choose: () => {
@@ -77,7 +78,7 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
       game.input.captureKey((code) => {
         waiting = null;
         if (code === 'Escape') message = '';
-        else if (game.input.isFixed(code)) message = `${keyName(code)} is always in use`;
+        else if (game.input.isFixed(code)) message = `${keyName(code)} can't be used here`;
         else {
           assignKey(keys, action, code);
           game.applySettings();
@@ -107,7 +108,7 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
     draw(ctx) {
       drawBackdrop(ctx, behind, 'Keys');
       drawMenu(ctx, menu, 132, 45, 66);
-      font.drawCentered(ctx, message || 'Arrows, Z, X, C, Space and Enter always work', 128, 199, message ? P.n : P[4]);
+      font.drawCentered(ctx, message, 128, 199, P.n);
     },
   };
 }

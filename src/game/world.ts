@@ -148,11 +148,11 @@ export function drawWorld(ctx: Ctx, w: World, withPlayer = true): void {
   ctx.restore();
 }
 
-/** A bubble with the interact key on it. */
+/** A bubble with the interact key on it, as long as there is room for its name. */
 function drawPrompt(ctx: Ctx, w: World, cx: number, y: number): void {
   const key = keyName(w.settings.keys.interact);
   drawSprite(ctx, sprite('prompt'), cx - 6, y);
-  font.drawCentered(ctx, key.length === 1 ? key : '!', Math.round(cx), Math.round(y) + 2, P[0]);
+  font.drawCentered(ctx, key === 'Enter' ? '↵' : key.length === 1 ? key : '!', Math.round(cx), Math.round(y) + 2, P[0]);
 }
 
 function drawRipples(ctx: Ctx, { room, time }: World): void {

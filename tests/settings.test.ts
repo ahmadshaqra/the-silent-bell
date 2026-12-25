@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { assignKey, defaultKeys, keyName, parseSettings } from '../src/game/settings';
+import { ITEMS } from '../src/data/items';
+import { assignKey, defaultKeys, FIXED_KEYS, keyName, nameKeys, parseSettings } from '../src/game/settings';
+import { BOUND_ACTIONS } from '../src/game/types';
 
 describe('settings', () => {
   it('round-trips', () => {
@@ -23,7 +25,7 @@ describe('settings', () => {
   });
 
   it('refuses stored keys that clash with each other or with the fixed ones', () => {
-    for (const code of ['KeyJ', 'Enter']) {
+    for (const code of ['KeyJ', 'ArrowUp', 'Escape', 'Digit1']) {
       const settings = { ...parseSettings(null), keys: { ...defaultKeys(), item: code } };
       expect(parseSettings(JSON.stringify(settings)).keys).toEqual(defaultKeys());
     }
@@ -39,6 +41,23 @@ describe('settings', () => {
     const { dash: _, ...older } = defaultKeys();
     const { keys } = parseSettings(JSON.stringify({ ...parseSettings(null), keys: { ...older, roll: 'KeyR' } }));
     expect(keys).toEqual({ ...older, dash: 'KeyR' });
+  });
+
+  it('has one key for everything, and never two ways to do the same thing', () => {
+    expect(Object.keys(defaultKeys()).sort()).toEqual([...BOUND_ACTIONS].sort());
+    expect(Object.values(FIXED_KEYS).filter((action) => (BOUND_ACTIONS as readonly string[]).includes(action))).toEqual([]);
+  });
+
+  it('moves talking from E to Enter for anyone who never chose E', () => {
+    const keys = { ...defaultKeys(), sword: 'KeyB', interact: 'KeyE' };
+    expect(parseSettings(JSON.stringify({ keys })).keys).toEqual({ ...keys, interact: 'Enter' });
+    expect(parseSettings(JSON.stringify({ keys, version: 2 })).keys).toEqual(keys);
+  });
+
+  it('names the keys the player chose, in everything said about an item', () => {
+    const keys = { ...defaultKeys(), dash: 'ShiftLeft' };
+    expect(nameKeys('Dash with {dash}, or press {item}.', keys)).toBe('Dash with Shift Left, or press K.');
+    for (const { found } of Object.values(ITEMS)) expect(nameKeys(found(1), keys)).not.toMatch(/[{}]|undefined/);
   });
 
   it('names keys readably', () => {

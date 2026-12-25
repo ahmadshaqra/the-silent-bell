@@ -2,6 +2,7 @@ import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { font } from './assets';
 import type { Game } from './state';
+import type { Dir } from './types';
 
 export interface MenuItem {
   label: string;
@@ -17,16 +18,22 @@ export interface Menu {
   index: number;
 }
 
+type Keys = Game['input'];
+/** Whether the player just pressed a direction. In menus the arrows do, as well as the keys that move Fenn. */
+export const nudged = (input: Keys, dir: Dir): boolean => input.consume(dir) || input.consume(`menu:${dir}`);
+/** -1, 0 or 1, for a cursor that goes back and forth. */
+export const nudge = (input: Keys, back: Dir, on: Dir): number => Number(nudged(input, on)) - Number(nudged(input, back));
+
 export const createMenu = (...items: MenuItem[]): Menu => ({ items, index: 0 });
 
 export function updateMenu(menu: Menu, { input, sfx }: Pick<Game, 'input' | 'sfx'>): void {
-  const move = Number(input.consume('down')) - Number(input.consume('up'));
+  const move = nudge(input, 'up', 'down');
   if (move !== 0) {
     menu.index = (menu.index + move + menu.items.length) % menu.items.length;
     sfx('blip');
   }
   const item = menu.items[menu.index];
-  const turn = Number(input.consume('right')) - Number(input.consume('left'));
+  const turn = nudge(input, 'left', 'right');
   const chosen = input.consume('interact') || input.consume('sword');
   if (chosen && item.choose) {
     sfx('select');

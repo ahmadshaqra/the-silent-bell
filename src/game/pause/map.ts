@@ -9,8 +9,10 @@ import { completion } from '../completion';
 import { ECHOES, echoesFound } from '../echoes';
 import { drawTrophies } from '../hud';
 import { findRoom, ROOMS, terrainAt } from '../maps';
+import { nudged } from '../menu';
 import { answering, stoneBeyond, type Ringstone } from '../ringstones';
 import { suitOf } from '../playerArt';
+import { nameKeys } from '../settings';
 import type { Progress, World } from '../state';
 import { isPresent } from '../things';
 import { DIRS, isBoss, isStoryBoss, type Dir, type RoomDef, type ThingDef, type ThingKind } from '../types';
@@ -20,7 +22,6 @@ import type { Page, Turn } from './index';
 /** The most room the map can take up, and the largest a screen is drawn on it. */
 const AREA = { cx: 128, cy: 104, w: 222, h: 96 };
 const CELL = { w: 32, h: 20 };
-const RING = 'Enter: ring the handbell';
 
 /** Where everything is, and what to do about it. With the handbell, it is also where to choose a ringstone to ring for. */
 export function createMap(w: World, turn: Turn, close: () => void): Page {
@@ -31,7 +32,7 @@ export function createMap(w: World, turn: Turn, close: () => void): Page {
 
   function choose(from: Ringstone): void {
     for (const dir of Object.keys(DIRS) as Dir[]) {
-      if (!input.consume(dir)) continue;
+      if (!nudged(input, dir)) continue;
       const next = stoneBeyond(stones, from, dir);
       // Going off the side turns the page.
       if (!next) return DIRS[dir].x === 0 ? undefined : turn(DIRS[dir].x);
@@ -53,7 +54,8 @@ export function createMap(w: World, turn: Turn, close: () => void): Page {
     draw(ctx) {
       if (chosen) {
         font.draw(ctx, chosen.room.title, 20, 43, P.o);
-        font.draw(ctx, RING, 236 - font.width(RING), 43, P.e);
+        const ring = nameKeys('{interact}: ring the handbell', w.settings.keys);
+        font.draw(ctx, ring, 236 - font.width(ring), 43, P.e);
       } else font.drawCentered(ctx, w.room.def.title, AREA.cx, 43, P.e);
       drawRooms(ctx, w, time, stones, chosen);
       ctx.fillStyle = P.t;

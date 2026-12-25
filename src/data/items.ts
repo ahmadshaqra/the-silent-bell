@@ -3,7 +3,7 @@ import { KEEPSAKES } from './keepsakes';
 
 export interface ItemInfo {
   name: string;
-  /** Said when it is found or bought. */
+  /** Said when it is found or bought. The name of an action in braces becomes the player's key for it. */
   found: (amount: number) => string;
   /** What it does, for shops and the pack. */
   about: string;
@@ -23,49 +23,49 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   boomerang: {
     name: 'Boomerang',
     found: () =>
-      'You found the moonwood boomerang! Press X to throw it.|It stuns enemies, fetches things out of reach and rings distant chimes.',
+      'You found the moonwood boomerang! Press {item} to throw it.|It stuns enemies, fetches things out of reach and rings distant chimes.',
     about: 'It stuns enemies, fetches things and rings distant chimes.',
   },
   grapple: {
     name: 'Grapple',
-    found: () => 'You found the grapple! Press X to fire it.|It bites into wooden posts and pulls you across. C changes the item in your hand.',
+    found: () => 'You found the grapple! Press {item} to fire it.|It bites into wooden posts and pulls you across. {swap} changes the item in your hand.',
     about: 'It bites into wooden posts and pulls you across.',
   },
   lantern: {
     name: 'Ember lantern',
-    found: () => 'You found the ember lantern! Press X to breathe out a flame.|It lights torches, melts ice, burns brambles and singes whatever bites.',
+    found: () => 'You found the ember lantern! Press {item} to breathe out a flame.|It lights torches, melts ice, burns brambles and singes whatever bites.',
     about: 'It breathes a flame that lights, melts and burns.',
   },
   maul: {
     name: 'Foundry maul',
-    found: () => 'You found the foundry maul! Swing it with X.|Slow, but nothing made of stone will stand up to it.',
+    found: () => 'You found the foundry maul! Swing it with {item}.|Slow, but nothing made of stone will stand up to it.',
     about: 'Slow, but nothing made of stone will stand up to it.',
   },
   caps: {
     name: 'Blastcaps',
-    found: (n) => `You have ${n} more blastcaps! Plant one with X, then stand well back.`,
+    found: (n) => `You have ${n} more blastcaps! Plant one with {item}, then stand well back.`,
     about: 'They burst hard enough to bring down cracked walls.',
   },
   darts: {
     name: 'Thistle darts',
-    found: (n) => `You have ${n} more thistle darts! Throw them with X. They fly far and bite hard.`,
+    found: (n) => `You have ${n} more thistle darts! Throw them with {item}. They fly far and bite hard.`,
     about: 'They fly far and bite hard.',
   },
-  tonic: { name: 'Tonic', found: () => 'A tonic! Drink it with X to heal completely.', about: 'One sip and you are good as new.' },
+  tonic: { name: 'Tonic', found: () => 'A tonic! Drink it with {item} to heal completely.', about: 'One sip and you are good as new.' },
 
   broth: {
     name: 'Ember broth',
-    found: () => 'A flask of ember broth! Drink it with X, and you will feel no cold for a good while.',
+    found: () => 'A flask of ember broth! Drink it with {item}, and you will feel no cold for a good while.',
     about: 'It mends two hearts, and keeps out the cold for a while.',
   },
   sherbet: {
     name: 'Snow sherbet',
-    found: () => 'A tub of snow sherbet! Eat it with X, and you will feel no heat for a good while.',
+    found: () => 'A tub of snow sherbet! Eat it with {item}, and you will feel no heat for a good while.',
     about: 'It mends two hearts, and keeps off the heat for a while.',
   },
   pie: {
     name: 'Cockle pie',
-    found: () => 'A cockle pie, still warm! Eat it with X. Nothing hurts as much on a full stomach.',
+    found: () => 'A cockle pie, still warm! Eat it with {item}. Nothing hurts as much on a full stomach.',
     about: 'It mends four hearts, and blows hurt less for a while.',
   },
 
@@ -124,7 +124,7 @@ export const ITEMS: Readonly<Record<LootKind, ItemInfo>> = {
   },
   cape: {
     name: 'Skimmer cape',
-    found: () => 'You found the skimmer cape! Dash with Space, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',
+    found: () => 'You found the skimmer cape! Dash with {dash}, and it will carry you over a gap.|It holds for two paces of empty air. Not three.',
     about: 'A dash will carry you over two paces of empty air.',
   },
   buckler: {

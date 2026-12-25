@@ -16,7 +16,10 @@ export const DIRS: Readonly<Record<Dir, Vec>> = {
 
 /** The number keys pick an item straight from the row on the pause screen. */
 export const SLOT_KEYS = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5', 'slot6', 'slot7', 'slot8', 'slot9', 'slot10'] as const;
-export type Action = Dir | 'sword' | 'item' | 'swap' | 'dash' | 'interact' | 'pause' | 'mute' | (typeof SLOT_KEYS)[number];
+/** Everything that has a key of the player's choosing. */
+export const BOUND_ACTIONS = ['up', 'down', 'left', 'right', 'sword', 'item', 'swap', 'dash', 'interact', 'mute'] as const;
+export type BoundAction = (typeof BOUND_ACTIONS)[number];
+export type Action = BoundAction | `menu:${Dir}` | 'pause' | (typeof SLOT_KEYS)[number];
 
 export type ThemeName =
   | 'field' | 'village' | 'wood' | 'marsh' | 'snow'

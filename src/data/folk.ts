@@ -42,7 +42,7 @@ export const FOLK_LINES: Readonly<Record<string, (p: Progress) => Talk>> = {
       ? 'Wear it in health. You move like somebody who has stopped thinking about their feet.'
       : p.owned.has('spin') && p.owned.has('lunge')
         ? "That's all I can teach. The ring can teach you the rest.|Clear it in one go and there's a coat in it for you. I've grown out of it."
-        : "You hold that sword like a broom. No offence to brooms.|I teach two things: how to strike all round you, and how to go in like an arrow. The rest is footwork, and a dash with Space, to be somewhere else when it lands.",
+        : "You hold that sword like a broom. No offence to brooms.|I teach two things: how to strike all round you, and how to go in like an arrow. The rest is footwork, and a dash with {dash}, to be somewhere else when it lands.",
     errand: !p.owned.has('coat'),
   }),
   juno: (p) =>

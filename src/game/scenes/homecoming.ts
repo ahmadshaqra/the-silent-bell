@@ -1,6 +1,7 @@
 import { PALETTE as P } from '../../data/palette';
 import { ENDING as T } from '../../data/tuning';
 import { font } from '../assets';
+import { nameKeys } from '../settings';
 import type { Game, Scene } from '../state';
 import { drawVista } from '../vista';
 
@@ -22,7 +23,7 @@ export function createHomecoming(game: Game, lines: readonly string[], light: nu
         if (time > T.firstLine + i * T.lineEvery) font.drawOutlined(ctx, line, 128, 20 + i * 15, P[5], P[0]);
       });
       if (time > T.firstLine + lines.length * T.lineEvery && (time >> 5) & 1) {
-        font.drawOutlined(ctx, 'Press Enter', 128, 207, P[5], P[0]);
+        font.drawOutlined(ctx, nameKeys('Press {interact}', game.settings.keys), 128, 207, P[5], P[0]);
       }
     },
   };

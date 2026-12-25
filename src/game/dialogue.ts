@@ -2,6 +2,8 @@ import type { Ctx } from '../engine/renderer';
 import { PALETTE as P } from '../data/palette';
 import { DIALOGUE as T } from '../data/tuning';
 import { font } from './assets';
+import { nudged } from './menu';
+import { nameKeys } from './settings';
 import type { World } from './state';
 import { ROOM_H, ROOM_W } from './types';
 
@@ -22,18 +24,18 @@ const BOX_H = 48;
 
 /** Opens a dialogue box. The world stands still until the player closes it. */
 export function say(w: World, text: string, onClose?: () => void): void {
-  w.dialogue = { pages: paginate(text, LINES), page: 0, shown: 0, onClose };
+  w.dialogue = { pages: paginate(w, text, LINES), page: 0, shown: 0, onClose };
 }
 
 /** Asks a yes or no question, leaving the last line of the box free for the answers. */
 export function ask(w: World, text: string, yes: string, onYes: () => void): void {
   const question = { yes, agreed: true };
-  w.dialogue = { pages: paginate(text, LINES - 1), page: 0, shown: 0, question, onClose: () => question.agreed && onYes() };
+  w.dialogue = { pages: paginate(w, text, LINES - 1), page: 0, shown: 0, question, onClose: () => question.agreed && onYes() };
 }
 
-function paginate(text: string, size: number): string[][] {
+function paginate(w: World, text: string, size: number): string[][] {
   const pages: string[][] = [];
-  for (const part of text.split('|')) {
+  for (const part of nameKeys(text, w.settings.keys).split('|')) {
     const lines = font.wrap(part.trim(), BOX_W - 24);
     for (let i = 0; i < lines.length; i += size) pages.push(lines.slice(i, i + size));
   }
@@ -51,7 +53,7 @@ export function updateDialogue(w: World, d: Dialogue): void {
     return;
   }
   if (d.question && isLastPage(d)) {
-    const turned = (['left', 'right', 'up', 'down'] as const).filter((dir) => w.input.consume(dir)).length > 0;
+    const turned = (['left', 'right', 'up', 'down'] as const).filter((dir) => nudged(w.input, dir)).length > 0;
     if (turned) {
       d.question.agreed = !d.question.agreed;
       w.sfx('blip');

@@ -2,6 +2,7 @@ import { clamp } from '../../engine/math';
 import { PALETTE as P } from '../../data/palette';
 import { QUESTS } from '../../data/quests';
 import { font } from '../assets';
+import { nudge } from '../menu';
 import type { World } from '../state';
 import type { Page } from './index';
 
@@ -18,7 +19,7 @@ export function createJournal({ input, progress, sfx }: World): Page {
   return {
     title: 'Journal',
     update() {
-      const move = Number(input.consume('down')) - Number(input.consume('up'));
+      const move = nudge(input, 'up', 'down');
       if (move === 0 || known.length === 0) return;
       index = (index + move + known.length) % known.length;
       sfx('blip');

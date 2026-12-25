@@ -3,7 +3,7 @@ import { PALETTE as P } from '../../data/palette';
 import { font } from '../assets';
 import { playTime } from '../completion';
 import { drawPanel } from '../dialogue';
-import { createMenu, drawMenu, updateMenu } from '../menu';
+import { createMenu, drawMenu, nudge, updateMenu } from '../menu';
 import { keyName } from '../settings';
 import type { World } from '../state';
 import { createJournal } from './journal';
@@ -42,7 +42,7 @@ export function createPause(w: World, options: { resume: () => void; settings: (
     update() {
       const page = pages[at];
       if (input.consume('swap')) return turn(1);
-      const side = page.usesSideways ? 0 : Number(input.consume('right')) - Number(input.consume('left'));
+      const side = page.usesSideways ? 0 : nudge(input, 'left', 'right');
       if (side !== 0) return turn(side);
       page.update?.();
     },

@@ -6,14 +6,14 @@ export class Input<A extends string> {
   private custom = new Map<string, A>();
   private capture: ((code: string) => void) | null = null;
 
-  /** Fixed keys always work, so a player can never remap their way out of the menus. */
+  /** Fixed keys can't be given to anything else. Every other action has one key, and `rebind` says which. */
   constructor(private readonly fixed: Readonly<Record<string, A>>) {
     addEventListener('keydown', (e) => this.onKeyDown(e));
     addEventListener('keyup', (e) => this.keysDown.delete(e.code));
     addEventListener('blur', () => this.releaseAll());
   }
 
-  /** Replaces the player's own key for each action. */
+  /** Sets the key for each action the player can choose one for. */
   rebind(keys: Readonly<Record<string, string>>): void {
     this.custom = new Map(Object.entries(keys).map(([action, code]) => [code, action as A]));
     this.releaseAll();

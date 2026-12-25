@@ -4,6 +4,7 @@ import { ENDING as T } from '../../data/tuning';
 import { font } from '../assets';
 import { START_ROOM } from '../maps';
 import { RESTORED, writeSave } from '../save';
+import { nameKeys } from '../settings';
 import type { Game, Progress, Scene } from '../state';
 import { DAWN, drawVista } from '../vista';
 import { playTime } from '../completion';
@@ -32,7 +33,7 @@ export function createEnding(game: Game, progress: Progress): Scene {
       if (time > T.firstLine + lines.length * T.lineEvery) {
         font.drawOutlined(ctx, 'The End', 128, 94, P.o, P[0], 3);
         font.drawOutlined(ctx, 'The vale is awake, and your file is saved.', 128, 194, P[5], P[0]);
-        if ((time >> 5) & 1) font.drawOutlined(ctx, 'Press Enter', 128, 208, P[5], P[0]);
+        if ((time >> 5) & 1) font.drawOutlined(ctx, nameKeys('Press {interact}', game.settings.keys), 128, 208, P[5], P[0]);
       }
     },
   };

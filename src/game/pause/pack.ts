@@ -6,6 +6,8 @@ import { PALETTE as P } from '../../data/palette';
 import { guardOf, wear } from '../armour';
 import { font, sprite } from '../assets';
 import { isSupply, usableItems } from '../items';
+import { nudge } from '../menu';
+import { keyName } from '../settings';
 import type { Progress, World } from '../state';
 import { finestBlade } from '../sword';
 import { ARMOURS, CRESTS, RELISHES, type Armour, type Belonging } from '../types';
@@ -66,8 +68,8 @@ export function createPack(w: World, turn: Turn): Page {
       time++;
       const rows = cells(w, turn);
       const cell = at(rows);
-      const across = Number(input.consume('right')) - Number(input.consume('left'));
-      const down = Number(input.consume('down')) - Number(input.consume('up'));
+      const across = nudge(input, 'left', 'right');
+      const down = nudge(input, 'up', 'down');
       if (across !== 0) {
         column += across;
         // Going off the side turns the page.
@@ -102,22 +104,23 @@ export function createPack(w: World, turn: Turn): Page {
 /** Lays out the page: tools and supplies, then armour, then everything that works by itself. */
 function cells(w: World, turn: Turn): Cell[][] {
   const { progress: p } = w;
+  const key = keyName(w.settings.keys.interact);
   const hand = usableItems(p).map((item, i): Cell => {
     const chosen = item === p.equipped;
     const choose = () => {
       p.equipped = item;
       w.sfx('select');
     };
-    return { x: LEFT + i * 15, y: 52, w: 15, h: 20, icon: item, ...ITEMS[item], chosen, choose, note: chosen ? 'In hand' : 'Enter: take in hand', count: isSupply(item) ? p[item] : undefined };
+    return { x: LEFT + i * 15, y: 52, w: 15, h: 20, icon: item, ...ITEMS[item], chosen, choose, note: chosen ? 'In hand' : `${key}: take in hand`, count: isSupply(item) ? p[item] : undefined };
   });
   const armour = [null, ...ARMOURS].map((suit, i): Cell => {
     const place = { x: LEFT + i * 17, y: 88, w: 17, h: 23 };
     if (suit && !p.owned.has(suit)) return { ...place, name: 'Something to wear?', about: ARMOUR_INFO[suit].hint };
     const chosen = suit === p.worn;
     const info = suit ? ITEMS[suit] : { name: "Traveller's tunic", about: 'Good wool, and well mended. It turns aside nothing but the wind.' };
-    return { ...place, icon: suit ?? 'hero', name: info.name, about: info.about, suit: suit ?? 'none', chosen, note: chosen ? 'Wearing' : 'Enter: put on', choose: () => !chosen && wear(w, suit) };
+    return { ...place, icon: suit ?? 'hero', name: info.name, about: info.about, suit: suit ?? 'none', chosen, note: chosen ? 'Wearing' : `${key}: put on`, choose: () => !chosen && wear(w, suit) };
   });
-  const toMap = { note: 'Enter: open the map', choose: () => turn(1) };
+  const toMap = { note: `${key}: open the map`, choose: () => turn(1) };
   const blade = finestBlade(p);
   const owned = [...(blade ? [blade] : []), ...KEPT.filter((item) => p.owned.has(item) && !p.owned.has(BETTERED[item]!))];
   const kept = owned.map((item, i): Cell => ({ x: LEFT + (i % PER_ROW) * 14, y: 127 + Math.floor(i / PER_ROW) * 14, w: 14, h: 14, icon: item, ...ITEMS[item], ...(item === 'handbell' && toMap) }));
