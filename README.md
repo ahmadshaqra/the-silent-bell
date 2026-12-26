@@ -29,13 +29,13 @@ npm run preview    # serve the production build
 | Talk, read, open | Enter |
 | Mute | M |
 
-These can all be changed in the settings, under Change keys. Each action has exactly one key, so giving a key to something new swaps the two.
+These can all be changed in the settings, under Change keys. Each of these has exactly one key, so giving a key to something new swaps the two.
 
-Three things stay where they are. Esc opens the pack, map, journal and options. The number keys pick an item. The arrows work in every menu, but don't move Fenn.
+Three things stay where they are. Esc or Tab opens the pack, map, journal and options, and Tab is the one to use in fullscreen, where the browser takes Esc for itself. The number keys pick an item. The arrows work in every menu, but don't move Fenn.
 
 Bram, in Mumblewood, teaches two more moves. Hold the sword button and let go to spin, or press it during a dash to lunge.
 
-Esc opens the pack, where you choose the item in your hand and the armour you wear. Next item, or going off the side of a page, turns to the map, the journal and the options.
+Esc or Tab opens the pack, where you choose the item in your hand and the armour you wear. Next item, or going off the side of a page, turns to the map, the journal and the options.
 
 Everything else you learn works with the keys you already know. The capes carry a dash across gaps, fins turn deep water into somewhere to swim, the lens shows paths made of light, and the maul gains a second use later on.
 

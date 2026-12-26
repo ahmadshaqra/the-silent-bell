@@ -43,7 +43,13 @@ describe('settings', () => {
     expect(keys).toEqual({ ...older, dash: 'KeyR' });
   });
 
-  it('has one key for everything, and never two ways to do the same thing', () => {
+  it('lets Tab open the pack as well as Esc, and gives back whatever had Tab before', () => {
+    expect([FIXED_KEYS.Escape, FIXED_KEYS.Tab]).toEqual(['pause', 'pause']);
+    const keys = { ...defaultKeys(), sword: 'KeyB', item: 'Tab' };
+    expect(parseSettings(JSON.stringify({ keys, version: 2 })).keys).toEqual({ ...keys, item: 'KeyK' });
+  });
+
+  it('has one key for everything a key can be chosen for', () => {
     expect(Object.keys(defaultKeys()).sort()).toEqual([...BOUND_ACTIONS].sort());
     expect(Object.values(FIXED_KEYS).filter((action) => (BOUND_ACTIONS as readonly string[]).includes(action))).toEqual([]);
   });

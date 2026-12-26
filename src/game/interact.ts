@@ -65,7 +65,7 @@ export function giveLoot(w: World, loot: Loot): void {
   if (!isArmour(item)) return showOff(w, item, found(amount));
   // A new suit goes straight on, to see how it looks.
   const first = ARMOURS.filter((suit) => w.progress.owned.has(suit)).length === 1;
-  showOff(w, item, found(amount) + (first ? '|To change what you are wearing, open your pack with Esc.' : ''), () => wear(w, item));
+  showOff(w, item, found(amount) + (first ? '|To change what you are wearing, open your pack with Esc or Tab.' : ''), () => wear(w, item));
 }
 
 /** Holds an item overhead while its message is on screen. */
