@@ -6,7 +6,7 @@ export class Input<A extends string> {
   private custom = new Map<string, A>();
   private capture: ((code: string) => void) | null = null;
 
-  /** Fixed keys can't be given to anything else. Every other action has one key, and `rebind` says which. */
+  /** Fixed keys can't be given to anything else. `rebind` adds the ones the player chose. */
   constructor(private readonly fixed: Readonly<Record<string, A>>) {
     addEventListener('keydown', (e) => this.onKeyDown(e));
     addEventListener('keyup', (e) => this.keysDown.delete(e.code));

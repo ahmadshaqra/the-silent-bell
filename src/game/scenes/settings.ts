@@ -9,7 +9,7 @@ import { BOUND_ACTIONS } from '../types';
 
 const ACTION_NAMES = {
   up: 'Up', down: 'Down', left: 'Left', right: 'Right',
-  sword: 'Sword', item: 'Use item', swap: 'Next item', dash: 'Dash', interact: 'Talk, open', mute: 'Mute',
+  sword: 'Sword', item: 'Use item', swap: 'Next item', dash: 'Dash', interact: 'Talk, open', pause: 'Pack, pause', mute: 'Mute',
 } as const;
 
 /** Drawn over whatever scene opened it, and returns there when closed. */
@@ -107,8 +107,8 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
     },
     draw(ctx) {
       drawBackdrop(ctx, behind, 'Keys');
-      drawMenu(ctx, menu, 132, 45, 66);
-      font.drawCentered(ctx, message, 128, 199, P.n);
+      drawMenu(ctx, menu, 132, 36, 66);
+      font.drawCentered(ctx, message, 128, 205, P.n);
     },
   };
 }
@@ -116,6 +116,6 @@ function createKeys(game: Game, back: Scene, behind: Scene): Scene {
 function drawBackdrop(ctx: Ctx, behind: Scene, title: string): void {
   behind.draw(ctx);
   drawDither(ctx, P[0]);
-  drawPanel(ctx, 24, 14, 208, 200);
-  font.drawCentered(ctx, title, 128, 24, P.o, 2);
+  drawPanel(ctx, 24, 6, 208, 212);
+  font.drawCentered(ctx, title, 128, 15, P.o, 2);
 }

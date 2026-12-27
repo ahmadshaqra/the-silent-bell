@@ -43,15 +43,17 @@ describe('settings', () => {
     expect(keys).toEqual({ ...older, dash: 'KeyR' });
   });
 
-  it('lets Tab open the pack as well as Esc, and gives back whatever had Tab before', () => {
-    expect([FIXED_KEYS.Escape, FIXED_KEYS.Tab]).toEqual(['pause', 'pause']);
-    const keys = { ...defaultKeys(), sword: 'KeyB', item: 'Tab' };
-    expect(parseSettings(JSON.stringify({ keys, version: 2 })).keys).toEqual({ ...keys, item: 'KeyK' });
+  it('opens the pack with Tab for anyone who has not given Tab to something else', () => {
+    const { pause: _, ...older } = { ...defaultKeys(), sword: 'KeyB' };
+    const load = (keys: object) => parseSettings(JSON.stringify({ keys, version: 2 })).keys;
+    expect(load(older)).toEqual({ ...older, pause: 'Tab' });
+    expect(load({ ...older, item: 'Tab' })).toEqual({ ...older, item: 'Tab', pause: 'KeyF' });
   });
 
-  it('has one key for everything a key can be chosen for', () => {
+  it('has one key for everything, and only Esc does the same as another', () => {
     expect(Object.keys(defaultKeys()).sort()).toEqual([...BOUND_ACTIONS].sort());
-    expect(Object.values(FIXED_KEYS).filter((action) => (BOUND_ACTIONS as readonly string[]).includes(action))).toEqual([]);
+    const doubled = Object.entries(FIXED_KEYS).filter(([, action]) => (BOUND_ACTIONS as readonly string[]).includes(action));
+    expect(doubled).toEqual([['Escape', 'pause']]);
   });
 
   it('moves talking from E to Enter for anyone who never chose E', () => {
